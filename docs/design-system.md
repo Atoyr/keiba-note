@@ -158,6 +158,7 @@ shadcn に無いので、`layout.css` の `:root` と `@theme inline` に shadcn
 | `RaceInformation` | レース情報タブの中身。重賞なら `GradedRaceTrend`・`RaceConditions`・重賞のタイムライン（`GradedRaceTimeline`）を、どのレースでも同条件のメモ・`CourseFeatures`（紹介のある重賞だけ）・`CourseMap` を並べる |
 | `HorseNoteContext` | 出走馬の行の「詳細情報（メモ・直近5走）」を開くと出る、その馬の近況メモ（新しい2件と前回の札）と騎手のまとめ。全文と編集は馬・騎手の画面へのリンクで渡す |
 | `CourseFeatures` | 重賞の紹介の「コースの特徴」（スタート・道中・ゴール前・展開と傾向）。`CourseMap` の直前に置く |
+| `AwaitingReviewRow` | ふりかえり待ちの1行（日付・場とR・格の札・レース名・「ふりかえりを書く →」）。押すとふりかえり（`/races/[id]`）へ。行の色（黄）は部品に閉じる。ホームの「ふりかえり待ち」と `/awaiting-review` が使う |
 | `RacePlace` | 一覧の行の「中山11R」。「中山12R」が収まる幅を最小にして、1R と 11R で後ろの格の札の位置がずれないようにする。ダッシュボード・今週の重賞・レース一覧・管理画面の行で使う |
 | `BracketBadge` | 枠番。色だけでなく必ず数字を出す |
 | `HorseNumberBadge` | 枠番と馬番の札。枠番（帽子の色）の右に、枠の色を薄くした面の馬番をくっつける。出走馬の行で枠と馬番を出すときはこれを使う |

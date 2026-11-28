@@ -134,13 +134,20 @@ function weekOf(monday: string, raceDates: ReadonlySet<string>): Week {
  * `raceDates` は開催日（`YYYY-MM-DD`）。渡さなければ常に月曜〜日曜。
  */
 export function currentWeek(now: Date = new Date(), raceDates: Iterable<string> = []): Week {
-	const today = todayJst(now);
-	const dates = new Set(raceDates);
-	const monday = mondayOf(today);
+	return weekContaining(todayJst(now), raceDates);
+}
 
-	// 月曜・火曜は、まだ前の週の開催の中にいることがある
+/**
+ * ある日を含む週。`currentWeek` の判定を日付で言い直したもの。
+ *
+ * 月曜・火曜は、まだ前の週の開催（連休）の中にいることがある。
+ * 前の週が `date` まで伸びていればその週、でなければ `date` の月曜の週。
+ */
+export function weekContaining(date: string, raceDates: Iterable<string> = []): Week {
+	const dates = new Set(raceDates);
+	const monday = mondayOf(date);
 	const prev = weekOf(addDays(monday, -7), dates);
-	return prev.end >= today ? prev : weekOf(monday, dates);
+	return prev.end >= date ? prev : weekOf(monday, dates);
 }
 
 /**

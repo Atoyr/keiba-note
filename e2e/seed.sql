@@ -442,6 +442,41 @@ VALUES (
 	date('now', '+9 hours', '-10 days')
 );
 
+-- **ふりかえり待ちの一覧**（/awaiting-review）用。どれも50日前後で、ホームの今週・先週には出ない（それより前の件数に数えられる）。
+-- 週は日によって変わるので、テストは週を固定で言わない。馬は他のテストと共有しない。
+--   E2E古い宿題賞 — 見立てだけ書いた。表示を見る専用（書き込まない）
+--   E2E書く宿題賞 — 見立てだけ書いた。ふりかえりを保存して消えることを見る専用（テストの最後に宿題へ戻す）
+--   E2E候補だけ賞 — 候補の ✓ だけ。**出てはいけない**
+--   E2E他人の予想賞 — 他人の印だけ。**出てはいけない**
+INSERT OR REPLACE INTO race (id, date, course, race_number, name, grade, surface, distance)
+VALUES
+	('01JE2ERACEAWAITOLD0000000', date('now', '+9 hours', '-50 days'), '新潟', 8, 'E2E古い宿題賞', NULL, '芝', 1600),
+	('01JE2ERACEAWAITWRITE000000', date('now', '+9 hours', '-51 days'), '新潟', 9, 'E2E書く宿題賞', NULL, '芝', 1800),
+	('01JE2ERACEAWAITCAND0000000', date('now', '+9 hours', '-52 days'), '新潟', 10, 'E2E候補だけ賞', NULL, '芝', 2000),
+	('01JE2ERACEAWAITOTHER000000', date('now', '+9 hours', '-53 days'), '新潟', 11, 'E2E他人の予想賞', NULL, '芝', 2200);
+
+INSERT OR REPLACE INTO horse (id, name, birth_year)
+VALUES
+	('01JE2EHORSEAWAITOLD000000', 'E2Eヤクソクイチ', 2022),
+	('01JE2EHORSEAWAITWRITE0000', 'E2Eヤクソクニ', 2022),
+	('01JE2EHORSEAWAITCAND00000', 'E2Eヤクソクサン', 2022),
+	('01JE2EHORSEAWAITOTHER0000', 'E2Eヤクソクヨン', 2022);
+
+INSERT OR REPLACE INTO race_entry (id, race_id, horse_id, horse_number, jockey, finish_position)
+VALUES
+	('01JE2EENTRYAWAITOLD000000', '01JE2ERACEAWAITOLD0000000', '01JE2EHORSEAWAITOLD000000', 1, 'E2E騎手', 1),
+	('01JE2EENTRYAWAITWRITE0000', '01JE2ERACEAWAITWRITE000000', '01JE2EHORSEAWAITWRITE0000', 1, 'E2E騎手', 1),
+	('01JE2EENTRYAWAITCAND00000', '01JE2ERACEAWAITCAND0000000', '01JE2EHORSEAWAITCAND00000', 1, 'E2E騎手', 1),
+	('01JE2EENTRYAWAITOTHER0000', '01JE2ERACEAWAITOTHER000000', '01JE2EHORSEAWAITOTHER0000', 1, 'E2E騎手', 1);
+
+-- 最近のメモ（作成の新しい順に20件）の上位を埋めないよう、created_at は古くしておく。
+INSERT OR REPLACE INTO note (id, author_id, kind, race_id, horse_id, race_entry_id, body, tags, mark, occurred_at, created_at)
+VALUES
+	('01JE2EAWAITOLDOUTLOOK0000', '01JE2EUSER0000000000000000', 'race_preview', '01JE2ERACEAWAITOLD0000000', NULL, NULL, '古い宿題の見立て。', '[]', NULL, date('now', '+9 hours', '-50 days'), unixepoch('2020-01-01')),
+	('01JE2EAWAITWRITEOUTLOOK00', '01JE2EUSER0000000000000000', 'race_preview', '01JE2ERACEAWAITWRITE000000', NULL, NULL, '書く宿題の見立て。', '[]', NULL, date('now', '+9 hours', '-51 days'), unixepoch('2020-01-01')),
+	('01JE2EAWAITCANDIDATE00000', '01JE2EUSER0000000000000000', 'preview', '01JE2ERACEAWAITCAND0000000', '01JE2EHORSEAWAITCAND00000', '01JE2EENTRYAWAITCAND00000', '', '[]', '✓', date('now', '+9 hours', '-52 days'), unixepoch('2020-01-01')),
+	('01JE2EAWAITOTHERMARK00000', '01JE2EOTHERUSER00000000000', 'preview', '01JE2ERACEAWAITOTHER000000', '01JE2EHORSEAWAITOTHER0000', '01JE2EENTRYAWAITOTHER0000', '', '[]', '◎', date('now', '+9 hours', '-53 days'), unixepoch('2020-01-01'));
+
 -- 予想画面（E2E予想賞・京都 芝2200m）で**同じ条件の過去のレースのメモ**を見るための行。
 --
 -- 同じ条件（京都・芝・2200m）のレースに自分のふりかえりを1本、他人のふりかえりを1本。

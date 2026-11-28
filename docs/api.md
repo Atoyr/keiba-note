@@ -91,6 +91,7 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 | `/help/mcp` | GET | — | MCP（Claude・ChatGPT のプラグイン）の登録の案内と接続先 URL。DB に触らない | — |
 | `/help/webmcp` | GET | — | WebMCPの使い方。ブラウザの対応確認・準備・予想画面での下書き反映と保存。toolsは登録しない | — |
 | `/this-week` | GET | `w`（週のずれ。整数） | その週の重賞 | 整数でなければ今週 |
+| `/awaiting-review` | GET | `week`（週の開始日 `YYYY-MM-DD`） | ふりかえり待ち（予想したのに、結果のあとに何も書いていないレース）を週ごとに。`weeks`（週の一覧と件数）・`selected`（選んだ週。無指定は最新）・`requested` | 指定した週が無い（不正な値・書き終えた週）なら `selected` が `null`（エラーにしない） |
 | `/races` | GET | `year`・`grade`（複数）・`q`・`offset` | レース一覧を `offset` 件目から100件と、条件に当たる総数。画面は下端で `offset` を付けてこの `load` を `preloadData` で呼び、続きを足す | 未知の値は捨てる。`offset` が数字でなければ 0 |
 | `/races/[id]` | GET | — | ふりかえり画面。出走馬の行に自分の特徴メモ（`horseTrait: { body, tags } | null`）と、そのレースに合う札（`horseTraitMatches`）も返す。重賞なら過去の好走馬の要約（`graded.placers`）と、自分の重賞の傾向と、このレースを除いた重賞のタイムラインも返す（`graded: { key, trend, timeline }`。`trend` は傾向が無ければ `null`。重賞でなければ `graded` が `null`）。出走馬の行に自分の騎手のまとめ（`jockeySummary: { body, tags }`。無ければ `null`）。**開催前なら `302 /races/[id]/preview`** | 404 |
 | `/races/[id]` | POST `?/save` | `raceNoteBody`・`body.<entryId>`・`tags.<entryId>`（複数） | ふりかえりを一括保存。`{ savedAt }` | 開催前 400 / 検証 `fail(400)` / 404 |
@@ -230,7 +231,7 @@ export async function listRaceNotes(db: Db, raceId: string, viewerId: string): P
 | ファイル | 役割 |
 | --- | --- |
 | `services/horses.ts` | 馬の一覧・詳細、馬の作成・プロフィール更新 |
-| `services/races.ts` | レースの一覧・件数・年・週の重賞、出走馬（予想用を含む）、過去走・馬の出走歴。レースの作成、出走馬の作成・更新 |
+| `services/races.ts` | レースの一覧・件数・年・週の重賞、ふりかえり待ち（`listAwaitingReview`。週ごと・LIMIT なし・`viewerId` 必須）、出走馬（予想用を含む）、過去走・馬の出走歴。レースの作成、出走馬の作成・更新 |
 | `services/odds.ts` | オッズの読み、取得対象のレースの選び。書くのは GitHub Actions（`scripts/odds/store.ts` の SQL。→ [architecture.md 3-8](./architecture.md)） |
 | `services/entries-fetch.ts` | 出走馬の取得を頼む対象と、頼めないレースの判定（`entriesFetchBlocker`。D1 を読まない）。出馬表は YAML の PR で入る |
 | `services/results-fetch.ts` | 結果の取得を頼む対象（`listResultsFetchTargets`。当日・JRA の10場・R 1〜12・出走馬あり）と、通過順の取り直しの対象・諦めたレース（`listPassingRefetchTargets`・`listPassingGaveUpRaces`。→ [architecture.md 3-9](./architecture.md)）。結果は YAML の PR で入る |

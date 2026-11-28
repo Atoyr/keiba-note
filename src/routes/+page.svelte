@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import GradeBadge from '#lib/components/GradeBadge.svelte';
+	import AwaitingReviewRow from '#lib/components/AwaitingReviewRow.svelte';
 	import InfoTip from '#lib/components/InfoTip.svelte';
 	import LandingPage from '#lib/components/LandingPage.svelte';
 	import NoteMenu from '#lib/components/NoteMenu.svelte';
@@ -100,8 +101,57 @@
 		<!-- トップを開けばここに来るのは自明なので、画面には出さない。見出しの段は読み上げのために残す。 -->
 		<h1 class="sr-only">ダッシュボード</h1>
 
-		<!-- 開いて最初に知りたいのは「今週どの馬を狙うか」。自分が付けた結論の札から組む。 -->
-		<section>
+		<!-- 予想したのに答え合わせをしていないレース。開いて最初に見つけられるよう先頭に置き、
+		     今週・先週に絞る。古い宿題は「すべて見る」から週を選んで開く。枠は無くても出す（入口を消さない）。 -->
+		<section aria-labelledby="awaiting-heading">
+			<div class="flex flex-wrap items-center gap-x-1 gap-y-1">
+				<h2 id="awaiting-heading" class="text-sm font-semibold text-muted-foreground">
+					ふりかえり待ち
+				</h2>
+				<InfoTip label="ふりかえり待ち" text="予想したレースの答え合わせ" />
+				<a
+					href={resolve('/awaiting-review')}
+					class="ms-auto py-1 text-sm text-muted-foreground hover:underline"
+				>
+					<span class="sr-only">ふりかえり待ちを</span>すべて見る →
+				</a>
+			</div>
+
+			{#if data.awaiting.thisWeek || data.awaiting.lastWeek}
+				{#each [{ label: '今週', group: data.awaiting.thisWeek }, { label: '先週', group: data.awaiting.lastWeek }] as g (g.label)}
+					{#if g.group}
+						<h3 class="mt-3 text-xs font-semibold text-muted-foreground">
+							{g.label}
+							{formatDateShort(g.group.week.start)} 〜 {formatDateShort(g.group.week.end)}
+						</h3>
+						<ul class="mt-2 grid gap-2">
+							{#each g.group.races as r (r.id)}
+								<li><AwaitingReviewRow {...r} /></li>
+							{/each}
+						</ul>
+					{/if}
+				{/each}
+			{:else}
+				<p class="mt-2 text-sm text-muted-foreground">今週・先週のふりかえり待ちはありません。</p>
+			{/if}
+
+			{#if data.awaiting.olderCount > 0 && data.awaiting.olderWeekStart}
+				<p class="mt-2 text-sm">
+					<!-- 押して1回で、いちばん新しい古い週の宿題が出る。 -->
+					<!-- eslint-disable svelte/no-navigation-without-resolve -- パスは resolve() で組み、クエリを足しているだけ（frontend.md 第3章） -->
+					<a
+						href={`${resolve('/awaiting-review')}?week=${data.awaiting.olderWeekStart}`}
+						class="text-muted-foreground underline"
+					>
+						それより前のふりかえり待ちが {data.awaiting.olderCount} 件あります →
+					</a>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
+				</p>
+			{/if}
+		</section>
+
+		<!-- 次に知りたいのは「今週どの馬を狙うか」。自分が付けた結論の札から組む。 -->
+		<section class="mt-8">
 			<div class="flex flex-wrap items-center gap-x-1 gap-y-1">
 				<h2 class="text-sm font-semibold text-gray-500">今週出走する注目馬</h2>
 				<InfoTip label="今週出走する注目馬" text="次走買い・次走消しを付けた馬" />
@@ -202,32 +252,6 @@
 				</p>
 			{/if}
 		</section>
-
-		<!-- 予想したのに答え合わせをしていないレース。無いときは枠ごと出さない（宿題が無いのが普通）。 -->
-		{#if data.awaiting.length > 0}
-			<section class="mt-8">
-				<div class="flex flex-wrap items-center gap-x-1 gap-y-1">
-					<h2 class="text-sm font-semibold text-gray-500">ふりかえり待ち</h2>
-					<InfoTip label="ふりかえり待ち" text="予想したレースの答え合わせ" />
-				</div>
-				<ul class="mt-2 grid gap-2">
-					{#each data.awaiting as r (r.id)}
-						<li>
-							<a
-								href={resolve('/races/[id]', { id: r.id })}
-								class="flex flex-wrap items-baseline gap-x-2 rounded-lg border border-amber-300 bg-amber-50/60 px-3 py-2 text-sm hover:bg-amber-50"
-							>
-								<span class="font-mono text-gray-500">{r.date}</span>
-								<RacePlace course={r.course} raceNumber={r.raceNumber} />
-								<GradeBadge grade={r.grade} />
-								<span class="font-medium">{r.name ?? ''}</span>
-								<span class="ms-auto text-xs text-amber-900">ふりかえりを書く →</span>
-							</a>
-						</li>
-					{/each}
-				</ul>
-			</section>
-		{/if}
 
 		<section class="mt-8">
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-1">

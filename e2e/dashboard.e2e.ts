@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { gotoHydrated, waitForHydration } from './hydration';
+import { gotoHydrated } from './hydration';
 import { login } from './login';
 import {
+	AWAITING_RACES,
 	DASHBOARD_RACES,
 	LAST_WEEK_RACE_ID,
 	OTHER_DISTANCE_RACE_ID,
@@ -15,19 +16,19 @@ const section = (page: Page, heading: string) =>
 	page.locator('main section').filter({ has: page.getByRole('heading', { name: heading }) });
 
 /**
- * 上から「次にやること」の順。狙う馬 → 推しの出走予定 → 答え合わせの宿題 → レース → 読み返し。
- * seed には予想だけしたレースがあるので、ふりかえり待ちの枠も出る。
+ * 上から「次にやること」の順。答え合わせの宿題 → 狙う馬 → 推しの出走予定 → レース → 読み返し。
+ * ふりかえり待ちは先頭で、宿題が無くても枠を出す（入口を消さない）。
  */
-test('ダッシュボードは注目馬、推し、ふりかえり待ち、今週、過去、メモの順に表示する', async ({
+test('ダッシュボードはふりかえり待ち、注目馬、推し、今週、過去、メモの順に表示する', async ({
 	page
 }) => {
 	await login(page);
 	await page.goto('/');
 
 	await expect(page.locator('main h2')).toHaveText([
+		'ふりかえり待ち',
 		'今週出走する注目馬',
 		'推しの出走予定',
-		'ふりかえり待ち',
 		'今週のレース',
 		'過去のレース',
 		'最近のメモ'
@@ -135,32 +136,57 @@ test('他人が札を付けた馬は注目馬に出ない', async ({ page }) => 
 });
 
 /**
- * ★ ふりかえり待ちは「予想したのにふりかえっていない」レース。
- * ふりかえりを書けば消える。書いたかどうかは自分のメモだけで決まる。
+ * ★ ふりかえり待ちは「予想したのにふりかえっていない」レース。ホームには今週・先週だけを出し、
+ * 古いものは件数と「すべて見る」で一覧へ送る。10日前の先週賞が今週・先週のどちらに入るかは日によるので、
+ * 週は言わず、過去のレースの札と、書いたら札が変わることだけを見る。
  */
-test('予想だけしたレースがふりかえり待ちに出て、ふりかえると消える', async ({ page }) => {
+test('ふりかえり待ちの枠はいつも出て、一覧への入口と古い分の件数がある', async ({ page }) => {
 	await login(page);
 	await page.goto('/');
 
 	const awaiting = section(page, 'ふりかえり待ち');
-	await expect(awaiting.getByText(DASHBOARD_RACES.inWindow)).toBeVisible();
-	// 過去のレースの行にも同じ宿題の札が付く。
+	await expectLinkTo(
+		awaiting.getByRole('link', { name: /ふりかえり待ちを\s*すべて見る/ }),
+		'/awaiting-review'
+	);
+	// seed には50日前の宿題がある（今週・先週の外）。押して1回で、その週の宿題が出る。
+	const older = awaiting.getByRole('link', { name: /それより前のふりかえり待ちが \d+ 件あります/ });
+	await expect(older).toHaveAttribute('href', /\/awaiting-review\?week=\d{4}-\d{2}-\d{2}$/);
+	// 今週・先週に出る行（seed にあれば）は予想画面ではなくふりかえりへ。どちらの週かは日で変わる。
+	const rows = awaiting.locator('ul a');
+	if ((await rows.count()) > 0) {
+		await expect(rows.first()).toHaveAttribute('href', /\/races\/[^/]+$/);
+	}
+	// 古い宿題の名前はホームには並ばない。
+	await expect(awaiting.getByText(AWAITING_RACES.old.name)).toHaveCount(0);
+});
+
+test('「それより前…」を押すと、古い宿題が出る週が開く', async ({ page }) => {
+	await login(page);
+	await gotoHydrated(page, '/');
+
+	await section(page, 'ふりかえり待ち')
+		.getByRole('link', { name: /それより前のふりかえり待ちが/ })
+		.click();
+	await expect(page).toHaveURL(/\/awaiting-review\?week=/);
+	// いちばん新しい古い週。seed の古い宿題の週（50日前）より新しい週に宿題が無ければここに出る。
+	await expect(page.getByRole('link', { name: /ふりかえりを書く/ }).first()).toBeVisible();
+});
+
+test('予想だけしたレースは、ふりかえりを書くと過去のレースの札が変わる', async ({ page }) => {
+	await login(page);
+	await page.goto('/');
+
 	await expect(
 		section(page, '過去のレース').locator('li', { hasText: DASHBOARD_RACES.inWindow })
 	).toContainText('ふりかえり待ち');
 
-	// 押すとふりかえり画面へ（予想画面ではない）。
-	await awaiting.getByRole('link', { name: new RegExp(DASHBOARD_RACES.inWindow) }).click();
-	await expect(page).toHaveURL(`/races/${LAST_WEEK_RACE_ID}`);
-	// '/' の hydration 前に押すと、クライアント側の遷移ではなく読み込み直しになる。
-	await waitForHydration(page);
-
+	await gotoHydrated(page, `/races/${LAST_WEEK_RACE_ID}`);
 	await page.locator('textarea[name="raceNoteBody"]').fill('見立てどおり前残り。');
 	await page.getByRole('button', { name: 'まとめて保存' }).click();
 	await expect(page.getByText('保存しました')).toBeVisible();
 
 	await page.goto('/');
-	await expect(page.getByRole('heading', { name: 'ふりかえり待ち' })).toHaveCount(0);
 	await expect(
 		section(page, '過去のレース').locator('li', { hasText: DASHBOARD_RACES.inWindow })
 	).toContainText('ふりかえり済');

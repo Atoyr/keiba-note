@@ -9,6 +9,7 @@ import {
 	inArray,
 	like,
 	lt,
+	lte,
 	sql
 } from 'drizzle-orm';
 import { ulid } from 'ulidx';
@@ -17,7 +18,8 @@ import { horse, note, race, raceEntry, type Race } from '#lib/server/db/schema.t
 import { CANDIDATE_MARK } from '#lib/schemas/note.ts';
 import { GRADED, type FinishStatus } from '#lib/schemas/race.ts';
 import type { HorseSex, TrainingCenter } from '#lib/schemas/horse.ts';
-import { currentWeek, shiftWeek, weekLookupRange, type Week } from '#lib/utils/date.ts';
+import { addDays, currentWeek, shiftWeek, weekLookupRange, type Week } from '#lib/utils/date.ts';
+import { groupByWeek, type AwaitingWeek } from '#lib/utils/dashboard.ts';
 import { PAGE_SIZE, toPage, type Page } from '#lib/utils/paging.ts';
 import { EMPTY_RACE_FILTER, yearRange, type RaceFilter } from '#lib/utils/race-filter.ts';
 import { findOrCreateHorse } from './horses';
@@ -442,6 +444,73 @@ export async function resolveWeek(db: Db, offset: number, now: Date = new Date()
 	const { from, to } = weekLookupRange(now, offset);
 	const dates = await listGradedRaceDates(db, from, to);
 	return shiftWeek(currentWeek(now, dates), offset, dates);
+}
+
+export type AwaitingReviewRace = Pick<
+	Race,
+	'id' | 'date' | 'course' | 'raceNumber' | 'name' | 'grade'
+>;
+
+/**
+ * ふりかえり待ち。**予想した（見立てか印を付けた）のに、結果が出たあとに何も書いていない**レースを、開催週ごとに返す。
+ *
+ * - 結果が出た — 当日以前で、着順の入った出走がある（`isSettled` と同じ線引き）
+ * - 予想した — 本人の `race_preview`、または本人の印（`✓` の候補は除く）
+ * - ふりかえっていない — 本人の `race` / `entry` が無い。気づき（insight）は見ない（`reviewCount` と同じ）
+ *
+ * LIMIT は付けない。本人が予想したレースに絞った集合なので大きくならず、
+ * 100件で切ると古い週に届かなくなる。他人のメモは数えない（`author_id = :viewer`）。
+ * 本人のメモ（`note_author_race_id`）から入り、今日以前の race を全件なめない。
+ * 週の判定に要る開催日は、本人が予想した最古のレースの14日前（前の週が月・火まで伸びているかには8日前まで要る。余裕を見る）から
+ * 今日の翌週まで。**`db.batch` の1往復**で、レースと一緒に引く（1リクエストの D1 往復は10以内 → architecture.md 7-1）。
+ * 開催日の範囲は、ふりかえり待ちに絞る前の「予想したレース」の最古から取る。範囲が少し広がるだけで、週の判定は変わらない。
+ */
+export async function listAwaitingReview(
+	db: Db,
+	viewerId: string,
+	today: string
+): Promise<AwaitingWeek<AwaitingReviewRace>[]> {
+	// 本人が予想した（見立てか、✓ 以外の印を付けた）レース。
+	const predicted = sql`SELECT p.race_id FROM note AS p WHERE p.author_id = ${viewerId} AND (p.kind = 'race_preview' OR (p.kind = 'preview' AND p.mark IS NOT NULL AND p.mark <> ${CANDIDATE_MARK}))`;
+
+	const [rows, dateRows] = await db.batch([
+		db
+			.select({
+				id: race.id,
+				date: race.date,
+				course: race.course,
+				raceNumber: race.raceNumber,
+				name: race.name,
+				grade: race.grade
+			})
+			.from(race)
+			.where(
+				and(
+					lte(race.date, today),
+					sql`${race.id} IN (${predicted})`,
+					sql`EXISTS (SELECT 1 FROM race_entry AS settled WHERE settled.race_id = ${race.id} AND settled.finish_position IS NOT NULL)`,
+					sql`NOT EXISTS (SELECT 1 FROM note AS r WHERE r.race_id = ${race.id} AND r.author_id = ${viewerId} AND r.kind IN ('race', 'entry'))`
+				)
+			)
+			.orderBy(desc(race.date), asc(race.raceNumber)),
+		db
+			.selectDistinct({ date: race.date })
+			.from(race)
+			.where(
+				and(
+					gradedTurf,
+					lte(race.date, addDays(today, 8)),
+					// サブクエリが NULL（予想したレースが無い）なら、比較が NULL になって行は返らない。
+					sql`${race.date} >= date((SELECT min(m.date) FROM race AS m WHERE m.id IN (${predicted})), '-14 days')`
+				)
+			)
+	]);
+	if (rows.length === 0) return [];
+
+	return groupByWeek(
+		rows,
+		dateRows.map((r) => r.date)
+	);
 }
 
 /**
