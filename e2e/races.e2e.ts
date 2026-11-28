@@ -613,7 +613,10 @@ test('ふりかえりを書きかけのままリンクを押すと、離れる�
 		messages.push(d.message());
 		void d.dismiss();
 	});
-	await page.getByRole('navigation').getByRole('link', { name: '馬' }).click();
+	await page
+		.getByRole('navigation', { name: 'メインメニュー' })
+		.getByRole('link', { name: '馬', exact: true })
+		.click();
 	await expect
 		.poll(() => messages)
 		.toEqual(['保存していない変更があります。保存せずにこのページを離れますか？']);

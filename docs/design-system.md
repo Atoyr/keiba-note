@@ -123,7 +123,7 @@ shadcn に無いので、`layout.css` の `:root` と `@theme inline` に shadcn
   直し忘れは単体テスト（`src/lib/import-specifiers.spec.ts`。ESLint は `ui/` を見ないので、こちらで見る）が落とす
 - **`src/lib/components/ui/` は手で直さない**（上の import の拡張子を除く）。 見た目を変えたいときは、トークンを変えるか、
   呼ぶ側で `class` を足すか、③ のドメイン部品で包む
-- 今あるもの: avatar / badge / button / card / dropdown-menu / input / label / popover / progress / select / separator / sonner / textarea / tooltip（tooltip は今は使っていない）
+- 今あるもの: avatar / badge / button / card / dropdown-menu / input / label / popover / progress / select / separator / sheet / sonner / textarea / tooltip（tooltip は今は使っていない）
 - **素の `<button>` `<select>` `<textarea>` を新しく書かない。** 押せる大きさやフォーカスの見え方が
   部品ごとに揃わなくなる。shadcn に無い操作が要るときは、まず `shadcn-svelte add` で足せるものが無いかを見る
 - アイコンは `@lucide/svelte/icons/<名前>` を1つずつ import する
@@ -195,7 +195,8 @@ shadcn に無いので、`layout.css` の `:root` と `@theme inline` に shadcn
 | `Last3fBadge` | 上りのタイム。上位3頭だけ「上り1位」と順位を添えた札にする（色は第7章） |
 | `LoadMore` | 100件ずつ読む一覧の下端。近づくと続きを読み、ボタンでも読める。行を足すのは `components/paged-list.svelte.ts` の `PagedList`（書き方は [frontend.md 第3章](./frontend.md)） |
 | `NoteMenu` / `AnswerCheck` / `DraftKeeper` / `SaveBar` | メモの `⋯` メニュー・的中の確認・書きかけの保持・未保存のときだけ出る保存ボタン |
-| `AccountMenu` | ヘッダのアバター |
+| `AccountMenu` | アカウントのアバター（共通ナビの上のバーとサイドに置く） |
+| `AppNav` | 共通ナビ（→ [pages.md 1-2](./pages.md)）。< lg は上のバーと下に固定の4つ（入力画面では下の帯を出さず、上のバーに「メニュー」）と、下から開く Sheet（末尾に「閉じる」）、PC は左に貼り付くサイド。ページの中身を `children` で包み、下の帯ぶんの余白を持つ。行き先と現在地・入力画面の判定は `utils/app-nav.ts` |
 | `McpUrl` | MCP の接続先の URL とコピーのボタン。ヘルプ（`/help/mcp`）と「AIとの連携」で使う |
 | `AppEnvMark` | ファビコンと、ステージングの帯（→ 2-4） |
 | `LegalDocument` | プライバシーポリシーと利用規約の枠（見出し・制定日と改定日・戻り先） |

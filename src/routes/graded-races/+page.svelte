@@ -22,10 +22,10 @@
 	});
 </script>
 
-<svelte:head><title>重賞 — uma-memo</title></svelte:head>
+<svelte:head><title>重賞の傾向 — uma-memo</title></svelte:head>
 
 <main class="mx-auto max-w-3xl px-6 py-8">
-	<h1 class="text-2xl font-bold tracking-tight">重賞</h1>
+	<h1 class="text-2xl font-bold tracking-tight">重賞の傾向</h1>
 	<p class="mt-1 text-sm text-muted-foreground">
 		今年（{data.year}年）の重賞。格は今年のもの。年をまたいで、予想とふりかえりのメモを並べて見られます。
 	</p>

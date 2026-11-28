@@ -76,6 +76,18 @@ export type Screen = {
 	httpError?: string;
 };
 
+/**
+ * 共通ナビの「メニュー」を開く（Sheet）。PC（≥ lg）はサイドに全部あってボタンが無いので、何もしない。
+ * 閲覧画面は下の帯、入力画面は上のバーにある。
+ */
+const openNavMenu = async (page: Page) => {
+	await waitForHydration(page);
+	const button = page.getByRole('button', { name: 'メニュー', exact: true });
+	if (!(await button.isVisible())) return;
+	await button.click();
+	await expect(page.getByRole('navigation', { name: 'メニュー' })).toBeVisible();
+};
+
 /** 下端で続きを読む一覧の「続きを読み込む」。 */
 const loadMore = (page: Page) => page.getByRole('link', { name: '続きを読み込む' });
 
@@ -248,6 +260,8 @@ export const SCREENS: Screen[] = [
 		}
 	},
 	{ name: 'this-week', path: '/this-week', auth: true },
+	// 共通ナビのメニュー（390px では下の帯から開いた Sheet。PC ではサイドがあるので開かない）。
+	{ name: 'nav-menu', path: '/', auth: true, stayAtTop: true, prepare: openNavMenu },
 	// ふりかえり待ちの一覧。既定は最新の週。古い週（50日前の宿題）・書き終えた／不正な週・メモが無い人も撮る。
 	{ name: 'awaiting-review', path: '/awaiting-review', auth: true },
 	{
@@ -772,6 +786,14 @@ export const SCREENS: Screen[] = [
 			await page.getByRole('button', { name: 'レースのメニュー' }).click();
 			await expect(page.getByRole('menu')).toBeVisible();
 		}
+	},
+	// 入力画面のメニュー。下の帯が無く、上のバーの「メニュー」から開く。先頭に「よく使う」が足される。
+	{
+		name: 'race-preview-nav-menu',
+		path: `/races/${PREVIEW_RACE_ID}/preview`,
+		auth: true,
+		stayAtTop: true,
+		prepare: openNavMenu
 	},
 	{
 		name: 'race-preview-editing',

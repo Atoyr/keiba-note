@@ -28,11 +28,11 @@
 	let listEl = $state<HTMLElement>();
 </script>
 
-<svelte:head><title>レース — uma-memo</title></svelte:head>
+<svelte:head><title>レース一覧 — uma-memo</title></svelte:head>
 
 <main class="mx-auto max-w-3xl px-6 py-8">
 	<div class="flex flex-wrap items-center gap-3">
-		<h1 class="text-2xl font-bold tracking-tight">レース</h1>
+		<h1 class="text-2xl font-bold tracking-tight">レース一覧</h1>
 		<span class="flex-1"></span>
 		{#if admin}
 			<a

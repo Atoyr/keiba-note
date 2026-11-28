@@ -253,7 +253,7 @@
 			{/if}
 		</section>
 
-		<section class="mt-8">
+		<section id="this-week-races" class="mt-8">
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
 				<h2 class="text-sm font-semibold text-gray-500">今週のレース</h2>
 				<span class="text-xs text-gray-500">{weekLabel}</span>
