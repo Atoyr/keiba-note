@@ -143,8 +143,11 @@ export function currentWeek(now: Date = new Date(), raceDates: Iterable<string> 
  * 月曜・火曜は、まだ前の週の開催（連休）の中にいることがある。
  * 前の週が `date` まで伸びていればその週、でなければ `date` の月曜の週。
  */
-export function weekContaining(date: string, raceDates: Iterable<string> = []): Week {
-	const dates = new Set(raceDates);
+export function weekContaining(
+	date: string,
+	raceDates: Iterable<string> | ReadonlySet<string> = []
+): Week {
+	const dates = raceDates instanceof Set ? raceDates : new Set(raceDates);
 	const monday = mondayOf(date);
 	const prev = weekOf(addDays(monday, -7), dates);
 	return prev.end >= date ? prev : weekOf(monday, dates);

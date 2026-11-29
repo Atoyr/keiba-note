@@ -58,30 +58,33 @@
 		     式の `open={…}` は書かない（hydration が要素に書き込み、JS が届く前に開いた週が閉じる。frontend.md）。
 		     直に書いた属性は触られないので、属性の有無で2つに分ける。 -->
 		<section aria-label="開催週" class="mt-4 grid gap-3">
-			{#each data.weeks as w (w.start)}
-				{#snippet weekBody()}
-					<summary
-						class="flex min-h-11 w-full cursor-pointer list-none items-center gap-2 rounded-md border px-3 text-sm outline-none group-open:font-semibold hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden"
-					>
-						<span>{range(w)}</span>
-						<span class="ml-auto text-xs font-normal text-muted-foreground">{w.count}件</span>
-						<ChevronDown
-							class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
-							aria-hidden="true"
-						/>
-					</summary>
-					<ul class="mt-1 grid gap-2 pl-4">
-						{#each w.races as r (r.id)}
-							<li><AwaitingReviewRow {...r} /></li>
-						{/each}
-					</ul>
-				{/snippet}
-				{#if w.start === data.openWeek}
-					<details class="group" open>{@render weekBody()}</details>
-				{:else}
-					<details class="group">{@render weekBody()}</details>
-				{/if}
-			{/each}
+			<!-- クエリだけが変わる移動でも、手で開いた週を残さないよう、開く週が変わったら作り直す。 -->
+			{#key `${data.openWeek}|${data.requested ?? ''}`}
+				{#each data.weeks as w (w.start)}
+					{#snippet weekBody()}
+						<summary
+							class="flex min-h-11 w-full cursor-pointer list-none items-center gap-2 rounded-md border px-3 text-sm outline-none group-open:font-semibold hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden"
+						>
+							<span>{range(w)}</span>
+							<span class="ml-auto text-xs font-normal text-muted-foreground">{w.count}件</span>
+							<ChevronDown
+								class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+								aria-hidden="true"
+							/>
+						</summary>
+						<ul class="mt-1 grid gap-2 pl-4">
+							{#each w.races as r (r.id)}
+								<li><AwaitingReviewRow {...r} /></li>
+							{/each}
+						</ul>
+					{/snippet}
+					{#if w.start === data.openWeek}
+						<details class="group" open>{@render weekBody()}</details>
+					{:else}
+						<details class="group">{@render weekBody()}</details>
+					{/if}
+				{/each}
+			{/key}
 		</section>
 	{/if}
 </main>
