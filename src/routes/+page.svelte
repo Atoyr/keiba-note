@@ -102,7 +102,7 @@
 		<h1 class="sr-only">ダッシュボード</h1>
 
 		<!-- 予想したのに答え合わせをしていないレース。開いて最初に見つけられるよう先頭に置き、
-		     今週・先週に絞る。古い宿題は「すべて見る」から週を選んで開く。枠は無くても出す（入口を消さない）。 -->
+		     今週・先週に絞る。古い宿題は「すべて見る」の一覧で週の行を開く。枠は無くても出す（入口を消さない）。 -->
 		<section aria-labelledby="awaiting-heading">
 			<div class="flex flex-wrap items-center gap-x-1 gap-y-1">
 				<h2 id="awaiting-heading" class="text-sm font-semibold text-muted-foreground">

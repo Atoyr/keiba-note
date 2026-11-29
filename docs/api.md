@@ -91,7 +91,7 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 | `/help/mcp` | GET | — | MCP（Claude・ChatGPT のプラグイン）の登録の案内と接続先 URL。DB に触らない | — |
 | `/help/webmcp` | GET | — | WebMCPの使い方。ブラウザの対応確認・準備・予想画面での下書き反映と保存。toolsは登録しない | — |
 | `/this-week` | GET | `w`（週のずれ。整数） | その週の重賞 | 整数でなければ今週 |
-| `/awaiting-review` | GET | `week`（週の開始日 `YYYY-MM-DD`） | ふりかえり待ち（予想したのに、結果のあとに何も書いていないレース）を週ごとに。`weeks`（週の一覧と件数）・`selected`（選んだ週。無指定は最新）・`requested` | 指定した週が無い（不正な値・書き終えた週）なら `selected` が `null`（エラーにしない） |
+| `/awaiting-review` | GET | `week`（週の開始日 `YYYY-MM-DD`） | ふりかえり待ち（予想したのに、結果のあとに何も書いていないレース）を週ごとに。`weeks`（週ごとの開始・終了・件数・レース。全部の週）・`openWeek`（開く週の開始日。無指定は最新）・`requested` | 指定した週が無い（不正な値・書き終えた週）なら `openWeek` が `null`（全部閉じる。エラーにしない） |
 | `/races` | GET | `year`・`grade`（複数）・`q`・`offset` | レース一覧を `offset` 件目から100件と、条件に当たる総数。画面は下端で `offset` を付けてこの `load` を `preloadData` で呼び、続きを足す | 未知の値は捨てる。`offset` が数字でなければ 0 |
 | `/races/[id]` | GET | — | ふりかえり画面。出走馬の行に自分の特徴メモ（`horseTrait: { body, tags } | null`）と、そのレースに合う札（`horseTraitMatches`）も返す。重賞なら過去の好走馬の要約（`graded.placers`）と、自分の重賞の傾向と、このレースを除いた重賞のタイムラインも返す（`graded: { key, trend, timeline }`。`trend` は傾向が無ければ `null`。重賞でなければ `graded` が `null`）。出走馬の行に自分の騎手のまとめ（`jockeySummary: { body, tags }`。無ければ `null`）。**開催前なら `302 /races/[id]/preview`** | 404 |
 | `/races/[id]` | POST `?/save` | `raceNoteBody`・`body.<entryId>`・`tags.<entryId>`（複数） | ふりかえりを一括保存。`{ savedAt }` | 開催前 400 / 検証 `fail(400)` / 404 |
