@@ -234,6 +234,13 @@ describe('weekContaining', () => {
 		expect(weekContaining('2026-09-27')).toEqual({ start: '2026-09-21', end: '2026-09-27' });
 	});
 
+	it('Set を渡しても配列と同じ週', () => {
+		const dates = [...holiday, '2026-09-29'];
+		for (const d of ['2026-09-28', '2026-09-29', '2026-09-30']) {
+			expect(weekContaining(d, new Set(dates))).toEqual(weekContaining(d, dates));
+		}
+	});
+
 	it('連休の月曜・火曜は前の週', () => {
 		const dates = [...holiday, '2026-09-29'];
 		expect(weekContaining('2026-09-28', dates).start).toBe('2026-09-21');

@@ -124,6 +124,25 @@ test('不正な週を指定すると文が出て、週の行は全部閉じ、�
 	await expectLinkTo(page.getByRole('link', { name: '最新の週を見る' }), '/awaiting-review');
 });
 
+test('古い週を手で開いてから「最新の週を見る」を押すと、最新の週だけが開く', async ({ page }) => {
+	await login(page);
+	await gotoHydrated(page, '/awaiting-review?week=2000-01-03');
+
+	const weeks = weeksOf(page);
+	expect(await weeks.count()).toBeGreaterThan(1);
+	await weeks.last().locator('summary').click();
+	await expect(weeks.last()).toHaveJSProperty('open', true);
+
+	await page.getByRole('link', { name: '最新の週を見る' }).click();
+	await expect(page).toHaveURL('/awaiting-review');
+	await expect(page.getByText('この週のふりかえり待ちはありません')).toHaveCount(0);
+	await expect(weeks.first()).toHaveJSProperty('open', true);
+	const open = await weeks.evaluateAll(
+		(els) => els.filter((e) => (e as HTMLDetailsElement).open).length
+	);
+	expect(open).toBe(1);
+});
+
 test('メモが無い人には空の文と今週の重賞への入口が出る', async ({ page }) => {
 	await login(page, 'admin');
 	await page.goto('/awaiting-review');
