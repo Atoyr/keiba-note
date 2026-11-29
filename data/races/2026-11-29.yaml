@@ -10,6 +10,12 @@ races:
     surface: 芝
     distance: 2400
     direction: 左
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 18
+    winner: オンブズマン
+    runnerUp: カランダガン
+    laps: [12.5, 11.1, 11.6, 11.8, 11.9, 12.1, 12.1, 12, 11.7, 12, 12.1, 11.8]
     ref: nk-202605050812
     startTime: "15:40"
     entries:
@@ -22,8 +28,17 @@ races:
         ref: nk-2021105521
         trainer: 木村哲也
         trainingCenter: 美浦
+        finish: 8
+        popularity: 8
+        time: "2:23.5"
+        margin: "アタマ"
+        timeDiff: 0.8
+        last3f: 34.6
         weight: 58
         blinker: false
+        horseWeight: 486
+        horseWeightDiff: -2
+        odds: 46
       - horseNumber: 2
         bracket: 1
         name: コスモキュランダ
@@ -33,8 +48,17 @@ races:
         ref: nk-2021106787
         trainer: 加藤士津八
         trainingCenter: 美浦
+        finish: 15
+        popularity: 15
+        time: "2:24.9"
+        margin: "1/2"
+        timeDiff: 2.2
+        last3f: 38.1
         weight: 58
         blinker: false
+        horseWeight: 526
+        horseWeightDiff: 2
+        odds: 172.4
       - horseNumber: 3
         bracket: 2
         name: メイショウタバル
@@ -44,8 +68,16 @@ races:
         ref: nk-2021103272
         trainer: 石橋守
         trainingCenter: 栗東
+        finish: 11
+        popularity: 6
+        time: "2:24.1"
+        margin: "ハナ"
+        timeDiff: 1.4
+        last3f: 36.4
         weight: 58
         blinker: false
+        horseWeight: 500
+        odds: 12.1
       - horseNumber: 4
         bracket: 2
         name: クロワデュノール
@@ -55,8 +87,17 @@ races:
         ref: nk-2022105102
         trainer: 斉藤崇史
         trainingCenter: 栗東
+        finish: 5
+        popularity: 5
+        time: "2:23.2"
+        margin: "1/2"
+        timeDiff: 0.5
+        last3f: 35.4
         weight: 58
         blinker: false
+        horseWeight: 510
+        horseWeightDiff: -2
+        odds: 6.1
       - horseNumber: 5
         bracket: 3
         name: シェイクユアハート
@@ -66,8 +107,17 @@ races:
         ref: nk-2020103101
         trainer: 宮徹
         trainingCenter: 栗東
+        finish: 16
+        popularity: 10
+        time: "2:25.1"
+        margin: "1.1/2"
+        timeDiff: 2.4
+        last3f: 36.5
         weight: 58
         blinker: false
+        horseWeight: 450
+        horseWeightDiff: -2
+        odds: 84.5
       - horseNumber: 6
         bracket: 3
         name: マスカレードボール
@@ -77,8 +127,17 @@ races:
         ref: nk-2022105519
         trainer: 手塚貴久
         trainingCenter: 美浦
+        finish: 4
+        popularity: 4
+        time: "2:23.2"
+        margin: "1/2"
+        timeDiff: 0.5
+        last3f: 35.1
         weight: 58
         blinker: false
+        horseWeight: 478
+        horseWeightDiff: 4
+        odds: 5.5
       - horseNumber: 7
         bracket: 4
         name: ファイアンクランツ
@@ -88,8 +147,17 @@ races:
         ref: nk-2022104720
         trainer: 堀宣行
         trainingCenter: 美浦
+        finish: 12
+        popularity: 13
+        time: "2:24.2"
+        margin: "クビ"
+        timeDiff: 1.5
+        last3f: 35.1
         weight: 58
         blinker: false
+        horseWeight: 480
+        horseWeightDiff: 0
+        odds: 147.1
       - horseNumber: 8
         bracket: 4
         name: オンブズマン
@@ -99,8 +167,15 @@ races:
         ref: nk-2021190002
         trainer: J＆T.ゴスデン
         trainingCenter: 海外
+        finish: 1
+        popularity: 1
+        time: "2:22.7"
+        timeDiff: -0.3
+        last3f: 34.4
         weight: 58
         blinker: false
+        horseWeight: 490
+        odds: 4
       - horseNumber: 9
         bracket: 5
         name: カランダガン
@@ -110,8 +185,16 @@ races:
         ref: nk-2021190001
         trainer: グラファール
         trainingCenter: 海外
+        finish: 2
+        popularity: 3
+        time: "2:23.0"
+        margin: "1.1/2"
+        timeDiff: 0.3
+        last3f: 34.2
         weight: 58
         blinker: false
+        horseWeight: 466
+        odds: 4.6
       - horseNumber: 10
         bracket: 5
         name: ミニーホーク
@@ -121,8 +204,16 @@ races:
         ref: nk-2022190002
         trainer: A.オブライエン
         trainingCenter: 海外
+        finish: 9
+        popularity: 7
+        time: "2:23.7"
+        margin: "1.1/4"
+        timeDiff: 1
+        last3f: 35.6
         weight: 56
         blinker: false
+        horseWeight: 476
+        odds: 23.1
       - horseNumber: 11
         bracket: 6
         name: ヴェルテンベルク
@@ -132,8 +223,17 @@ races:
         ref: nk-2020103060
         trainer: 宮本博
         trainingCenter: 栗東
+        finish: 14
+        popularity: 17
+        time: "2:24.8"
+        margin: "2"
+        timeDiff: 2.1
+        last3f: 35.4
         weight: 58
         blinker: false
+        horseWeight: 484
+        horseWeightDiff: 0
+        odds: 234.6
       - horseNumber: 12
         bracket: 6
         name: テアオ
@@ -143,8 +243,16 @@ races:
         ref: nk-2022190003
         trainer: J.サドラー
         trainingCenter: 海外
+        finish: 10
+        popularity: 9
+        time: "2:24.1"
+        margin: "2.1/2"
+        timeDiff: 1.4
+        last3f: 34.7
         weight: 58
         blinker: false
+        horseWeight: 526
+        odds: 53.2
       - horseNumber: 13
         bracket: 7
         name: アーバンシック
@@ -154,8 +262,17 @@ races:
         ref: nk-2021105436
         trainer: 武井亮
         trainingCenter: 美浦
+        finish: 18
+        popularity: 14
+        time: "2:28.7"
+        margin: "大"
+        timeDiff: 6
+        last3f: 39.3
         weight: 58
         blinker: false
+        horseWeight: 516
+        horseWeightDiff: -6
+        odds: 151
       - horseNumber: 14
         bracket: 7
         name: タガノデュード
@@ -165,8 +282,17 @@ races:
         ref: nk-2021106548
         trainer: 宮徹
         trainingCenter: 栗東
+        finish: 7
+        popularity: 12
+        time: "2:23.5"
+        margin: "3/4"
+        timeDiff: 0.8
+        last3f: 35.2
         weight: 58
         blinker: false
+        horseWeight: 496
+        horseWeightDiff: -2
+        odds: 118
       - horseNumber: 15
         bracket: 7
         name: エキサイトバイオ
@@ -176,8 +302,17 @@ races:
         ref: nk-2022104614
         trainer: 今野貞一
         trainingCenter: 栗東
+        finish: 17
+        popularity: 18
+        time: "2:26.4"
+        margin: "8"
+        timeDiff: 3.7
+        last3f: 38.5
         weight: 58
         blinker: false
+        horseWeight: 480
+        horseWeightDiff: -2
+        odds: 295.8
       - horseNumber: 16
         bracket: 8
         name: ダノンデサイル
@@ -187,8 +322,17 @@ races:
         ref: nk-2021105143
         trainer: 安田翔伍
         trainingCenter: 栗東
+        finish: 3
+        popularity: 2
+        time: "2:23.1"
+        margin: "1/2"
+        timeDiff: 0.4
+        last3f: 34
         weight: 58
         blinker: false
+        horseWeight: 516
+        horseWeightDiff: 0
+        odds: 4.6
       - horseNumber: 17
         bracket: 8
         name: ゴリアット
@@ -198,8 +342,16 @@ races:
         ref: nk-2020190005
         trainer: グラファール
         trainingCenter: 海外
+        finish: 6
+        popularity: 11
+        time: "2:23.3"
+        margin: "1/2"
+        timeDiff: 0.6
+        last3f: 34.8
         weight: 58
         blinker: false
+        horseWeight: 496
+        odds: 100.2
       - horseNumber: 18
         bracket: 8
         name: エシカルダイヤモンド
@@ -209,8 +361,16 @@ races:
         ref: nk-2020190008
         trainer: マリンズ
         trainingCenter: 海外
+        finish: 13
+        popularity: 16
+        time: "2:24.5"
+        margin: "1.1/2"
+        timeDiff: 1.8
+        last3f: 34.9
         weight: 58
         blinker: false
+        horseWeight: 470
+        odds: 187.1
   - course: 京都
     raceNumber: 12
     name: 京阪杯
