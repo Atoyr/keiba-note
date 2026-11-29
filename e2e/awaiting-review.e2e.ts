@@ -5,29 +5,20 @@ import { expectLinkTo } from './link';
 import { AWAITING_RACES } from './seed';
 
 /**
- * ふりかえり待ちの一覧（/awaiting-review）。週は日によって変わるので、
- * 目的のレースが入っている週は、週のリンクを順に押して探す（週の日付は言わない）。
+ * ふりかえり待ちの一覧（/awaiting-review）。週は日によって変わるので、週の日付は言わない。
+ * 目的のレースが入っている週の行を探し、閉じていれば押して開く。
  */
 async function showWeekWith(page: Page, raceName: string) {
-	const nav = page.getByRole('navigation', { name: '開催週' });
-	const count = await nav.getByRole('link').count();
-	for (let i = 0; i < count; i++) {
-		await nav.getByRole('link').nth(i).click();
-		await expect(nav.getByRole('link').nth(i)).toHaveAttribute('aria-current', 'page');
-		if ((await page.getByRole('link', { name: new RegExp(raceName) }).count()) > 0) return;
-	}
-	throw new Error(`${raceName} がどの週にも無い`);
+	const week = page.locator('details', {
+		has: page.getByRole('link', { name: new RegExp(raceName), includeHidden: true })
+	});
+	await expect(week).toHaveCount(1);
+	if ((await week.getAttribute('open')) === null) await week.locator('summary').click();
+	await expect(week).toHaveJSProperty('open', true);
+	return week;
 }
 
-/** 週のリンクの `week=` の値を全部返す。 */
-async function weekValues(page: Page) {
-	return page
-		.getByRole('navigation', { name: '開催週' })
-		.getByRole('link')
-		.evaluateAll((as) =>
-			as.map((a) => new URL((a as HTMLAnchorElement).href).searchParams.get('week'))
-		);
-}
+const weeksOf = (page: Page) => page.getByRole('region', { name: '開催週' }).locator('details');
 
 test('ホームの「すべて見る」から一覧を開き、古い週を選ぶと宿題が出る', async ({ page }) => {
 	await login(page);
@@ -45,17 +36,57 @@ test('ホームの「すべて見る」から一覧を開き、古い週を選�
 	);
 });
 
+test('週の行を押すと開き、もう一度押すと閉じる。無指定は最新の週だけが開いている', async ({
+	page
+}) => {
+	await login(page);
+	await gotoHydrated(page, '/awaiting-review');
+
+	const weeks = weeksOf(page);
+	const count = await weeks.count();
+	expect(count).toBeGreaterThan(0);
+	await expect(weeks.first()).toHaveJSProperty('open', true);
+	for (let i = 1; i < count; i++) await expect(weeks.nth(i)).toHaveJSProperty('open', false);
+
+	// 閉じた行（最新の週ではない）を押して開き、もう一度で閉じる。1つしか週が無ければ最新の週で見る。
+	const target = weeks.nth(count > 1 ? 1 : 0);
+	const wasOpen = count === 1;
+	await target.locator('summary').click();
+	await expect(target).toHaveJSProperty('open', !wasOpen);
+	await target.locator('summary').click();
+	await expect(target).toHaveJSProperty('open', wasOpen);
+});
+
+test('?week= で指定した週だけが開く', async ({ page }) => {
+	await login(page);
+	// ホームの「それより前…」は、いちばん新しい古い週を ?week= で指す。
+	await page.goto('/');
+	const href = await page
+		.getByRole('link', { name: /それより前のふりかえり待ちが/ })
+		.getAttribute('href');
+	expect(href).toMatch(/\?week=\d{4}-\d{2}-\d{2}$/);
+
+	await page.goto(href!);
+	const weeks = weeksOf(page);
+	const count = await weeks.count();
+	expect(count).toBeGreaterThan(0);
+	const open = await weeks.evaluateAll(
+		(els) => els.filter((e) => (e as HTMLDetailsElement).open).length
+	);
+	expect(open).toBe(1);
+	// 開いているのは ?week= の週（summary が開始日の「M/D(」で始まる）で、宿題が見える。
+	const [, m, d] = href!.match(/week=\d{4}-(\d{2})-(\d{2})$/)!;
+	const opened = page.locator('details[open]');
+	await expect(opened.locator('summary')).toHaveText(new RegExp(`^${+m}/${+d}\\(`));
+	await expect(opened.getByRole('link').first()).toBeVisible();
+});
+
 test('候補の ✓ だけ・他人の印だけのレースは、どの週にも出ない', async ({ page }) => {
 	await login(page);
 	await page.goto('/awaiting-review');
 
-	const values = await weekValues(page);
-	expect(values.length).toBeGreaterThan(0);
-	for (const value of values) {
-		await page.goto(`/awaiting-review?week=${value}`);
-		await expect(page.getByText(AWAITING_RACES.candidate.name)).toHaveCount(0);
-		await expect(page.getByText(AWAITING_RACES.other.name)).toHaveCount(0);
-	}
+	await expect(page.getByText(AWAITING_RACES.candidate.name, { exact: false })).toHaveCount(0);
+	await expect(page.getByText(AWAITING_RACES.other.name, { exact: false })).toHaveCount(0);
 });
 
 test('ふりかえりを保存すると、一覧から消える', async ({ page }) => {
@@ -81,17 +112,15 @@ test('ふりかえりを保存すると、一覧から消える', async ({ page 
 	await expect(page.getByText('保存しました')).toBeVisible();
 });
 
-test('不正な週を指定すると「この週のふりかえり待ちはありません」が出て、最新の週へ戻れる', async ({
-	page
-}) => {
+test('不正な週を指定すると文が出て、週の行は全部閉じ、最新の週へ戻れる', async ({ page }) => {
 	await login(page);
 	await page.goto('/awaiting-review?week=2000-01-03');
 
 	await expect(page.getByText('この週のふりかえり待ちはありません')).toBeVisible();
-	// 週のリンクは残り、どれも選んでいる印（aria-current）が付かない。
-	const nav = page.getByRole('navigation', { name: '開催週' });
-	await expect(nav.getByRole('link').first()).toBeVisible();
-	await expect(nav.locator('[aria-current]')).toHaveCount(0);
+	const weeks = weeksOf(page);
+	const count = await weeks.count();
+	expect(count).toBeGreaterThan(0);
+	for (let i = 0; i < count; i++) await expect(weeks.nth(i)).toHaveJSProperty('open', false);
 	await expectLinkTo(page.getByRole('link', { name: '最新の週を見る' }), '/awaiting-review');
 });
 
@@ -101,5 +130,5 @@ test('メモが無い人には空の文と今週の重賞への入口が出る',
 
 	await expect(page.getByText('ふりかえり待ちのレースはありません')).toBeVisible();
 	await expectLinkTo(page.getByRole('link', { name: '今週の重賞を見る' }), '/this-week');
-	await expect(page.getByRole('navigation', { name: '開催週' })).toHaveCount(0);
+	await expect(page.getByRole('region', { name: '開催週' })).toHaveCount(0);
 });

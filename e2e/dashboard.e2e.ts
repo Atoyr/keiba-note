@@ -170,7 +170,12 @@ test('「それより前…」を押すと、古い宿題が出る週が開く',
 		.click();
 	await expect(page).toHaveURL(/\/awaiting-review\?week=/);
 	// いちばん新しい古い週。seed の古い宿題の週（50日前）より新しい週に宿題が無ければここに出る。
-	await expect(page.getByRole('link', { name: /ふりかえりを書く/ }).first()).toBeVisible();
+	// その週（summary が開始日の「M/D(」で始まる）だけが開いていて、宿題が見える。
+	const [, m, d] = page.url().match(/week=\d{4}-(\d{2})-(\d{2})$/)!;
+	const opened = page.locator('details[open]');
+	await expect(opened).toHaveCount(1);
+	await expect(opened.locator('summary')).toHaveText(new RegExp(`^${+m}/${+d}\\(`));
+	await expect(opened.getByRole('link', { name: /ふりかえりを書く/ }).first()).toBeVisible();
 });
 
 test('予想だけしたレースは、ふりかえりを書くと過去のレースの札が変わる', async ({ page }) => {
