@@ -33,6 +33,7 @@ races:
         time: "2:01.1"
         margin: "ハナ"
         timeDiff: 1
+        passing: "8-7-3-3"
         last3f: 36.4
         weight: 56
         blinker: false
@@ -53,6 +54,7 @@ races:
         time: "2:00.7"
         margin: "2"
         timeDiff: 0.6
+        passing: "10-10-8-9"
         last3f: 35.5
         weight: 56
         blinker: false
@@ -73,6 +75,7 @@ races:
         time: "2:00.4"
         margin: "1.1/2"
         timeDiff: 0.3
+        passing: "5-5-6-6"
         last3f: 35.4
         weight: 56
         blinker: false
@@ -93,6 +96,7 @@ races:
         time: "2:02.9"
         margin: "8"
         timeDiff: 2.8
+        passing: "3-3-3-3"
         last3f: 38.1
         weight: 55
         blinker: false
@@ -113,6 +117,7 @@ races:
         time: "2:01.5"
         margin: "2.1/2"
         timeDiff: 1.4
+        passing: "5-5-8-9"
         last3f: 36.3
         weight: 56
         blinker: false
@@ -132,6 +137,7 @@ races:
         popularity: 4
         time: "2:00.1"
         timeDiff: 0
+        passing: "8-9-8-6"
         last3f: 35
         weight: 56
         blinker: false
@@ -152,6 +158,7 @@ races:
         time: "2:01.1"
         margin: "2"
         timeDiff: 1
+        passing: "2-2-2-2"
         last3f: 37.1
         weight: 56
         blinker: false
@@ -172,6 +179,7 @@ races:
         time: "2:00.1"
         margin: "アタマ"
         timeDiff: 0
+        passing: "4-4-3-3"
         last3f: 35.3
         weight: 56
         blinker: false
@@ -204,6 +212,7 @@ races:
         time: "2:01.1"
         margin: "クビ"
         timeDiff: 1
+        passing: "7-7-6-6"
         last3f: 36.1
         weight: 56
         blinker: false
@@ -224,6 +233,7 @@ races:
         time: "2:05.6"
         margin: "大"
         timeDiff: 5.5
+        passing: "1-1-1-1"
         last3f: 42.4
         weight: 56
         blinker: false
