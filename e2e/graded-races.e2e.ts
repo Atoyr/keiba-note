@@ -19,7 +19,7 @@ test('重賞の一覧に今年の重賞が出て、重賞の画面を開ける',
 	await login(page);
 	await page.goto('/graded-races');
 
-	await expect(page.getByRole('heading', { name: '重賞', level: 1 })).toBeVisible();
+	await expect(page.getByRole('heading', { name: '重賞の傾向', level: 1 })).toBeVisible();
 	const row = page.locator('main ul > li', { hasText: GRADED_RACE.key });
 	await expect(row).toHaveCount(1);
 	// 去年のメモがあるので「メモ 1年」。

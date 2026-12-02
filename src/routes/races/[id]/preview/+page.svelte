@@ -216,6 +216,11 @@
 <svelte:head><title>{data.race.name ?? data.race.course} 予想 — uma-memo</title></svelte:head>
 
 <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+	<a
+		href={resolve('/this-week')}
+		class="mb-2 inline-flex min-h-8 items-center text-sm text-muted-foreground hover:text-foreground hover:underline"
+		>‹ 今週の重賞</a
+	>
 	<RaceHeading
 		meeting={raceMeeting(data.race)}
 		name={data.race.name}

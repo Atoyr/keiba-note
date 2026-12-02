@@ -2,11 +2,11 @@
 	import './layout.css';
 	import { onMount, tick } from 'svelte';
 	import { dev } from '$app/env';
-	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import AccountMenu from '#lib/components/AccountMenu.svelte';
+	import AppNav from '#lib/components/AppNav.svelte';
 	import AppEnvMark from '#lib/components/AppEnvMark.svelte';
 	import { Toaster } from '#lib/components/ui/sonner/index.ts';
+	import { isInputScreen } from '#lib/utils/app-nav.ts';
 	import { replayEarlyInput, resetEarlyInput, takeEarlyInput } from '#lib/utils/early-input.ts';
 	import type { LayoutProps } from './$types';
 
@@ -46,6 +46,11 @@
 	const bare = $derived(
 		page.url.pathname.startsWith('/notes/') || page.url.pathname.startsWith('/shared/races/')
 	);
+
+	/** 下の帯があるときは、トーストをその上に出す（帯は 48px + 枠）。 */
+	const toastOffset = $derived(
+		data.user && !bare && !isInputScreen(page.url.pathname) ? { bottom: '5rem' } : undefined
+	);
 </script>
 
 <AppEnvMark staging={data.staging} />
@@ -71,25 +76,12 @@
 {/if}
 
 {#if data.user && !bare}
-	<header class="border-b border-gray-200">
-		<!-- スマホ（390px）では間を詰める。導線が5つになり、gap-x-4 のままだとアバターが2行目に落ちる。 -->
-		<nav
-			class="mx-auto flex max-w-3xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 sm:gap-x-4 sm:px-6"
-		>
-			<a href={resolve('/')} class="font-bold tracking-tight">uma-memo</a>
-			<a href={resolve('/this-week')} class="text-sm text-gray-600 hover:underline">今週</a>
-			<a href={resolve('/races')} class="text-sm text-gray-600 hover:underline">レース</a>
-			<a href={resolve('/graded-races')} class="text-sm text-gray-600 hover:underline">重賞</a>
-			<a href={resolve('/horses')} class="text-sm text-gray-600 hover:underline">馬</a>
-			<a href={resolve('/jockeys')} class="text-sm text-gray-600 hover:underline">騎手</a>
-			<span class="flex-1"></span>
-			<!-- 右側は1つだけ。共有中・管理・ユーザー名・ログアウトはこの中。 -->
-			<AccountMenu user={data.user} canLogout={!data.mockAuth} />
-		</nav>
-	</header>
+	<AppNav pathname={page.url.pathname} user={data.user} canLogout={!data.mockAuth}>
+		{@render children()}
+	</AppNav>
+{:else}
+	{@render children()}
 {/if}
-
-{@render children()}
 
 <!-- 「保存しました」などの一時的な知らせ。下の中央に出す（保存ボタンを押した指の近く）。
      保存が通ると保存ボタン（SaveBar）は消えるので、ボタンと重ならない。
@@ -97,4 +89,4 @@
      OS がダークの端末ではダークのトーストが出たうえ、<html> の color-scheme まで dark に書き換わる
      （このアプリはライトだけ）。渡せば後ろの {...restProps} が勝ち、mode.current は読まれない。
      richColors は使わない。成功の緑の文字が背景に対して 4.5:1 に届かない。 -->
-<Toaster position="bottom-center" theme="light" />
+<Toaster position="bottom-center" theme="light" offset={toastOffset} mobileOffset={toastOffset} />

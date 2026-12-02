@@ -368,6 +368,11 @@
 <svelte:head><title>{data.race.name ?? data.race.course} — uma-memo</title></svelte:head>
 
 <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+	<a
+		href={resolve('/awaiting-review')}
+		class="mb-2 inline-flex min-h-8 items-center text-sm text-muted-foreground hover:text-foreground hover:underline"
+		>‹ ふりかえり待ち</a
+	>
 	<RaceHeading
 		{meeting}
 		name={data.race.name}

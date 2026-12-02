@@ -24,6 +24,16 @@
 		)
 	);
 
+	/**
+	 * 「条件戦も探す」の行き先。今週を見ているときはホームの今週のレース（全クラス）、
+	 * 前後の週を見ているときはその年の全クラス（週の絞り込みは一覧に無い）。
+	 */
+	const otherRacesHref = $derived(
+		data.offset === 0
+			? `${resolve('/')}#this-week-races`
+			: `${resolve('/races')}?year=${data.week.start.slice(0, 4)}`
+	);
+
 	const weekLabel = $derived(
 		`${formatDateShort(data.week.start)} 〜 ${formatDateShort(data.week.end)}`
 	);
@@ -37,6 +47,16 @@
 		<span class="text-sm text-muted-foreground">{weekLabel}</span>
 	</div>
 	<p class="mt-1 text-sm text-muted-foreground">JRA・芝の重賞のみ</p>
+
+	<!-- 重賞に無いレースを探すときと、傾向を見るときの直通。メニューを開かずに1タップで行ける。 -->
+	<div class="mt-3 flex flex-wrap gap-2">
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- パスは resolve() で組み、クエリ・ハッシュを足しているだけ（frontend.md 第3章） -->
+		<Button href={otherRacesHref} variant="outline" size="sm" class="min-h-8">条件戦も探す</Button>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
+		<Button href={resolve('/graded-races')} variant="outline" size="sm" class="min-h-8">
+			重賞の傾向を見る
+		</Button>
+	</div>
 
 	<!-- 週送りは GET フォーム。?w= を安全に組み立てつつ JS 無効でも動く。 -->
 	<nav class="mt-4 flex items-center gap-2">

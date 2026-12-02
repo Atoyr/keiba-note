@@ -401,7 +401,8 @@ test('予想画面の見出しは、ふりかえりと同じ形で出る', async
 	const sub = page.locator('main p', { hasText: '2099-05-05 · 芝2200m' });
 	await expect(sub).toBeVisible();
 	await expect(sub.locator('[data-slot="badge"]')).toHaveText('G2');
-	await expect(page.locator('main').getByRole('link', { name: '今週の重賞' })).toHaveCount(0);
+	// 見出しの上に戻り先のリンクが1つだけある（ほかの導線は ⋯ に畳む。pages.md 4）。
+	await expect(page.locator('main').getByRole('link', { name: /今週の重賞/ })).toHaveCount(1);
 });
 
 /**
@@ -524,9 +525,9 @@ test('未ログインでは同じ条件のレースのメモも漏れない', as
  * ★ 書きかけのままアプリ内のリンクで離れようとしたら止める。
  *
  * SvelteKit のリンクは読み込み直さずに画面を差し替えるので、`beforeunload` の確認は出ない。
- * 見立てを直している途中でヘッダーの「レース」を押すと、黙って離れていた。
+ * 見立てを直している途中で共通ナビの「レース一覧」を押すと、黙って離れていた。
  */
-test('見立てを書きかけのままヘッダーのリンクを押すと、離れる前に確認が出る', async ({ page }) => {
+test('見立てを書きかけのまま共通ナビのリンクを押すと、離れる前に確認が出る', async ({ page }) => {
 	await login(page);
 	await gotoHydrated(page, `/races/${MARKS_RACE_ID}/preview`);
 	const body = page.locator('textarea[name="raceNoteBody"]');
@@ -538,7 +539,10 @@ test('見立てを書きかけのままヘッダーのリンクを押すと、�
 		messages.push(d.message());
 		void d.dismiss();
 	});
-	await page.getByRole('navigation').getByRole('link', { name: 'レース' }).click();
+	await page
+		.getByRole('navigation', { name: 'メインメニュー' })
+		.getByRole('link', { name: 'レース一覧' })
+		.click();
 	await expect
 		.poll(() => messages)
 		.toEqual(['保存していない変更があります。保存せずにこのページを離れますか？']);
@@ -547,7 +551,10 @@ test('見立てを書きかけのままヘッダーのリンクを押すと、�
 
 	// 「OK」なら離れる。
 	page.once('dialog', (d) => void d.accept());
-	await page.getByRole('navigation').getByRole('link', { name: 'レース' }).click();
+	await page
+		.getByRole('navigation', { name: 'メインメニュー' })
+		.getByRole('link', { name: 'レース一覧' })
+		.click();
 	await expect(page).toHaveURL(/\/races(\?|$)/);
 });
 

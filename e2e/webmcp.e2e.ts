@@ -222,7 +222,10 @@ test('予想から離れるとツールを解除し、戻ると登録し直す',
 	await mockPredictionTools(page);
 	await gotoHydrated(page, `/races/${PREVIEW_RACE_ID}/preview`);
 	await expect(page.getByRole('link', { name: 'WebMCPの使い方' })).toHaveCount(0);
-	await page.getByRole('link', { name: 'レース', exact: true }).first().click();
+	await page
+		.getByRole('navigation', { name: 'メインメニュー' })
+		.getByRole('link', { name: 'レース一覧' })
+		.click();
 	await expect(page).toHaveURL(/\/races(\?.*)?$/);
 	await expect.poll(() => page.evaluate(() => window.__predictionTools.size)).toBe(0);
 	await page.goBack();

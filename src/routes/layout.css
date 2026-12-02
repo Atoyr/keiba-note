@@ -151,3 +151,14 @@
 		@apply bg-background text-foreground;
 	}
 }
+
+/*
+ * 共通ナビの下の帯は < lg（1024px 未満）に出る。トーストは帯の上に出すため、+layout.svelte が
+ * offset と mobileOffset の両方に帯の高さぶんを渡す（sonner の mobileOffset は 600px 以下にしか効かず、
+ * それだけだと 601〜1023px で帯に重なる）。帯の無い lg 以上では、sonner の既定（24px）に戻す。
+ */
+@media (width >= 64rem) {
+	[data-sonner-toaster] {
+		--offset-bottom: 24px !important;
+	}
+}
