@@ -7,7 +7,7 @@
  */
 
 import type { NoteTag } from '#lib/schemas/note.ts';
-import { isSettled, isUpcoming } from './date';
+import { isSettled, isUpcoming, weekContaining, type Week } from './date';
 
 // ---------------------------------------------------------------------------
 // 今週出走する注目馬
@@ -187,16 +187,31 @@ function predicted(r: RaceProgressSource): boolean {
 	return r.outlookCount > 0 || r.markCount > 0;
 }
 
+/** 週ごとのふりかえり待ち。 */
+export type AwaitingWeek<T> = { week: Week; races: T[] };
+
 /**
- * ふりかえり待ち。**予想した（見立てか印がある）のに、結果が出たあとに何も書いていない**レース。
- * 結果が出たかは `isSettled`（リンク先と同じ線引き）。当日の朝に予想した時点では並ばない。
+ * ふりかえり待ちのレースを開催週に分ける。新しい週が先、週の中は日付の降順 → R の昇順。
  *
- * 「開催済みでふりかえりが無いレース」を全部出すと、データで入っている重賞が全部並んで
- * 宿題の山になる。予想したレースに絞れば、答え合わせをしに行くべきものだけが残る。
- * 並びは新しい順（終わったばかりのものから）。
+ * 週の切り方は `weekContaining`（連休の月・火曜は前の週）。`raceDates` は週の判定に要る開催日。
+ * 同じレースが2つの週に出ることも、どの週にも入らないこともない。
  */
-export function awaitingReview<T extends RaceProgressSource>(races: T[], today: string): T[] {
-	return races
-		.filter((r) => isSettled(r, today) && r.reviewCount === 0 && predicted(r))
-		.sort((a, b) => b.date.localeCompare(a.date));
+export function groupByWeek<T extends { date: string; raceNumber?: number | null }>(
+	races: T[],
+	raceDates: Iterable<string>
+): AwaitingWeek<T>[] {
+	const dates = new Set(raceDates);
+	const byStart = new Map<string, AwaitingWeek<T>>();
+	for (const r of races) {
+		const week = weekContaining(r.date, dates);
+		const group = byStart.get(week.start) ?? { week, races: [] };
+		group.races.push(r);
+		byStart.set(week.start, group);
+	}
+	for (const g of byStart.values()) {
+		g.races.sort(
+			(a, b) => b.date.localeCompare(a.date) || (a.raceNumber ?? 0) - (b.raceNumber ?? 0)
+		);
+	}
+	return [...byStart.values()].sort((a, b) => b.week.start.localeCompare(a.week.start));
 }

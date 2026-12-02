@@ -329,6 +329,21 @@ export const WATCH_HORSES = {
 /** 10日前のレース（E2E先週賞）。着順が入っていて見立てだけ書いてあり、**ふりかえり待ち**に出る。 */
 export const LAST_WEEK_RACE_ID = '01JE2ERACELASTWEEK00000000';
 
+/**
+ * ふりかえり待ちの一覧（/awaiting-review）用。どれも50日前後（日付は seed を流した日から決まる）。
+ * - `old` — 見立てだけ書いた古い宿題。**書き込まない**
+ * - `write` — 見立てだけ書いた。ふりかえりを保存して消えることを見る専用（最後に宿題へ戻す）
+ * - `candidate` — 候補の ✓ だけ。**出てはいけない**
+ * - `other` — 他人の印だけ。**出てはいけない**
+ */
+export const AWAITING_RACES = {
+	old: { id: '01JE2ERACEAWAITOLD0000000', name: 'E2E古い宿題賞', daysAgo: 50 },
+	write: { id: '01JE2ERACEAWAITWRITE000000', name: 'E2E書く宿題賞', daysAgo: 51 },
+	candidate: { id: '01JE2ERACEAWAITCAND0000000', name: 'E2E候補だけ賞', daysAgo: 52 },
+	other: { id: '01JE2ERACEAWAITOTHER000000', name: 'E2E他人の予想賞', daysAgo: 53 }
+} as const;
+export const AWAITING_OLD_RACE_ID = AWAITING_RACES.old.id;
+
 /** 予想画面（E2E予想賞）と同じ条件（京都 芝2200m）の過去のレースに、自分が書いたふりかえり。 */
 export const SAME_CONDITION_NOTE_BODY = '内が止まらない馬場だった。外差しは届かない。';
 

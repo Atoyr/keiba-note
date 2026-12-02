@@ -33,6 +33,7 @@ import {
 	MCP_CLIENT,
 	MCP_METADATA_CLIENT,
 	THIS_WEEK_RACES,
+	AWAITING_RACES,
 	TOGGLE_FAVORITE_HORSE_ID,
 	TRAIT_HORSE_ID,
 	TRAIT_ONLY_BODY_HEAD,
@@ -247,6 +248,26 @@ export const SCREENS: Screen[] = [
 		}
 	},
 	{ name: 'this-week', path: '/this-week', auth: true },
+	// ふりかえり待ちの一覧。既定は最新の週。古い週（50日前の宿題）・書き終えた／不正な週・メモが無い人も撮る。
+	{ name: 'awaiting-review', path: '/awaiting-review', auth: true },
+	{
+		// 古い宿題が入っている週の行を押して開く。週は日によって変わるので、行を探す。
+		name: 'awaiting-review-old',
+		path: '/awaiting-review',
+		auth: true,
+		prepare: async (page) => {
+			const week = page.locator('details', {
+				has: page.getByRole('link', {
+					name: new RegExp(AWAITING_RACES.old.name),
+					includeHidden: true
+				})
+			});
+			if ((await week.getAttribute('open')) === null) await week.locator('summary').click();
+			await expect(week.getByText(AWAITING_RACES.old.name)).toBeVisible();
+		}
+	},
+	{ name: 'awaiting-review-empty', path: '/awaiting-review', auth: true, as: 'admin' },
+	{ name: 'awaiting-review-missing-week', path: '/awaiting-review?week=2000-01-03', auth: true },
 	// 管理画面。これから2週間のレース（seed では今日の2レース）と、出走馬を取得するボタンが並ぶ。
 	// E2E では GitHub のトークンを渡していないので、ボタンは押せない状態で出る。
 	{ name: 'admin', path: '/settings/admin', auth: true, as: 'admin' },

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { NoteTag } from '#lib/schemas/note.ts';
 import {
-	awaitingReview,
 	favoriteSchedule,
+	groupByWeek,
 	pickWatchlist,
 	raceProgress,
 	watchVerdict,
@@ -139,29 +139,34 @@ describe('raceProgress', () => {
 	});
 });
 
-describe('awaitingReview', () => {
-	it('予想したのにふりかえっていない、結果の出たレースだけを新しい順に返す', () => {
-		const races = [
-			settled({ date: '2026-09-13', outlookCount: 1 }),
-			settled({ date: '2026-09-20', markCount: 2 }),
-			settled({ date: TODAY, markCount: 1 }),
-			// 当日で、まだ結果が出ていない
-			race({ date: TODAY, outlookCount: 1 }),
-			// 開催済みだが結果の投入前
-			race({ date: '2026-09-21', markCount: 1 }),
-			// ふりかえり済み
-			settled({ date: '2026-09-19', markCount: 1, reviewCount: 3 }),
-			// 予想していない
-			settled({ date: '2026-09-21' }),
-			// まだ走っていない
-			race({ date: '2026-09-27', outlookCount: 1 })
-		];
+describe('groupByWeek', () => {
+	// 9/26(土) 9/27(日) 9/28(月) が連休の開催
+	const holiday = ['2026-09-26', '2026-09-27', '2026-09-28'];
+	const r = (id: string, date: string, raceNumber = 11) => ({ id, date, raceNumber });
 
-		expect(awaitingReview(races, TODAY).map((r) => r.date)).toEqual([
-			TODAY,
-			'2026-09-20',
-			'2026-09-13'
-		]);
+	it('新しい週が先、週の中は日付の降順 → R の昇順', () => {
+		const groups = groupByWeek(
+			[
+				r('a', '2026-09-12'),
+				r('b', '2026-09-27', 11),
+				r('c', '2026-09-27', 9),
+				r('d', '2026-09-26', 11)
+			],
+			holiday
+		);
+		expect(groups.map((g) => g.week.start)).toEqual(['2026-09-21', '2026-09-07']);
+		expect(groups[0].races.map((x) => x.id)).toEqual(['c', 'b', 'd']);
+	});
+
+	it('連休の月曜は前の週に入る。重複も欠落もない', () => {
+		const input = [r('sat', '2026-09-26'), r('mon', '2026-09-28'), r('next', '2026-10-03')];
+		const groups = groupByWeek(input, [...holiday, '2026-10-03']);
+		expect(groups.map((g) => g.races.map((x) => x.id))).toEqual([['next'], ['mon', 'sat']]);
+		expect(groups.flatMap((g) => g.races)).toHaveLength(input.length);
+	});
+
+	it('空なら空', () => {
+		expect(groupByWeek([], holiday)).toEqual([]);
 	});
 });
 

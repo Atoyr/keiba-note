@@ -8,6 +8,7 @@ import {
 	isUpcoming,
 	shiftWeek,
 	todayJst,
+	weekContaining,
 	weekLookupRange,
 	weeksBefore
 } from './date';
@@ -224,4 +225,37 @@ describe('opensReview', () => {
 			expect(opensReview({ date: '2026-10-25', resultCount }, today, reviewed)).toBe(expected);
 		}
 	);
+});
+
+describe('weekContaining', () => {
+	const holiday = ['2026-09-26', '2026-09-27', '2026-09-28'];
+
+	it('日曜はその週', () => {
+		expect(weekContaining('2026-09-27')).toEqual({ start: '2026-09-21', end: '2026-09-27' });
+	});
+
+	it('Set を渡しても配列と同じ週', () => {
+		const dates = [...holiday, '2026-09-29'];
+		for (const d of ['2026-09-28', '2026-09-29', '2026-09-30']) {
+			expect(weekContaining(d, new Set(dates))).toEqual(weekContaining(d, dates));
+		}
+	});
+
+	it('連休の月曜・火曜は前の週', () => {
+		const dates = [...holiday, '2026-09-29'];
+		expect(weekContaining('2026-09-28', dates).start).toBe('2026-09-21');
+		expect(weekContaining('2026-09-29', dates).end).toBe('2026-09-29');
+	});
+
+	it('連休の翌水曜は次の週（start が水曜）', () => {
+		const dates = [...holiday, '2026-09-29'];
+		expect(weekContaining('2026-09-30', dates)).toEqual({ start: '2026-09-30', end: '2026-10-04' });
+	});
+
+	it('年またぎの連休', () => {
+		// 2026-12-26(土) 27(日) 28(月) 29(火) に開催
+		const dates = ['2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29'];
+		expect(weekContaining('2026-12-29', dates)).toEqual({ start: '2026-12-21', end: '2026-12-29' });
+		expect(weekContaining('2026-12-30', dates).start).toBe('2026-12-30');
+	});
 });
