@@ -11,6 +11,9 @@ races:
     direction: 右
     trackCondition: 重
     weather: 雨
+    fieldSize: 12
+    winner: ダブルハートボンド
+    runnerUp: ヴァンヤール
     entries:
       - horseNumber: 1
         bracket: 1
@@ -76,6 +79,7 @@ races:
         finish: 1
         popularity: 1
         time: "1:50.0"
+        timeDiff: 0
         passing: "2-2-2-2"
         last3f: 37.6
         weight: 54

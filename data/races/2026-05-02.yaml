@@ -375,6 +375,8 @@ races:
     trackCondition: 稍重
     weather: 晴
     fieldSize: 12
+    winner: シルバーレシオ
+    runnerUp: メルカントゥール
     entries:
       - horseNumber: 1
         bracket: 1
@@ -448,9 +450,11 @@ races:
         finish: 1
         popularity: 2
         time: "1:57.5"
+        timeDiff: -0.1
         passing: "9-9-9-5"
         last3f: 36.1
         weight: 57
+        blinker: false
         horseWeight: 506
         horseWeightDiff: -4
         odds: 2.8
@@ -845,3 +849,31 @@ races:
         horseWeight: 440
         horseWeightDiff: 0
         odds: 39.6
+  - course: 東京
+    raceNumber: 12
+    name: 4歳以上2勝クラス
+    className: 2勝クラス
+    surface: ダート
+    distance: 1600
+    direction: 左
+    trackCondition: 稍重
+    weather: 晴
+    fieldSize: 14
+    winner: ルヴァレドクール
+    runnerUp: ヘリオトロープ
+    entries:
+      - horseNumber: 5
+        bracket: 4
+        name: ルヴァレドクール
+        jockey: 横山和生
+        ref: nk-2022100994
+        finish: 1
+        popularity: 2
+        time: "1:36.7"
+        timeDiff: 0
+        passing: "3-3"
+        last3f: 36
+        weight: 58
+        horseWeight: 496
+        horseWeightDiff: -6
+        odds: 4.2

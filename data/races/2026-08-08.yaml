@@ -115,6 +115,7 @@ races:
     trackCondition: 稍重
     weather: 曇
     fieldSize: 11
+    winner: ルクソールカフェ
     entries:
       - horseNumber: 1
         bracket: 1
@@ -229,6 +230,7 @@ races:
         popularity: 7
         time: "1:44.9"
         margin: "クビ"
+        timeDiff: 1.1
         passing: "7-7-7-7"
         last3f: 38
         weight: 57
@@ -329,9 +331,11 @@ races:
         popularity: 4
         time: "1:44.0"
         margin: "1.1/2"
+        timeDiff: 0.2
         passing: "3-3-4-3"
         last3f: 37.8
         weight: 58
+        blinker: false
         horseWeight: 488
         horseWeightDiff: -4
         odds: 6.5

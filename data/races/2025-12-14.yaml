@@ -974,6 +974,8 @@ races:
     direction: 右
     trackCondition: 稍重
     weather: 曇
+    fieldSize: 16
+    winner: ケイアイアギト
     entries:
       - horseNumber: 1
         bracket: 1
@@ -997,6 +999,7 @@ races:
         finish: 4
         popularity: 1
         time: "1:54.6"
+        timeDiff: 0.3
         passing: "11-11-9-8"
         last3f: 38
         weight: 56

@@ -337,3 +337,31 @@ races:
         horseWeight: 474
         horseWeightDiff: -4
         odds: 127.5
+  - course: 阪神
+    raceNumber: 5
+    name: 3歳1勝クラス
+    className: 1勝クラス
+    surface: ダート
+    distance: 1800
+    direction: 右
+    trackCondition: 稍重
+    weather: 晴
+    fieldSize: 11
+    winner: テンカジョウ
+    runnerUp: ポルポラジール
+    entries:
+      - horseNumber: 11
+        bracket: 8
+        name: テンカジョウ
+        jockey: 国分優作
+        ref: nk-2021102729
+        finish: 1
+        popularity: 6
+        time: "1:52.2"
+        timeDiff: -0.4
+        passing: "11-11-9-7"
+        last3f: 37.5
+        weight: 55
+        horseWeight: 474
+        horseWeightDiff: 0
+        odds: 7.1

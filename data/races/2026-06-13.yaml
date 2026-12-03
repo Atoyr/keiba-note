@@ -765,6 +765,8 @@ races:
     direction: 右
     trackCondition: 良
     weather: 晴
+    fieldSize: 16
+    winner: グランドプラージュ
     entries:
       - horseNumber: 11
         bracket: 6
@@ -780,6 +782,21 @@ races:
         horseWeight: 500
         horseWeightDiff: 8
         odds: 43.4
+      - horseNumber: 12
+        bracket: 6
+        name: ハピ
+        jockey: 幸英明
+        ref: nk-2019100630
+        finish: 4
+        popularity: 7
+        time: "1:52.1"
+        timeDiff: 0.5
+        passing: "14-13-12-11"
+        last3f: 36.4
+        weight: 57.5
+        horseWeight: 488
+        horseWeightDiff: 0
+        odds: 24.2
   - course: 東京
     raceNumber: 5
     name: 2歳新馬
@@ -891,3 +908,31 @@ races:
         horseWeight: 454
         horseWeightDiff: 4
         odds: 13.4
+  - course: 東京
+    raceNumber: 10
+    name: 夏至S
+    className: 3勝クラス
+    surface: ダート
+    distance: 1600
+    direction: 左
+    trackCondition: 稍重
+    weather: 晴
+    fieldSize: 16
+    winner: ルヴァレドクール
+    runnerUp: トクシーカイザー
+    entries:
+      - horseNumber: 8
+        bracket: 4
+        name: ルヴァレドクール
+        jockey: ディー
+        ref: nk-2022100994
+        finish: 1
+        popularity: 4
+        time: "1:34.6"
+        timeDiff: -0.2
+        passing: "3-2"
+        last3f: 35.4
+        weight: 58
+        horseWeight: 496
+        horseWeightDiff: 0
+        odds: 6.1

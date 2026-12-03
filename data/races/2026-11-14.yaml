@@ -291,3 +291,64 @@ races:
         horseWeight: 470
         horseWeightDiff: 18
         odds: 10.8
+  - course: 東京
+    raceNumber: 11
+    name: 武蔵野S
+    grade: G3
+    surface: ダート
+    distance: 1600
+    direction: 左
+    trackCondition: 良
+    weather: 曇
+    fieldSize: 16
+    winner: ルヴァレドクール
+    runnerUp: ダノンフィーゴ
+    entries:
+      - horseNumber: 3
+        bracket: 2
+        name: バトルクライ
+        jockey: 原優介
+        ref: nk-2019103879
+        finish: 8
+        popularity: 12
+        time: "1:35.9"
+        timeDiff: 0.6
+        passing: "15-14"
+        last3f: 35.5
+        weight: 57
+        blinker: false
+        horseWeight: 512
+        horseWeightDiff: 2
+        odds: 52.4
+      - horseNumber: 6
+        bracket: 3
+        name: ドンインザムード
+        jockey: 荻野極
+        ref: nk-2022106942
+        finish: 15
+        popularity: 1
+        time: "1:36.4"
+        timeDiff: 1.1
+        passing: "6-4"
+        last3f: 36.8
+        weight: 57
+        blinker: false
+        horseWeight: 536
+        horseWeightDiff: -4
+        odds: 3.8
+      - horseNumber: 15
+        bracket: 8
+        name: ルヴァレドクール
+        jockey: 横山和生
+        ref: nk-2022100994
+        finish: 1
+        popularity: 5
+        time: "1:35.3"
+        timeDiff: 0
+        passing: "1-1"
+        last3f: 36.1
+        weight: 57
+        blinker: false
+        horseWeight: 508
+        horseWeightDiff: 6
+        odds: 9.7

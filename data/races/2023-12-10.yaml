@@ -711,3 +711,31 @@ races:
         horseWeight: 416
         horseWeightDiff: -6
         odds: 74.1
+  - course: 中山
+    raceNumber: 7
+    name: 2歳1勝クラス
+    className: 1勝クラス
+    surface: ダート
+    distance: 1800
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 16
+    winner: ミッキーファイト
+    runnerUp: ブルーサン
+    entries:
+      - horseNumber: 15
+        bracket: 8
+        name: ミッキーファイト
+        jockey: 戸崎圭太
+        ref: nk-2021105615
+        finish: 1
+        popularity: 1
+        time: "1:52.5"
+        timeDiff: -0.8
+        passing: "3-3-3-3"
+        last3f: 37.6
+        weight: 56
+        horseWeight: 544
+        horseWeightDiff: 10
+        odds: 3.4

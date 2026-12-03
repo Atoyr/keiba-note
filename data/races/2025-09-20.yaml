@@ -11,6 +11,9 @@ races:
     direction: 右
     trackCondition: 重
     weather: 小雨
+    fieldSize: 15
+    winner: ムルソー
+    runnerUp: ジャスパーロブスト
     entries:
       - horseNumber: 5
         bracket: 3
@@ -34,6 +37,7 @@ races:
         finish: 1
         popularity: 1
         time: "1:51.3"
+        timeDiff: -0.3
         passing: "2-2-2-2"
         last3f: 37.5
         weight: 57

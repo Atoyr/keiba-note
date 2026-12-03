@@ -493,6 +493,7 @@ races:
         passing: "10-10-9-8"
         last3f: 36.1
         weight: 57
+        blinker: false
         horseWeight: 510
         horseWeightDiff: 4
         odds: 22
@@ -573,6 +574,7 @@ races:
         passing: "16-16-16-16"
         last3f: 36.3
         weight: 58
+        blinker: true
         horseWeight: 538
         horseWeightDiff: 6
         odds: 14.4
@@ -593,6 +595,7 @@ races:
         passing: "2-2-2-2"
         last3f: 37.1
         weight: 57
+        blinker: false
         horseWeight: 518
         horseWeightDiff: 1
         odds: 7.3
@@ -612,6 +615,7 @@ races:
         passing: "3-3-3-3"
         last3f: 36.2
         weight: 58
+        blinker: false
         horseWeight: 502
         horseWeightDiff: -3
         odds: 4.5

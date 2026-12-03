@@ -23,3 +23,31 @@ races:
         horseWeight: 504
         horseWeightDiff: -2
         odds: 10.8
+  - course: 京都
+    raceNumber: 4
+    name: 3歳新馬
+    className: 新馬
+    surface: ダート
+    distance: 1800
+    direction: 右
+    trackCondition: 良
+    weather: 曇
+    fieldSize: 16
+    winner: テンカジョウ
+    runnerUp: エアサンサーラ
+    entries:
+      - horseNumber: 13
+        bracket: 7
+        name: テンカジョウ
+        jockey: 国分優作
+        ref: nk-2021102729
+        finish: 1
+        popularity: 13
+        time: "1:55.0"
+        timeDiff: -0.2
+        passing: "7-5-7-5"
+        last3f: 37.9
+        weight: 55
+        horseWeight: 476
+        horseWeightDiff: 0
+        odds: 60.5

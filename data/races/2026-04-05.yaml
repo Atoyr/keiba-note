@@ -304,6 +304,9 @@ races:
     direction: 右
     trackCondition: 重
     weather: 晴
+    fieldSize: 13
+    winner: シルバーレシオ
+    runnerUp: チェリヴェント
     entries:
       - horseNumber: 12
         bracket: 8
@@ -313,6 +316,7 @@ races:
         finish: 1
         popularity: 1
         time: "1:50.2"
+        timeDiff: 0
         passing: "11-11-9-9"
         last3f: 35.1
         weight: 57

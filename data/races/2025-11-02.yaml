@@ -594,6 +594,9 @@ races:
     direction: 右
     trackCondition: 稍重
     weather: 晴
+    fieldSize: 16
+    winner: パイロマンサー
+    runnerUp: ワンダーディーン
     entries:
       - horseNumber: 3
         bracket: 2
@@ -631,6 +634,7 @@ races:
         finish: 1
         popularity: 1
         time: "1:51.6"
+        timeDiff: -0.1
         passing: "6-6-4-4"
         last3f: 36.9
         weight: 56
