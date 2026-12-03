@@ -12,6 +12,7 @@ import {
 	OUTER_PREVIEW_BODY,
 	PAST_EMPTY_RACE_ID,
 	REVIEW_RACE_ID,
+	THIS_WEEK_DIRT_RACES,
 	THIS_WEEK_RACES
 } from './seed';
 import { expectLinkTo } from './link';
@@ -176,6 +177,22 @@ test('今週の重賞から、結果が出たレースはふりかえりへ、�
 	await page.getByRole('link', { name: new RegExp(settled.name) }).click();
 	await expect(page).toHaveURL(`/races/${settled.id}`);
 	await expect(page.getByRole('textbox', { name: 'レースのメモ' })).toBeVisible();
+});
+
+/**
+ * 今週の重賞に出すのは、芝の重賞とダートの G1。ダートの G2・G3 は出さない。
+ * ダートの G1 も、結果の無いうちは予想画面へ行く。
+ */
+test('今週の重賞には、ダートは G1 だけが並び、予想画面へ行ける', async ({ page }) => {
+	await login(page);
+	await page.goto('/this-week');
+
+	const { g1, g3 } = THIS_WEEK_DIRT_RACES;
+	await expectLinkTo(
+		page.getByRole('link', { name: new RegExp(g1.name) }),
+		`/races/${g1.id}/preview`
+	);
+	await expect(page.getByRole('link', { name: new RegExp(g3.name) })).toHaveCount(0);
 });
 
 /**

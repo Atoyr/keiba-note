@@ -216,6 +216,12 @@ export const THIS_WEEK_RACES = {
 	settled: { id: '01JE2ERACESETTLED000000000', name: 'E2E結果確定賞' }
 } as const;
 
+/** 今週（今日）のダートの重賞。今週の重賞には G1 だけが並ぶ（G3 は出ない）。 */
+export const THIS_WEEK_DIRT_RACES = {
+	g1: { id: '01JE2ERACEDIRTG10000000000', name: 'E2EダートG1' },
+	g3: { id: '01JE2ERACEDIRTG30000000000', name: 'E2EダートG3' }
+} as const;
+
 /** 予想画面を開くレース。出走1頭に、出走前メモが1件だけ付いている。 */
 export const PREVIEW_RACE_ID = '01JE2ERACEPREVIEW000000000';
 
