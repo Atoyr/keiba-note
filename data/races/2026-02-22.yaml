@@ -206,6 +206,7 @@ races:
         popularity: 9
         time: "1:36.6"
         margin: "3/4"
+        timeDiff: 1.2
         passing: "7-7"
         last3f: 36.8
         weight: 58
@@ -245,6 +246,7 @@ races:
         popularity: 4
         time: "1:36.3"
         margin: "1/2"
+        timeDiff: 0.9
         passing: "15-15"
         last3f: 35.7
         weight: 58
@@ -302,9 +304,11 @@ races:
         popularity: 1
         time: "1:35.6"
         margin: "1/2"
+        timeDiff: 0.2
         passing: "6-5"
         last3f: 36
         weight: 56
+        blinker: false
         horseWeight: 476
         horseWeightDiff: 2
         odds: 3
@@ -320,6 +324,7 @@ races:
         popularity: 5
         time: "1:36.7"
         margin: "3/4"
+        timeDiff: 1.3
         passing: "2-2"
         last3f: 37.5
         weight: 58
@@ -397,9 +402,11 @@ races:
         popularity: 3
         time: "1:35.5"
         margin: "1/2"
+        timeDiff: 0.1
         passing: "7-7"
         last3f: 35.7
         weight: 58
+        blinker: false
         horseWeight: 486
         horseWeightDiff: 2
         odds: 5.4

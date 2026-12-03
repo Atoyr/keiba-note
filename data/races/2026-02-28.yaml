@@ -417,6 +417,8 @@ races:
     direction: 右
     trackCondition: 良
     weather: 曇
+    fieldSize: 16
+    winner: ジューンアヲニヨシ
     entries:
       - horseNumber: 3
         bracket: 2
@@ -468,6 +470,7 @@ races:
         finish: 2
         popularity: 1
         time: "2:04.1"
+        timeDiff: 0.1
         passing: "3-2-2-2"
         last3f: 37.9
         weight: 58

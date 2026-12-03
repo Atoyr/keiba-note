@@ -67,3 +67,30 @@ races:
         horseWeight: 492
         horseWeightDiff: -2
         odds: 18.1
+  - course: 新潟
+    raceNumber: 8
+    name: BSN賞
+    grade: L
+    surface: ダート
+    distance: 1800
+    direction: 左
+    trackCondition: 稍重
+    weather: 曇
+    fieldSize: 11
+    winner: メイショウズイウン
+    entries:
+      - horseNumber: 6
+        bracket: 6
+        name: カズタンジャー
+        jockey: C.ルメール
+        ref: nk-2021101259
+        finish: 4
+        popularity: 2
+        time: "1:52.3"
+        timeDiff: 0.3
+        passing: "10-10-9-9"
+        last3f: 37.6
+        weight: 59
+        horseWeight: 508
+        horseWeightDiff: 6
+        odds: 5.8

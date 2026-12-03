@@ -320,6 +320,8 @@ races:
     trackCondition: 良
     weather: 晴
     fieldSize: 16
+    winner: ロードクロンヌ
+    runnerUp: サンデーファンデー
     entries:
       - horseNumber: 1
         bracket: 1
@@ -556,6 +558,7 @@ races:
         finish: 1
         popularity: 1
         time: "1:51.0"
+        timeDiff: -0.1
         passing: "3-3-3-3"
         last3f: 36.6
         weight: 57

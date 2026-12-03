@@ -137,6 +137,7 @@ races:
     surface: ダート
     distance: 2000
     direction: 右
+    trackCondition: 良
     weather: 雨
     fieldSize: 16
     winner: ヴァルツァーシャル

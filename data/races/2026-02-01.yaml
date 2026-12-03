@@ -318,6 +318,7 @@ races:
         popularity: 13
         time: "1:23.5"
         margin: "1"
+        timeDiff: 0.2
         passing: "14-14"
         last3f: 34.8
         weight: 57

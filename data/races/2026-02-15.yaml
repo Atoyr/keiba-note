@@ -437,6 +437,8 @@ races:
     direction: 左
     trackCondition: 良
     weather: 晴
+    fieldSize: 16
+    winner: ウェットシーズン
     entries:
       - horseNumber: 3
         bracket: 2
@@ -474,6 +476,7 @@ races:
         finish: 2
         popularity: 1
         time: "1:23.1"
+        timeDiff: 0.1
         passing: "6-6"
         last3f: 35.2
         weight: 57.5

@@ -12,6 +12,8 @@ races:
     trackCondition: 稍重
     weather: 曇
     fieldSize: 16
+    winner: ロードクロンヌ
+    runnerUp: ヴァルツァーシャル
     entries:
       - horseNumber: 1
         bracket: 1
@@ -105,6 +107,7 @@ races:
         popularity: 8
         time: "1:57.5"
         margin: "3.1/2"
+        timeDiff: 0.6
         passing: "12-12-10-7"
         last3f: 37.2
         weight: 57
@@ -284,6 +287,7 @@ races:
         finish: 1
         popularity: 1
         time: "1:56.9"
+        timeDiff: -0.6
         passing: "2-2-2-2"
         last3f: 37.7
         weight: 58
@@ -440,6 +444,9 @@ races:
     direction: 左
     trackCondition: 稍重
     weather: 曇
+    fieldSize: 16
+    winner: ドンインザムード
+    runnerUp: ペイシャケイプ
     entries:
       - horseNumber: 3
         bracket: 2
@@ -449,6 +456,7 @@ races:
         finish: 1
         popularity: 1
         time: "1:22.0"
+        timeDiff: -1.2
         passing: "3-3"
         last3f: 35.8
         weight: 59

@@ -49,6 +49,9 @@ races:
     direction: 右
     trackCondition: 良
     weather: 曇
+    fieldSize: 12
+    winner: ダブルハートボンド
+    runnerUp: ネバーモア
     entries:
       - horseNumber: 6
         bracket: 5
@@ -58,6 +61,7 @@ races:
         finish: 1
         popularity: 1
         time: "1:52.2"
+        timeDiff: -0.6
         passing: "2-2-2-2"
         last3f: 36.9
         weight: 55

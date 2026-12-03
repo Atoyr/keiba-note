@@ -11,6 +11,8 @@ races:
     direction: 右
     trackCondition: 良
     weather: 曇
+    fieldSize: 11
+    winner: ソルチェリア
     entries:
       - horseNumber: 1
         bracket: 1
@@ -48,6 +50,7 @@ races:
         finish: 2
         popularity: 1
         time: "1:53.0"
+        timeDiff: 0.2
         passing: "8-8-4-2"
         last3f: 36.7
         weight: 57

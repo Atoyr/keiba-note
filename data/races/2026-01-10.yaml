@@ -291,6 +291,8 @@ races:
     direction: 右
     trackCondition: 良
     weather: 晴
+    fieldSize: 11
+    winner: タガノアバンドーネ
     entries:
       - horseNumber: 2
         bracket: 2
@@ -314,6 +316,7 @@ races:
         finish: 2
         popularity: 3
         time: "1:53.8"
+        timeDiff: 0
         passing: "4-3-5-5"
         last3f: 36.1
         weight: 57

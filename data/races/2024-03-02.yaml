@@ -671,3 +671,30 @@ races:
         horseWeight: 440
         horseWeightDiff: 2
         odds: 3
+  - course: 阪神
+    raceNumber: 6
+    name: 3歳1勝クラス
+    className: 1勝クラス
+    surface: ダート
+    distance: 1800
+    direction: 右
+    trackCondition: 稍重
+    weather: 曇
+    fieldSize: 6
+    winner: ハビレ
+    entries:
+      - horseNumber: 3
+        bracket: 3
+        name: テンカジョウ
+        jockey: 国分優作
+        ref: nk-2021102729
+        finish: 3
+        popularity: 5
+        time: "1:53.0"
+        timeDiff: 0.5
+        passing: "5-5-5-5"
+        last3f: 38.1
+        weight: 55
+        horseWeight: 474
+        horseWeightDiff: -2
+        odds: 13.8

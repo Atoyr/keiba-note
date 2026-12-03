@@ -752,3 +752,30 @@ races:
         horseWeight: 508
         horseWeightDiff: 0
         odds: 7.1
+  - course: 中京
+    raceNumber: 7
+    name: 名古屋城S
+    grade: OP
+    surface: ダート
+    distance: 1800
+    direction: 左
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 16
+    winner: トリポリタニア
+    entries:
+      - horseNumber: 13
+        bracket: 7
+        name: ハピ
+        jockey: 幸英明
+        ref: nk-2019100630
+        finish: 4
+        popularity: 4
+        time: "1:53.0"
+        timeDiff: 0.4
+        passing: "5-5-4-3"
+        last3f: 38.3
+        weight: 57.5
+        horseWeight: 486
+        horseWeightDiff: -2
+        odds: 8.2

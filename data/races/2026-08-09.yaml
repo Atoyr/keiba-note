@@ -12,6 +12,7 @@ races:
     trackCondition: 良
     weather: 晴
     fieldSize: 12
+    winner: チェリヴェント
     entries:
       - horseNumber: 1
         bracket: 1
@@ -226,10 +227,13 @@ races:
         popularity: 4
         time: "1:51.2"
         margin: "アタマ"
+        timeDiff: 0
         passing: "2-2-2-2"
         last3f: 37.9
         weight: 57
+        blinker: false
         horseWeight: 524
+        horseWeightDiff: 0
         odds: 5.9
       - horseNumber: 12
         bracket: 8

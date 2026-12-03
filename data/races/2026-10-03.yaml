@@ -162,3 +162,30 @@ races:
         horseWeight: 532
         horseWeightDiff: 10
         odds: 18.2
+  - course: 東京
+    raceNumber: 11
+    name: グリーンチャンネルC
+    grade: L
+    surface: ダート
+    distance: 1600
+    direction: 左
+    trackCondition: 良
+    weather: 曇
+    fieldSize: 15
+    winner: ドンエレクトス
+    entries:
+      - horseNumber: 1
+        bracket: 1
+        name: ルヴァレドクール
+        jockey: 横山和生
+        ref: nk-2022100994
+        finish: 3
+        popularity: 5
+        time: "1:35.4"
+        timeDiff: 0.3
+        passing: "4-4"
+        last3f: 36
+        weight: 57
+        horseWeight: 502
+        horseWeightDiff: 6
+        odds: 9.3

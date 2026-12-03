@@ -854,6 +854,9 @@ races:
     direction: 左
     trackCondition: 稍重
     weather: 晴
+    fieldSize: 15
+    winner: ドンインザムード
+    runnerUp: テーオーパスワード
     entries:
       - horseNumber: 3
         bracket: 2
@@ -863,6 +866,7 @@ races:
         finish: 1
         popularity: 2
         time: "1:35.6"
+        timeDiff: -0.1
         passing: "6-6"
         last3f: 35.4
         weight: 57.5
@@ -905,6 +909,7 @@ races:
         finish: 4
         popularity: 3
         time: "1:36.1"
+        timeDiff: 0.5
         passing: "2-2"
         last3f: 36.2
         weight: 59
@@ -919,6 +924,7 @@ races:
         finish: 5
         popularity: 5
         time: "1:36.2"
+        timeDiff: 0.6
         passing: "11-11"
         last3f: 35.4
         weight: 58.5

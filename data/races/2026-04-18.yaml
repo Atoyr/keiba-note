@@ -229,6 +229,8 @@ races:
     trackCondition: 良
     weather: 曇
     fieldSize: 16
+    winner: ムルソー
+    runnerUp: モックモック
     entries:
       - horseNumber: 1
         bracket: 1
@@ -303,6 +305,7 @@ races:
         finish: 1
         popularity: 1
         time: "1:50.3"
+        timeDiff: -0.2
         passing: "2-1-1-1"
         last3f: 35.8
         weight: 57
@@ -441,6 +444,7 @@ races:
         popularity: 10
         time: "1:51.3"
         margin: "クビ"
+        timeDiff: 1
         passing: "13-13-13-13"
         last3f: 35.7
         weight: 57
