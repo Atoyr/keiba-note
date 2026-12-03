@@ -22,14 +22,14 @@ const TODAY = '2026-10-05';
 function addRace(
 	id: string,
 	date: string,
-	over: { grade?: string | null; settled?: boolean } = {}
+	over: { grade?: string | null; surface?: string; settled?: boolean } = {}
 ) {
 	const grade = over.grade === undefined ? 'G2' : over.grade;
 	state.sqlite
 		.prepare(
 			`INSERT INTO race (id,date,course,race_number,name,grade,surface) VALUES (?,?,?,?,?,?,?)`
 		)
-		.run(id, date, '中山', 11, `名前-${id}`, grade, '芝');
+		.run(id, date, '中山', 11, `名前-${id}`, grade, over.surface ?? '芝');
 	state.sqlite
 		.prepare(
 			`INSERT INTO race_entry (id,race_id,horse_id,horse_number,finish_position) VALUES (?,?,?,?,?)`
@@ -138,6 +138,19 @@ describe('listAwaitingReview', () => {
 			['2026-09-21', ['mon', 'sat']],
 			['2026-09-07', ['old']]
 		]);
+	});
+
+	// 週の判定に使う開催日は今週の重賞と同じ条件（芝の重賞とダートの G1）。ダートの G3 だけの月曜では週を伸ばさない。
+	it('連休の月曜がダートの G1 なら前の週に入り、ダートの G3 なら入らない', async () => {
+		addRace('sat', '2026-09-26');
+		addRace('mon', '2026-09-28', { grade: 'G1', surface: 'ダート' });
+		for (const id of ['sat', 'mon']) addNote(`n-${id}`, 'a', 'race_preview', id);
+		const starts = async () =>
+			(await listAwaitingReview(state.db, 'a', TODAY)).map((w) => w.week.start);
+		expect(await starts()).toEqual(['2026-09-21']);
+
+		state.sqlite.exec(`UPDATE race SET grade = 'G3' WHERE id = 'mon'`);
+		expect(await starts()).toEqual(['2026-09-28', '2026-09-21']);
 	});
 
 	it('1件も無ければ空', async () => {

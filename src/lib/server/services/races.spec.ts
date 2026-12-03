@@ -5,6 +5,7 @@ import {
 	getRaceForPreview,
 	getRaceForReview,
 	listPastRuns,
+	listGradedRacesInWeek,
 	listRacesBetween,
 	resolveWeek
 } from './races';
@@ -38,6 +39,45 @@ describe('resolveWeek', () => {
 			start: '2026-09-29',
 			end: '2026-10-04'
 		});
+	});
+});
+
+describe('listGradedRacesInWeek の対象', () => {
+	let state: ReturnType<typeof createTestDb>;
+	beforeEach(() => {
+		state = createTestDb();
+		state.sqlite.exec(`
+			INSERT INTO user (id, google_sub, email, display_name) VALUES ('a','ga','a@example.invalid','A');
+			INSERT INTO race (id,date,course,race_number,name,grade,surface) VALUES
+				('turf-g3','2099-01-03','中山',11,'芝G3','G3','芝'),
+				('dirt-g1','2099-01-04','中京',11,'ダートG1','G1','ダート'),
+				('dirt-g3','2099-01-04','中山',11,'ダートG3','G3','ダート'),
+				('jump-g1','2099-01-03','中山',10,'障害G1','G1','障害'),
+				('turf-l','2099-01-04','中京',10,'芝L','L','芝');
+		`);
+	});
+	afterEach(() => state.sqlite.close());
+
+	// 予想の入口に出すのは芝の重賞とダートの G1。ダートの G2・G3、障害、L・OP は出さない。
+	it('芝の重賞とダートの G1 だけを返す', async () => {
+		const rows = await listGradedRacesInWeek(
+			state.db,
+			{ start: '2099-01-01', end: '2099-01-07' },
+			'a'
+		);
+		expect(rows.map((r) => r.id)).toEqual(['turf-g3', 'dirt-g1']);
+	});
+
+	// 週の終わりを決める開催日も同じ条件で引く。ダートの G1 だけの日でも週に入る。
+	it('ダートの G1 だけの開催日も、週の判定に使う', async () => {
+		state.sqlite.exec(`
+			DELETE FROM race;
+			INSERT INTO race (id,date,course,race_number,name,grade,surface) VALUES
+				('dirt-g1','2026-09-28','中京',11,'ダートG1','G1','ダート');
+		`);
+		// 9/28(月) にダートの G1 だけがある連休。週は月曜まで伸びる。
+		const week = await resolveWeek(state.db, 0, utc('2026-09-27T03:00:00Z'));
+		expect(week.end).toBe('2026-09-28');
 	});
 });
 

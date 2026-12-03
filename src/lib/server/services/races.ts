@@ -10,6 +10,7 @@ import {
 	like,
 	lt,
 	lte,
+	or,
 	sql
 } from 'drizzle-orm';
 import { ulid } from 'ulidx';
@@ -417,8 +418,14 @@ export async function saveEntries(
 	return { saved: keptHorseIds.size, removed: removed.length };
 }
 
-/** 一覧に出すレースの条件。JRA（course が10場の選択式）・重賞・芝。 */
-const gradedTurf = and(inArray(race.grade, [...GRADED]), eq(race.surface, '芝'));
+/**
+ * 一覧に出すレースの条件。JRA（course が10場の選択式）の、芝の重賞とダートの G1。
+ * ダートは G1 だけ（G2・G3 は入れない）。障害は格を問わず入れない。
+ */
+const thisWeekTarget = or(
+	and(inArray(race.grade, [...GRADED]), eq(race.surface, '芝')),
+	and(eq(race.grade, 'G1'), eq(race.surface, 'ダート'))
+);
 
 /**
  * 開催日だけを返す。週の終わりが月曜・火曜まで伸びるかの判定に使う。
@@ -429,7 +436,7 @@ async function listGradedRaceDates(db: Db, from: string, to: string): Promise<st
 	const rows = await db
 		.selectDistinct({ date: race.date })
 		.from(race)
-		.where(and(between(race.date, from, to), gradedTurf));
+		.where(and(between(race.date, from, to), thisWeekTarget));
 	return rows.map((r) => r.date);
 }
 
@@ -498,7 +505,7 @@ export async function listAwaitingReview(
 			.from(race)
 			.where(
 				and(
-					gradedTurf,
+					thisWeekTarget,
 					lte(race.date, addDays(today, 8)),
 					// サブクエリが NULL（予想したレースが無い）なら、比較が NULL になって行は返らない。
 					sql`${race.date} >= date((SELECT min(m.date) FROM race AS m WHERE m.id IN (${predicted})), '-14 days')`
@@ -516,10 +523,10 @@ export async function listAwaitingReview(
 /**
  * 今週の重賞。予想の入口。
  *
- * 対象は **JRA・重賞・芝** に絞る。
+ * 対象は **JRA の、芝の重賞とダートの G1** に絞る。
  * - JRA — `course` が10場の選択式なので、列の値がそのまま JRA であることを意味する
- * - 重賞 — `G1` / `G2` / `G3` のみ。`L` / `OP` は重賞ではない
- * - 芝 — ダート・障害は対象外
+ * - 芝の重賞 — `G1` / `G2` / `G3` のみ。`L` / `OP` は重賞ではない
+ * - ダートの G1 — ダートの G2・G3 と、障害は対象外
  *
  * 週の範囲（連休は火曜まで）は `resolveWeek` が決める。
  * 該当が無い週は空で返す。条件を緩めて埋めたりはしない。
@@ -549,7 +556,7 @@ export async function listGradedRacesInWeek(
 		.from(race)
 		.leftJoin(raceEntry, eq(raceEntry.raceId, race.id))
 		.leftJoin(note, and(eq(note.raceId, race.id), eq(note.authorId, viewerId)))
-		.where(and(between(race.date, week.start, week.end), gradedTurf))
+		.where(and(between(race.date, week.start, week.end), thisWeekTarget))
 		.groupBy(race.id)
 		.orderBy(asc(race.date), asc(race.raceNumber));
 }

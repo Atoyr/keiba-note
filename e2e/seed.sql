@@ -236,6 +236,12 @@ VALUES ('01JE2EHORSESETTLED00000000', 'E2Eケッカアリ', 2022);
 INSERT OR REPLACE INTO race_entry (id, race_id, horse_id, horse_number, jockey, finish_position)
 VALUES ('01JE2EENTRYSETTLED00000000', '01JE2ERACESETTLED000000000', '01JE2EHORSESETTLED00000000', 5, 'E2E騎手', 1);
 
+-- 今週（今日）のダートの重賞。今週の重賞に、ダートは G1 だけが並び G3 は出ないことを見る。出走馬はいない。
+INSERT OR REPLACE INTO race (id, date, course, race_number, name, grade, surface, distance)
+VALUES
+	('01JE2ERACEDIRTG10000000000', date('now', '+9 hours'), '中京', 12, 'E2EダートG1', 'G1', 'ダート', 1800),
+	('01JE2ERACEDIRTG30000000000', date('now', '+9 hours'), '中山', 12, 'E2EダートG3', 'G3', 'ダート', 1200);
+
 -- 10日前。今週の頭より前で、かつ3週の窓の中（最短でも今週頭の4日前、最長で10日前）。
 INSERT OR REPLACE INTO race (id, date, course, race_number, name, grade, surface, distance)
 VALUES ('01JE2ERACELASTWEEK00000000', date('now', '+9 hours', '-10 days'), '福島', 10, 'E2E先週賞', 'G3', '芝', 2000);

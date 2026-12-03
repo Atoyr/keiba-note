@@ -46,7 +46,7 @@
 		<h1 class="text-xl font-bold tracking-tight sm:text-2xl">今週の重賞</h1>
 		<span class="text-sm text-muted-foreground">{weekLabel}</span>
 	</div>
-	<p class="mt-1 text-sm text-muted-foreground">JRA・芝の重賞のみ</p>
+	<p class="mt-1 text-sm text-muted-foreground">JRA の芝の重賞とダートの G1</p>
 
 	<!-- 重賞に無いレースを探すときと、傾向を見るときの直通。メニューを開かずに1タップで行ける。 -->
 	<div class="mt-3 flex flex-wrap gap-2">
@@ -83,7 +83,7 @@
 	{#if byDate.length === 0}
 		<Card.Root class="mt-6">
 			<Card.Header>
-				<Card.Title class="text-base">この週に JRA の芝重賞はありません</Card.Title>
+				<Card.Title class="text-base">この週に JRA の芝の重賞・ダートの G1 はありません</Card.Title>
 				<Card.Description>
 					{#if admin}
 						レースを登録すると、条件に合うものがここに並びます。
