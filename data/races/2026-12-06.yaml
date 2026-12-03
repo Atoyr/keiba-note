@@ -60,7 +60,7 @@ races:
       - horseNumber: 4
         bracket: 2
         name: パイロマンサー
-        jockey: C.ルメール
+        jockey: ルメール
         sex: 牡
         age: 3
         birthDate: 2023-03-15
@@ -101,7 +101,6 @@ races:
         dam: ダウンタウンブギ
         damSire: アサクサキングス
         weight: 58
-        blinker: false
       - horseNumber: 7
         bracket: 4
         name: ラムジェット
@@ -116,7 +115,6 @@ races:
         dam: ネフェルティティ
         damSire: ゴールドアリュール
         weight: 58
-        blinker: false
       - horseNumber: 8
         bracket: 4
         name: ペリエール
