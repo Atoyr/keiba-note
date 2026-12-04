@@ -72,6 +72,21 @@ races:
         horseWeight: 492
         horseWeightDiff: -4
         odds: 49.7
+      - horseNumber: 5
+        bracket: 5
+        name: ゴールデンスナップ
+        jockey: 浜中俊
+        ref: nk-2020106909
+        finish: 6
+        popularity: 5
+        time: "2:23.8"
+        timeDiff: 0.7
+        passing: "4-4-4-3"
+        last3f: 34.7
+        weight: 55
+        horseWeight: 468
+        horseWeightDiff: 0
+        odds: 14.9
       - horseNumber: 8
         bracket: 6
         name: マイネルケレリウス

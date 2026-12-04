@@ -232,6 +232,7 @@ races:
         popularity: 8
         time: "2:31.7"
         margin: "ハナ"
+        timeDiff: 1
         passing: "14-14-5-3"
         last3f: 36.5
         weight: 57
@@ -271,6 +272,7 @@ races:
         popularity: 3
         time: "2:30.9"
         margin: "クビ"
+        timeDiff: 0.2
         passing: "10-10-8-6"
         last3f: 35.5
         weight: 57

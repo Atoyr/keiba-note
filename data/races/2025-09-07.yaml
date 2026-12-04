@@ -400,6 +400,8 @@ races:
     direction: 右
     trackCondition: 稍重
     weather: 晴
+    fieldSize: 12
+    winner: ミステリーウェイ
     entries:
       - horseNumber: 3
         bracket: 3
@@ -429,6 +431,21 @@ races:
         horseWeight: 480
         horseWeightDiff: -4
         odds: 12.7
+      - horseNumber: 6
+        bracket: 5
+        name: ゴールデンスナップ
+        jockey: 浜中俊
+        ref: nk-2020106909
+        finish: 2
+        popularity: 1
+        time: "2:45.1"
+        timeDiff: 0.3
+        passing: "5-6-5-4"
+        last3f: 35.4
+        weight: 55
+        horseWeight: 470
+        horseWeightDiff: 6
+        odds: 3
       - horseNumber: 7
         bracket: 6
         name: ミステリーウェイ

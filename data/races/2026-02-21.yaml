@@ -285,6 +285,7 @@ races:
         popularity: 13
         time: "3:33.4"
         margin: "クビ"
+        timeDiff: 1.4
         passing: "13-14-14-12"
         last3f: 35.2
         weight: 56
