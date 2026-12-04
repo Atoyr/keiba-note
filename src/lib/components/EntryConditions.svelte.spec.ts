@@ -18,21 +18,6 @@ describe('EntryConditions', () => {
 		await expect.element(page.getByText('斤量 56kg（前走と同じ）')).not.toHaveClass(/font-medium/);
 	});
 
-	it('record を渡すと先頭にコンビを出し、読み上げの文を添える。数えられなければ —', async () => {
-		render(EntryConditions, { items: [], record: { counts: [1, 0, 2, 3] } });
-		const list = page.getByRole('list', { name: '今回の条件' });
-		await expect.element(list).toHaveTextContent('コンビ 1-0-2-3');
-		await expect.element(list).toHaveTextContent('コンビ 1着1回、2着0回、3着2回、着外3回');
-		await expect.element(page.getByText('コンビ 1-0-2-3')).toHaveAttribute('aria-hidden', 'true');
-	});
-
-	it('record が null（数えられない）なら — と「数えられません」', async () => {
-		render(EntryConditions, { items: [], record: null });
-		const list = page.getByRole('list', { name: '今回の条件' });
-		await expect.element(list).toHaveTextContent('コンビ —');
-		await expect.element(list).toHaveTextContent('コンビ 数えられません');
-	});
-
 	it('項目が0個なら一覧ごと描かない', async () => {
 		render(EntryConditions, { items: [] });
 		await expect.element(page.getByRole('list', { name: '今回の条件' })).not.toBeInTheDocument();

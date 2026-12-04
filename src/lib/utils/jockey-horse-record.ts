@@ -56,9 +56,9 @@ export function recordLabel(record: JockeyHorseRecord): string {
 	return record ? record.counts.join('-') : '—';
 }
 
-/** 読み上げ用。`1着1回、2着0回、3着2回、着外3回`、数えられなければ `数えられません`。 */
+/** 読み上げ用。`この馬との成績 1着1回、2着0回、3着2回、着外3回`、数えられなければ `この馬との成績は数えられません`。 */
 export function recordSpoken(record: JockeyHorseRecord): string {
-	if (!record) return '数えられません';
+	if (!record) return 'この馬との成績は数えられません';
 	const [a, b, c, d] = record.counts;
-	return `1着${a}回、2着${b}回、3着${c}回、着外${d}回`;
+	return `この馬との成績 1着${a}回、2着${b}回、3着${c}回、着外${d}回`;
 }

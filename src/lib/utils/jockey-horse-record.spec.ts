@@ -57,8 +57,8 @@ describe('表記', () => {
 	it('表示と読み上げ', () => {
 		const r = { counts: [1, 0, 2, 3] as [number, number, number, number] };
 		expect(recordLabel(r)).toBe('1-0-2-3');
-		expect(recordSpoken(r)).toBe('1着1回、2着0回、3着2回、着外3回');
+		expect(recordSpoken(r)).toBe('この馬との成績 1着1回、2着0回、3着2回、着外3回');
 		expect(recordLabel(null)).toBe('—');
-		expect(recordSpoken(null)).toBe('数えられません');
+		expect(recordSpoken(null)).toBe('この馬との成績は数えられません');
 	});
 });

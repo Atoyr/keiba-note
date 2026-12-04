@@ -210,8 +210,8 @@ test('予想画面（京都の芝）では、騎手名の下の段に芝巧者�
 	await gotoHydrated(page, `/races/${PREVIEW_RACE_ID}/preview`);
 
 	const trigger = page.getByRole('button', { name: JOCKEYS.main }).first();
-	// 札は騎手名のすぐ後ろの要素で、騎手名より下の段にある（隣には並べない）。
-	const tags = trigger.locator('xpath=following-sibling::*[1]');
+	// 札は騎手名と成績の数を包んだ行のすぐ後ろの要素で、騎手名より下の段にある（隣には並べない）。
+	const tags = trigger.locator('xpath=../following-sibling::*[1]');
 	await expect(tags).toHaveText('芝巧者');
 	const [name, tag] = [await trigger.boundingBox(), await tags.boundingBox()];
 	expect(tag!.y).toBeGreaterThanOrEqual(name!.y + name!.height);

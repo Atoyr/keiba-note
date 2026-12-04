@@ -174,7 +174,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				jockeyCourseTags: jockeySummary ? raceJockeyTags(jockeySummary.tags, race) : [],
 				// 今回の騎手・斤量と前走からの変化（乗り替わり・騎手変更・斤量の差）。馬柱の材料（クエリは増やさない）から組む。
 				conditions: entryConditions(e, pastRuns.get(e.horseId) ?? []),
-				// 今回の騎手とこの馬のコンビ成績（このレースより前の収録走だけ）。数えられなければ null。
+				// 今回の騎手とこの馬の成績（このレースより前の収録走だけ）。数えられなければ null。
 				jockeyRecord: jockeyHorseRecord(e.jockey, rides.get(e.horseId) ?? []),
 				myPreview: myPreview.get(e.entryId) ?? null,
 				// 馬名の下の行のアイコンを押したときに開く、自分のメモ（本文と札）。無ければ null。

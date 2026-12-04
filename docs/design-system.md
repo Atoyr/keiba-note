@@ -173,7 +173,8 @@ shadcn に無いので、`layout.css` の `:root` と `@theme inline` に shadcn
 | `HorseProfileBadges` | 馬の基本情報の札（父 / 母・母父 / 所属・調教師の3段）。値の無い項目は出さず、全部無ければ何も描かない。`HorseProfileHeader` と `HorseLink` が使う。色は第7章 |
 | `SexAgeBadge` | 出走馬の行の性齢の札（`牡4`）。馬詳細の性齢の札と同じ見た目。`label` は `sexAgeLabel` の結果で、null なら何も描かない。色は第7章 |
 | `JockeyTagBadges` / `JockeyTagPicker` | 騎手に付けた札（中山巧者など）の表示と選択。系統ごとの色の意味は無いので、塗らずにテーマカラーの薄い面と枠で出し、選んだ札には ✓ も付ける（色だけに頼らない）。選ぶ側は系統（得意な場・条件・乗り方・狙いどころ）ごとに段に分ける |
-| `EntryConditions` | 予想画面の出走馬の行の名前の列に出す、今回の条件（コンビ成績・乗り替わり・騎手変更・斤量）と前走からの変化。コンビは先頭の項目で、見える数は `aria-hidden`・読み上げは sr-only（`record` を渡したときだけ出す。予想画面は全行で渡し、数えられない馬は `—`。組み立ては `utils/jockey-horse-record.ts`）。`text-xs` の折り返す一覧（`flex-wrap`）で、変化のある項目（乗り替わり・騎手変更・斤量の増減）だけ `font-medium text-foreground`、ほかは muted。色ではなく語で区別する。組み立ては `utils/entry-conditions.ts`（`entryConditions`）で、部品は並べるだけ |
+| `EntryConditions` | 予想画面の出走馬の行の名前の列に出す、今回の条件（乗り替わり・騎手変更・斤量）と前走からの変化。`text-xs` の折り返す一覧（`flex-wrap`）で、変化のある項目（乗り替わり・騎手変更・斤量の増減）だけ `font-medium text-foreground`、ほかは muted。色ではなく語で区別する。組み立ては `utils/entry-conditions.ts`（`entryConditions`）で、部品は並べるだけ |
+| `JockeyHorseRecord` | 予想画面の騎手名の右に出す、今回の騎手とこの馬の成績（`1-0-2-3`・数えられなければ `—`）。`text-xs text-muted-foreground tabular-nums` で縮まず、リンクの外に置く（下線なし）。見える数は `aria-hidden`、読み上げは sr-only の文。組み立ては `utils/jockey-horse-record.ts` |
 | `FinishStatusLabel` | 着順が無い理由（取消・除外・中止・失格）を、着順の位置に字だけで出す（`text-muted-foreground`・太字にしない）。無ければ何も描かない。予想画面だけは着順の列が無いので、馬名の右に outline の `Badge` で語を出す。ふりかえり・クイック入力・答え合わせ・騎手の画面・共有ページ・重賞のタイムラインが使う |
 | `BlinkerBadge` | ブリンカーを着用した出走・走に付ける `B` の札（outline）。着用なし・不明は何も描かない。読み上げは「ブリンカー着用」。予想画面の馬名の右と、馬柱（`PastRuns`・`PastRunsStrip`）の騎手の隣に置く |
 | `FinishTime` | 走破タイム。JRA の結果で「レコード」と書かれた走り（`race_entry.record`）は黒地に白文字（`title`「レコード」・読み上げ「（レコード）」）。馬柱（`PastRuns`）とふりかえりの走りの数字で使う |
