@@ -786,6 +786,26 @@ test('出走馬の行に、乗り替わり・騎手変更・斤量と前走か�
 	await expect(miketsu).toContainText('斤量 56kg');
 	await expect(miketsu).not.toContainText('前走');
 
+	// 騎手名の右の数（今回の騎手とこの馬の、このレースより前の収録走）。見える数と読み上げの文の両方。
+	// 0-0-0-0 は収録した過去走にこのコンビが無いと確かめたとき、— は数えられないとき。「コンビ」の語は出さない。
+	const record = async (name: string, jockey: string, shown: string, spoken: string) => {
+		const row = page.locator('main li[id^="entry-"]', { hasText: name });
+		await expect(row.getByText(jockey, { exact: true }).first()).toBeVisible();
+		await expect(row.getByText(shown, { exact: true }).first()).toBeVisible();
+		await expect(row).toContainText(`（この馬との成績${spoken}）`);
+		await expect(row).not.toContainText('コンビ');
+	};
+	await record('E2Eオナジ', '川田将雅', '1-0-0-1', ' 1着1回、2着0回、3着0回、着外1回');
+	await record('E2Eノリカエ', 'ルメール', '0-0-0-0', ' 1着0回、2着0回、3着0回、着外0回');
+	await record('E2Eヘンコウ', '坂井瑠星', '0-0-0-0', ' 1着0回、2着0回、3着0回、着外0回');
+	await record('E2Eハジメテ', '横山武史', '—', 'は数えられません');
+	await record('E2Eミケッテイ', '岩田望来', '—', 'は数えられません');
+	// 騎手の無い馬は数も — も出さない（騎手名が無いので隣も無い）。
+	await expect(fumei).not.toContainText('この馬との成績');
+	await expect(
+		page.getByText('騎手名の右の数は、今回の騎手とこの馬の成績（1着-2着-3着-着外）。')
+	).toContainText('このアプリに入っている JRA の過去走だけで数え、数えられない馬は —');
+
 	// ブリンカー着用の札（B）は着用の馬の馬名の隣だけ。着用なし・不明の馬には何も出さない。
 	const nameRow = (name: string) =>
 		page.locator('main li[id^="entry-"]', { hasText: name }).locator('[data-name-row]');

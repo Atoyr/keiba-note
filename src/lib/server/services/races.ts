@@ -21,6 +21,7 @@ import { GRADED, type FinishStatus } from '#lib/schemas/race.ts';
 import type { HorseSex, TrainingCenter } from '#lib/schemas/horse.ts';
 import { addDays, currentWeek, shiftWeek, weekLookupRange, type Week } from '#lib/utils/date.ts';
 import { groupByWeek, type AwaitingWeek } from '#lib/utils/dashboard.ts';
+import type { RideForRecord } from '#lib/utils/jockey-horse-record.ts';
 import { PAGE_SIZE, toPage, type Page } from '#lib/utils/paging.ts';
 import { EMPTY_RACE_FILTER, yearRange, type RaceFilter } from '#lib/utils/race-filter.ts';
 import { findOrCreateHorse } from './horses';
@@ -686,7 +687,45 @@ export async function listPastRuns(
 	perHorse = 5
 ): Promise<Map<string, PastRun[]>> {
 	if (horseIds.length === 0) return new Map();
+	return groupPastRuns(await pastRunsQuery(db, horseIds, beforeDate, perHorse), perHorse);
+}
 
+/**
+ * 馬柱の材料に、**騎手×馬のコンビ成績の材料**（このレースより前の全走の騎手・着順・状態）を足して、**1往復**で返す（予想画面）。
+ * 馬柱は直近5走だけだが、コンビは5走を超えて数えるので別の問い合わせが要る。往復は増やさず同じ `db.batch` に入れる。
+ * 並びは日付の降順。`rides` に入るのは、取消・除外も含めた全走（数え方は `jockeyHorseRecord`）。
+ */
+export async function listPastRunsWithRides(
+	db: Db,
+	horseIds: string[],
+	beforeDate: string,
+	perHorse = 5
+): Promise<{ pastRuns: Map<string, PastRun[]>; rides: Map<string, RideForRecord[]> }> {
+	if (horseIds.length === 0) return { pastRuns: new Map(), rides: new Map() };
+	const [rows, rideRows] = await db.batch([
+		pastRunsQuery(db, horseIds, beforeDate, perHorse),
+		db
+			.select({
+				horseId: raceEntry.horseId,
+				jockey: raceEntry.jockey,
+				finishPosition: raceEntry.finishPosition,
+				finishStatus: raceEntry.finishStatus
+			})
+			.from(raceEntry)
+			.innerJoin(race, eq(raceEntry.raceId, race.id))
+			.where(and(inArray(raceEntry.horseId, horseIds), lt(race.date, beforeDate)))
+			.orderBy(desc(race.date), desc(race.raceNumber), desc(raceEntry.id))
+	]);
+	const rides = new Map<string, RideForRecord[]>();
+	for (const { horseId, ...ride } of rideRows) {
+		const list = rides.get(horseId) ?? [];
+		list.push(ride);
+		rides.set(horseId, list);
+	}
+	return { pastRuns: groupPastRuns(rows, perHorse), rides };
+}
+
+function pastRunsQuery(db: Db, horseIds: string[], beforeDate: string, perHorse: number) {
 	const ranked = db
 		.select({
 			entryId: sql<string>`${raceEntry.id}`.as('past_entry_id'),
@@ -727,12 +766,17 @@ export async function listPastRuns(
 		.innerJoin(race, eq(raceEntry.raceId, race.id))
 		.where(and(inArray(raceEntry.horseId, horseIds), lt(race.date, beforeDate)))
 		.as('ranked_runs');
-	const rows = await db
+	return db
 		.select()
 		.from(ranked)
 		.where(sql`${ranked.runOrder} <= ${perHorse}`)
 		.orderBy(sql`${ranked.runOrder}`);
+}
 
+function groupPastRuns(
+	rows: Awaited<ReturnType<typeof pastRunsQuery>>,
+	perHorse: number
+): Map<string, PastRun[]> {
 	const byHorse = new Map<string, PastRun[]>();
 	// runOrder は絞り込みと並べ替えのための列。画面のデータには入れない。
 	for (const { runOrder, record, ...r } of rows) {

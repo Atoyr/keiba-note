@@ -21,6 +21,7 @@
 	import InfoTip from '#lib/components/InfoTip.svelte';
 	import HorseLink from '#lib/components/HorseLink.svelte';
 	import HorseMemoRow from '#lib/components/HorseMemoRow.svelte';
+	import JockeyHorseRecord from '#lib/components/JockeyHorseRecord.svelte';
 	import JockeyLink from '#lib/components/JockeyLink.svelte';
 	import JockeyTagBadges from '#lib/components/JockeyTagBadges.svelte';
 	import TagPicker from '#lib/components/TagPicker.svelte';
@@ -402,10 +403,15 @@
 			     「現在の」オッズのようには見せない（pages.md）。 -->
 					<!-- 馬柱の帯を出すときは、この塊（トグルの行と一覧の枠）だけ左右へ広げる（lg 以上）。main とナビの幅は変えない。 -->
 					<div class={cn(showStrip && 'lg:-mx-28 xl:-mx-48')}>
+						<!-- 騎手名の右の数（今回の騎手とこの馬の成績）の範囲の注。誤読を防ぐ注意なので畳まない。 -->
+						<p class="mt-6 text-xs text-muted-foreground">
+							騎手名の右の数は、今回の騎手とこの馬の成績（1着-2着-3着-着外）。このアプリに入っている
+							JRA の過去走だけで数え、数えられない馬は —
+						</p>
 						{#if data.oddsAsOf}
 							<!-- min-h-8 は切り替えの高さ。切り替えは JS が動いてから出るので、先に高さを取っておかないと
 				     出た瞬間に一覧が下へずれる。 -->
-							<div class="mt-6 flex min-h-8 flex-wrap items-center justify-between gap-2">
+							<div class="mt-2 flex min-h-8 flex-wrap items-center justify-between gap-2">
 								<p class="text-xs text-muted-foreground">
 									単勝・複勝のオッズは {formatOddsAsOf(data.oddsAsOf)}
 								</p>
@@ -444,20 +450,14 @@
 							</div>
 						{:else if hasPastRuns}
 							<!-- オッズが無いレースでも馬柱のトグルは出す。高さ（min-h-8）は並び順の行と同じ。 -->
-							<div class="mt-6 hidden min-h-8 items-center justify-end md:flex">
+							<div class="mt-2 hidden min-h-8 items-center justify-end md:flex">
 								{#if hydrated}
 									<PastRunsToggle bind:pressed={strip} />
 								{/if}
 							</div>
 						{/if}
 						<!-- 出走馬は1枚の枠に、区切り線で行を並べる。角の丸みから行の面（◎ の赤）がはみ出さないよう overflow-hidden。 -->
-						<div
-							class="{data.oddsAsOf
-								? 'mt-2'
-								: hasPastRuns
-									? 'mt-6 md:mt-2'
-									: 'mt-6'} overflow-hidden rounded-xl border"
-						>
+						<div class="mt-2 overflow-hidden rounded-xl border">
 							<ul class="divide-y">
 								{#each rows as r (r.entryId)}
 									{@const note = noteOf(r)}
@@ -537,11 +537,15 @@
 													<!-- 騎手の画面へ。予想の最中に「この騎手はどう乗ってきたか」を騎乗とメモから見返す。
 								     hover が無い端末でもリンクと分かるよう、下線（点線）を常に出す。 -->
 													{#if r.jockey}
-														<JockeyLink
-															name={r.jockey}
-															summary={r.jockeySummary}
-															class="inline-flex min-h-6 max-w-full items-center self-start text-sm leading-6 text-muted-foreground underline decoration-dotted underline-offset-2 hover:decoration-solid"
-														/>
+														<!-- 騎手名の右に、今回の騎手とこの馬の成績（数だけ）。名前の側だけが縮む。 -->
+														<div class="flex max-w-full min-w-0 items-center gap-x-1.5 self-start">
+															<JockeyLink
+																name={r.jockey}
+																summary={r.jockeySummary}
+																class="inline-flex min-h-6 min-w-0 items-center text-sm leading-6 text-muted-foreground underline decoration-dotted underline-offset-2 hover:decoration-solid"
+															/>
+															<JockeyHorseRecord record={r.jockeyRecord} />
+														</div>
 														<!-- 騎手の札（芝巧者など）。騎手の下に段を作って出す（ふりかえり画面と同じ）。
 									     このレースに合う札が無い騎手は段ごと出さない。 -->
 														{#if r.jockeyCourseTags.length > 0}
