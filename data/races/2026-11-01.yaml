@@ -97,6 +97,7 @@ races:
         passing: "1-1-1"
         last3f: 37.2
         weight: 58
+        blinker: false
         horseWeight: 494
         horseWeightDiff: 0
         odds: 100.2
@@ -198,6 +199,7 @@ races:
         passing: "3-3-3"
         last3f: 35.9
         weight: 58
+        blinker: false
         horseWeight: 504
         horseWeightDiff: 2
         odds: 94.5
@@ -377,6 +379,22 @@ races:
     winner: レザベーション
     runnerUp: スマートワイス
     entries:
+      - horseNumber: 3
+        bracket: 3
+        name: ブエナオンダ
+        jockey: 鮫島克駿
+        ref: nk-2021105454
+        finish: 10
+        popularity: 5
+        time: "1:34.2"
+        timeDiff: 0.7
+        passing: "7-7"
+        last3f: 33.6
+        weight: 58
+        blinker: false
+        horseWeight: 456
+        horseWeightDiff: -4
+        odds: 7.9
       - horseNumber: 7
         bracket: 5
         name: レザベーション

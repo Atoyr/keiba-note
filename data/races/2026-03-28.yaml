@@ -640,6 +640,9 @@ races:
     direction: 右
     trackCondition: 稍重
     weather: 晴
+    fieldSize: 11
+    winner: メイショウハチコウ
+    runnerUp: コッツォリーノ
     entries:
       - horseNumber: 7
         bracket: 6
@@ -649,6 +652,7 @@ races:
         finish: 1
         popularity: 3
         time: "1:50.3"
+        timeDiff: 0
         passing: "3-4-4-6"
         last3f: 34.2
         weight: 57

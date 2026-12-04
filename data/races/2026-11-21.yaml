@@ -345,3 +345,47 @@ races:
         horseWeight: 462
         horseWeightDiff: 0
         odds: 11.8
+  - course: 京都
+    raceNumber: 11
+    name: シトリンS
+    grade: OP
+    surface: ダート
+    distance: 1900
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 15
+    winner: メルカントゥール
+    entries:
+      - horseNumber: 5
+        bracket: 3
+        name: センツブラッド
+        jockey: 川田将雅
+        ref: nk-2022101648
+        finish: 10
+        popularity: 10
+        time: "1:59.2"
+        timeDiff: 2.4
+        passing: "3-3-3-6"
+        last3f: 38.5
+        weight: 57
+        blinker: false
+        horseWeight: 472
+        horseWeightDiff: 2
+        odds: 35.3
+      - horseNumber: 6
+        bracket: 3
+        name: ヤマニンブークリエ
+        jockey: 坂井瑠星
+        ref: nk-2022106611
+        finish: 11
+        popularity: 6
+        time: "1:59.3"
+        timeDiff: 2.5
+        passing: "6-6-12-14"
+        last3f: 37.6
+        weight: 57
+        blinker: false
+        horseWeight: 524
+        horseWeightDiff: 10
+        odds: 14.5
