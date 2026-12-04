@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { createTestDb } from '#lib/server/db/test-d1.ts';
 import type { Db } from '#lib/server/db/index.ts';
-import { getRaceForPreview, listPastRuns } from './races';
+import { getRaceForPreview, listPastRuns, listPastRunsWithRides } from './races';
 import { listRaceMemoContext } from './notes';
 
 let db: Db;
@@ -148,5 +148,39 @@ describe('直近5走と本人の各走メモ', () => {
 		expect(batch).toHaveBeenCalledTimes(1);
 		expect([...horseTraits]).toEqual([['h1', { body: '自分のh1', tags: ['東京巧者'] }]]);
 		expect((await listRaceMemoContext(db, 'current', [], 'me')).horseTraits.size).toBe(0);
+	});
+});
+
+describe('コンビ成績の材料（listPastRunsWithRides）', () => {
+	it('対象の日付と同じ・後の走と別の馬は入らず、5走を超えても全部入る。馬柱は直近5走のまま', async () => {
+		sqlite.exec(`INSERT INTO horse (id, name) VALUES ('h3', '多走馬');`);
+		for (let i = 1; i <= 7; i++) {
+			sqlite.exec(
+				`INSERT INTO race (id, date, course, race_number) VALUES ('m${i}', '2026-04-0${i}', '東京', 1);
+				 INSERT INTO race_entry (id, race_id, horse_id, jockey, finish_position, finish_status) VALUES ('me${i}', 'm${i}', 'h3', '騎手${i}', ${i}, NULL);`
+			);
+		}
+		sqlite.exec(
+			`UPDATE race_entry SET jockey = '川田将雅', finish_status = '中止', finish_position = NULL WHERE id = 'e2';
+			 UPDATE race_entry SET jockey = 'ルメール' WHERE id = 'e3';
+			 INSERT INTO race_entry (id, race_id, horse_id, jockey, finish_position) VALUES ('mc', 'current', 'h3', '同日', 1);`
+		);
+		const { pastRuns, rides } = await listPastRunsWithRides(db, ['h1', 'h3'], '2026-06-01');
+		expect(rides.get('h3')).toHaveLength(7);
+		expect(pastRuns.get('h3')).toHaveLength(5);
+		// 日付の降順。同日（current）・未来（future）・別の馬（h2）は入らない。
+		expect(rides.get('h1')).toEqual([
+			{ jockey: '川田将雅', finishPosition: null, finishStatus: '中止' },
+			{ jockey: null, finishPosition: 4, finishStatus: null }
+		]);
+		expect(rides.has('h2')).toBe(false);
+		expect(pastRuns.get('h1')).toHaveLength(2);
+	});
+	it('D1 の往復は1回（馬柱と同じ batch）', async () => {
+		const binding = (db as Db & { $client: D1Database }).$client;
+		const batch = vi.spyOn(binding, 'batch');
+		await listPastRunsWithRides(db, ['h1'], '2026-06-01');
+		expect(batch).toHaveBeenCalledTimes(1);
+		expect((await listPastRunsWithRides(db, [], '2026-06-01')).rides.size).toBe(0);
 	});
 });

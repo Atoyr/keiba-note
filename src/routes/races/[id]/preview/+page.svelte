@@ -402,10 +402,15 @@
 			     「現在の」オッズのようには見せない（pages.md）。 -->
 					<!-- 馬柱の帯を出すときは、この塊（トグルの行と一覧の枠）だけ左右へ広げる（lg 以上）。main とナビの幅は変えない。 -->
 					<div class={cn(showStrip && 'lg:-mx-28 xl:-mx-48')}>
+						<!-- コンビ（今回の騎手とこの馬の成績）の範囲の注。誤読を防ぐ注意なので畳まない。 -->
+						<p class="mt-6 text-xs text-muted-foreground">
+							コンビは今回の騎手とこの馬の成績（1着-2着-3着-着外）。このアプリに入っている JRA
+							の過去走だけで数え、数えられない馬は —
+						</p>
 						{#if data.oddsAsOf}
 							<!-- min-h-8 は切り替えの高さ。切り替えは JS が動いてから出るので、先に高さを取っておかないと
 				     出た瞬間に一覧が下へずれる。 -->
-							<div class="mt-6 flex min-h-8 flex-wrap items-center justify-between gap-2">
+							<div class="mt-2 flex min-h-8 flex-wrap items-center justify-between gap-2">
 								<p class="text-xs text-muted-foreground">
 									単勝・複勝のオッズは {formatOddsAsOf(data.oddsAsOf)}
 								</p>
@@ -444,20 +449,14 @@
 							</div>
 						{:else if hasPastRuns}
 							<!-- オッズが無いレースでも馬柱のトグルは出す。高さ（min-h-8）は並び順の行と同じ。 -->
-							<div class="mt-6 hidden min-h-8 items-center justify-end md:flex">
+							<div class="mt-2 hidden min-h-8 items-center justify-end md:flex">
 								{#if hydrated}
 									<PastRunsToggle bind:pressed={strip} />
 								{/if}
 							</div>
 						{/if}
 						<!-- 出走馬は1枚の枠に、区切り線で行を並べる。角の丸みから行の面（◎ の赤）がはみ出さないよう overflow-hidden。 -->
-						<div
-							class="{data.oddsAsOf
-								? 'mt-2'
-								: hasPastRuns
-									? 'mt-6 md:mt-2'
-									: 'mt-6'} overflow-hidden rounded-xl border"
-						>
+						<div class="mt-2 overflow-hidden rounded-xl border">
 							<ul class="divide-y">
 								{#each rows as r (r.entryId)}
 									{@const note = noteOf(r)}
@@ -553,7 +552,11 @@
 													{/if}
 													<!-- 今回の条件（乗り替わり・騎手変更・斤量）と前走からの変化。ブリンカーは馬名の右の B。詳細を開かずに読めるよう名前の列に置く。
 								     変化の語（乗り替わり・騎手変更）は語で区別し、項目単位で折り返す。 -->
-													<EntryConditions items={r.conditions} class="self-start" />
+													<EntryConditions
+														items={r.conditions}
+														record={r.jockeyRecord}
+														class="self-start"
+													/>
 												</div>
 
 												<!-- オッズ。列の幅を固定する（w-21 = 84px）。1段目は人気（w-10）と単勝（w-9。nnn.n が入る）、

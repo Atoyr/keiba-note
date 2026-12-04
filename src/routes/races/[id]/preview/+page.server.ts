@@ -15,9 +15,10 @@ import {
 } from '#lib/server/services/graded-races.ts';
 import { listRaceJockeySummaries } from '#lib/server/services/jockeys.ts';
 import { getRaceOdds } from '#lib/server/services/odds.ts';
-import { listPastRuns } from '#lib/server/services/races.ts';
+import { listPastRunsWithRides } from '#lib/server/services/races.ts';
 import { isUpcoming, todayJst } from '#lib/utils/date.ts';
 import { entryConditions } from '#lib/utils/entry-conditions.ts';
+import { jockeyHorseRecord } from '#lib/utils/jockey-horse-record.ts';
 import { gradedRaceKey, gradedRaceNames, isGraded } from '#lib/utils/graded-race.ts';
 import { gradedRaceProfile } from '#lib/utils/graded-race-profile.ts';
 import { raceHorseTraitTags, sexAgeLabel } from '#lib/utils/horse.ts';
@@ -69,42 +70,43 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	// 表に紹介がある重賞だけ、条件・優先出走権・前哨戦・コースの特徴を出す。
 	const profile = gradedKey ? gradedRaceProfile(gradedKey, race.date) : null;
 
-	const [pastRuns, sameCondition, odds, series, jockeySummaries, memos] = await Promise.all([
-		// 馬柱。このレースより前の出走歴だけを見る。
-		listPastRuns(db, horseIds, race.date),
-		// 見立ての材料。同じ舞台で前に自分が何を見たか。馬場か距離が未定なら「同じ条件」が決まらない。
-		surface && distance
-			? listSameConditionRaceNotes(
-					db,
-					{
-						course: race.course,
-						surface,
-						distance,
-						before: race.date,
-						// 重賞のタイムラインに出るレースは、同じ条件の欄に重ねない（SQL で除く）。
-						excludeRaceNames: gradedKey ? gradedRaceNames(gradedKey) : undefined
-					},
-					user.id
-				)
-			: Promise.resolve([]),
-		// GitHub Actions が30分おきに取ってきた最新のオッズ（D1 の値）。ここから取得元へは行かない。
-		getRaceOdds(db, params.id),
-		// 重賞ごとの傾向と、重賞のタイムライン。読むだけで出す（直すのは重賞の画面）。重賞でなければ引かない。
-		gradedKey
-			? readGradedRaceSeries(
-					db,
-					gradedKey,
-					user.id,
-					profile ? { keys: [...profile.steps], before: race.date } : undefined,
-					// 過去の好走馬の要約。同じ batch に足す（往復は増えない）。窓は重賞の画面と同じ（今日基準）。
-					placersWindow(today)
-				)
-			: Promise.resolve(null),
-		// 行展開や騎手名を押したときに読む、自分のまとめ（このレースの出走馬の騎手だけ）。
-		listRaceJockeySummaries(db, params.id, user.id),
-		// 今回の本人メモ・馬ごとの履歴・各走メモ。過去走の結果を待たずに読む（出走IDは履歴から引く）。
-		listRaceMemoContext(db, params.id, horseIds, user.id)
-	]);
+	const [{ pastRuns, rides }, sameCondition, odds, series, jockeySummaries, memos] =
+		await Promise.all([
+			// 馬柱と、コンビ成績の材料（全走）。このレースより前の出走歴だけを見る。同じ batch の1往復。
+			listPastRunsWithRides(db, horseIds, race.date),
+			// 見立ての材料。同じ舞台で前に自分が何を見たか。馬場か距離が未定なら「同じ条件」が決まらない。
+			surface && distance
+				? listSameConditionRaceNotes(
+						db,
+						{
+							course: race.course,
+							surface,
+							distance,
+							before: race.date,
+							// 重賞のタイムラインに出るレースは、同じ条件の欄に重ねない（SQL で除く）。
+							excludeRaceNames: gradedKey ? gradedRaceNames(gradedKey) : undefined
+						},
+						user.id
+					)
+				: Promise.resolve([]),
+			// GitHub Actions が30分おきに取ってきた最新のオッズ（D1 の値）。ここから取得元へは行かない。
+			getRaceOdds(db, params.id),
+			// 重賞ごとの傾向と、重賞のタイムライン。読むだけで出す（直すのは重賞の画面）。重賞でなければ引かない。
+			gradedKey
+				? readGradedRaceSeries(
+						db,
+						gradedKey,
+						user.id,
+						profile ? { keys: [...profile.steps], before: race.date } : undefined,
+						// 過去の好走馬の要約。同じ batch に足す（往復は増えない）。窓は重賞の画面と同じ（今日基準）。
+						placersWindow(today)
+					)
+				: Promise.resolve(null),
+			// 行展開や騎手名を押したときに読む、自分のまとめ（このレースの出走馬の騎手だけ）。
+			listRaceJockeySummaries(db, params.id, user.id),
+			// 今回の本人メモ・馬ごとの履歴・各走メモ。過去走の結果を待たずに読む（出走IDは履歴から引く）。
+			listRaceMemoContext(db, params.id, horseIds, user.id)
+		]);
 	const { raceNotes: thisRaceNotes, pastRunNotes: runNotes, history, pastRunInsights } = memos;
 
 	// オッズは馬番に付く。馬番が決まっていない馬（枠順確定前）には付かない。
@@ -172,6 +174,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				jockeyCourseTags: jockeySummary ? raceJockeyTags(jockeySummary.tags, race) : [],
 				// 今回の騎手・斤量と前走からの変化（乗り替わり・騎手変更・斤量の差）。馬柱の材料（クエリは増やさない）から組む。
 				conditions: entryConditions(e, pastRuns.get(e.horseId) ?? []),
+				// 今回の騎手とこの馬のコンビ成績（このレースより前の収録走だけ）。数えられなければ null。
+				jockeyRecord: jockeyHorseRecord(e.jockey, rides.get(e.horseId) ?? []),
 				myPreview: myPreview.get(e.entryId) ?? null,
 				// 馬名の下の行のアイコンを押したときに開く、自分のメモ（本文と札）。無ければ null。
 				horseTrait,

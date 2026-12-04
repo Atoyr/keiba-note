@@ -765,10 +765,11 @@ test('出走馬の行に、乗り替わり・騎手変更・斤量と前走か�
 	await expect(hajimete).toContainText('斤量 55kg');
 	await expect(hajimete).not.toContainText('前走');
 
-	// 騎手も斤量も無い馬: 条件の項目は何も出さない（一覧ごと描かない）。前走があっても乗り替わりとは言わない。
-	const fumei = page.locator('main li[id^="entry-"]', { hasText: 'E2Eフメイ' });
+	// 騎手も斤量も無い馬: 条件の項目はコンビ（—）だけ。前走があっても乗り替わりとは言わない。
+	const fumei = conditions('E2Eフメイ');
 	await expect(fumei).toBeVisible();
-	await expect(fumei.getByRole('list', { name: '今回の条件' })).toHaveCount(0);
+	await expect(fumei).toContainText('コンビ');
+	await expect(fumei).not.toContainText('斤量');
 	await expect(fumei).not.toContainText('乗り替わり');
 	// 「未取得」の文言はどこにも出さない。
 	await expect(page.locator('main')).not.toContainText('未取得');
@@ -785,6 +786,22 @@ test('出走馬の行に、乗り替わり・騎手変更・斤量と前走か�
 	const miketsu = conditions('E2Eミケッテイ');
 	await expect(miketsu).toContainText('斤量 56kg');
 	await expect(miketsu).not.toContainText('前走');
+
+	// コンビ成績（今回の騎手とこの馬の、このレースより前の収録走）。見える数と読み上げの文の両方。
+	// 0-0-0-0 は収録した過去走にこのコンビが無いと確かめたとき、— は数えられないとき。
+	const combo = async (name: string, shown: string, spoken: string) => {
+		await expect(conditions(name)).toContainText(`コンビ ${shown}`);
+		await expect(conditions(name)).toContainText(`コンビ ${spoken}`);
+	};
+	await combo('E2Eオナジ', '1-0-0-1', '1着1回、2着0回、3着0回、着外1回');
+	await combo('E2Eノリカエ', '0-0-0-0', '1着0回、2着0回、3着0回、着外0回');
+	await combo('E2Eヘンコウ', '0-0-0-0', '1着0回、2着0回、3着0回、着外0回');
+	await combo('E2Eハジメテ', '—', '数えられません');
+	await combo('E2Eフメイ', '—', '数えられません');
+	await combo('E2Eミケッテイ', '—', '数えられません');
+	await expect(
+		page.getByText('コンビは今回の騎手とこの馬の成績（1着-2着-3着-着外）。', { exact: false })
+	).toContainText('このアプリに入っている JRA の過去走だけで数え、数えられない馬は —');
 
 	// ブリンカー着用の札（B）は着用の馬の馬名の隣だけ。着用なし・不明の馬には何も出さない。
 	const nameRow = (name: string) =>

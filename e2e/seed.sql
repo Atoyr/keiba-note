@@ -1127,6 +1127,7 @@ INSERT INTO race_entry_insight (user_id, race_entry_id, race_id, horse_id, words
 
 -- 予想画面の「今回の条件」（騎手・斤量と前走からの変化。entry-conditions）。ブリンカーは条件の項目ではなく、馬名の右の B と馬柱の各走で見る。
 -- 6頭で、乗り替わり・斤量の増減/同じ・欠け（項目を出さない）・ブリンカーの B（着用の馬だけ）・騎手変更・取消を飛ばす・結果未投入で止まる、をそろえる。
+-- コンビ成績（jockey-horse-record）: オナジは前々走も川田将雅で1着（1-0-0-1）。ノリカエ・ヘンコウは 0-0-0-0、ハジメテ・フメイ・ミケッテイは —。
 -- 過去のレースも 2099 年に置く（日付が固定でも「このレースより前」であり続ける）。
 INSERT INTO horse (id, name) VALUES
 	('01JE2EHORSECOND10000000000', 'E2Eノリカエ'),
@@ -1157,6 +1158,7 @@ INSERT INTO race_entry (id, race_id, horse_id, horse_number, jockey, announced_j
 	('01JE2EENTRYCONDP2000000000', '01JE2ERACECONDPREV00000000', '01JE2EHORSECOND20000000000', 2, '川田将雅', NULL, 56, 1, 4),
 	('01JE2EENTRYCONDP4000000000', '01JE2ERACECONDPREV00000000', '01JE2EHORSECOND40000000000', 4, '横山和生', NULL, 57, NULL, 2),
 	('01JE2EENTRYCONDP5000000000', '01JE2ERACECONDPREV00000000', '01JE2EHORSECOND50000000000', 5, '松山弘平', NULL, 57, NULL, NULL),
+	('01JE2EENTRYCONDO2000000000', '01JE2ERACECONDOLD000000000', '01JE2EHORSECOND20000000000', 2, '川田将雅', NULL, 56, 0, 1),
 	('01JE2EENTRYCONDO5000000000', '01JE2ERACECONDOLD000000000', '01JE2EHORSECOND50000000000', 5, '戸崎圭太', NULL, 57.5, 1, 2),
 	('01JE2EENTRYCONDC6000000000', '01JE2ERACECONDNORES0000000', '01JE2EHORSECOND60000000000', 6, '岩田望来', NULL, 56, NULL, NULL);
 

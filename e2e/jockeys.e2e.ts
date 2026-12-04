@@ -25,10 +25,10 @@ test('騎手の一覧は騎乗の多い順に並び、名前と自分が付け�
 	// オールカマーの過去の好走馬（seed の GRADED_PLACERS）の騎手も並ぶ。
 	await expect(names).toHaveText([
 		JOCKEYS.main,
+		'川田将雅',
 		'E2E重賞A',
 		'E2E重賞B',
 		'岩田望来',
-		'川田将雅',
 		JOCKEYS.rookie,
 		'E2E重賞C',
 		'E2E重賞D',
