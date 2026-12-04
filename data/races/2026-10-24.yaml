@@ -354,6 +354,22 @@ races:
         horseWeight: 456
         horseWeightDiff: 12
         odds: 26.4
+      - horseNumber: 13
+        bracket: 7
+        name: ガイアメンテ
+        jockey: 武豊
+        ref: nk-2021105808
+        finish: 6
+        popularity: 2
+        time: "1:45.6"
+        timeDiff: 0.5
+        passing: "10-10"
+        last3f: 33.9
+        weight: 58
+        blinker: false
+        horseWeight: 496
+        horseWeightDiff: 2
+        odds: 4.1
   - course: 京都
     raceNumber: 2
     name: 2歳未勝利

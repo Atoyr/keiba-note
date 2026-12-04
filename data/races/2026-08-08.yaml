@@ -91,6 +91,22 @@ races:
         horseWeight: 472
         horseWeightDiff: -4
         odds: 17.4
+      - horseNumber: 11
+        bracket: 6
+        name: ゴンバデカーブース
+        jockey: 三浦皇成
+        ref: nk-2021104825
+        finish: 2
+        popularity: 10
+        time: "1:45.1"
+        timeDiff: 0.1
+        passing: "1-1"
+        last3f: 32.8
+        weight: 55
+        blinker: false
+        horseWeight: 476
+        horseWeightDiff: 2
+        odds: 36.6
       - horseNumber: 16
         bracket: 8
         name: コスモブッドレア

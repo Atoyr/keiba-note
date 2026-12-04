@@ -13,6 +13,7 @@ races:
     weather: 曇
     fieldSize: 9
     winner: ゾロアストロ
+    runnerUp: エムズビギン
     entries:
       - horseNumber: 1
         bracket: 1
@@ -25,6 +26,7 @@ races:
         finish: 1
         popularity: 1
         time: "1:48.0"
+        timeDiff: 0
         passing: "5-4"
         last3f: 33.3
         weight: 57

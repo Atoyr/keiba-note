@@ -454,6 +454,21 @@ races:
         horseWeight: 492
         horseWeightDiff: 22
         odds: 3
+      - horseNumber: 9
+        bracket: 6
+        name: ゴンバデカーブース
+        jockey: 佐々木大輔
+        ref: nk-2021104825
+        finish: 7
+        popularity: 9
+        time: "1:32.8"
+        timeDiff: 0.6
+        passing: "11-14-14"
+        last3f: 33.4
+        weight: 57
+        horseWeight: 480
+        horseWeightDiff: 4
+        odds: 72.6
       - horseNumber: 11
         bracket: 7
         name: エエヤン

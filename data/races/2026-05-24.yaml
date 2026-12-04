@@ -503,6 +503,7 @@ races:
     weather: 晴
     fieldSize: 13
     winner: ガイアメンテ
+    runnerUp: チェルビアット
     entries:
       - horseNumber: 1
         bracket: 1
@@ -527,6 +528,7 @@ races:
         finish: 1
         popularity: 2
         time: "1:43.4"
+        timeDiff: -0.3
         passing: "7-6"
         last3f: 34.2
         weight: 56
@@ -614,6 +616,7 @@ races:
         finish: 12
         popularity: 12
         time: "1:45.0"
+        timeDiff: 1.6
         passing: "2-3"
         last3f: 36.2
         weight: 56
@@ -634,6 +637,21 @@ races:
         horseWeight: 512
         horseWeightDiff: 6
         odds: 1.9
+      - horseNumber: 13
+        bracket: 8
+        name: ゴンバデカーブース
+        jockey: 菱田裕二
+        ref: nk-2021104825
+        finish: 9
+        popularity: 7
+        time: "1:44.3"
+        timeDiff: 0.9
+        passing: "11-11"
+        last3f: 34.3
+        weight: 56
+        horseWeight: 474
+        horseWeightDiff: -6
+        odds: 23.2
   - course: 東京
     raceNumber: 10
     name: フリーウェイS

@@ -72,6 +72,7 @@ races:
         popularity: 13
         time: "1:58.7"
         margin: "3/4"
+        timeDiff: 1.1
         passing: "13-12-10-10"
         last3f: 35.1
         weight: 56
@@ -92,6 +93,7 @@ races:
         popularity: 6
         time: "1:58.0"
         margin: "アタマ"
+        timeDiff: 0.4
         passing: "10-9-8-8"
         last3f: 34.6
         weight: 57
