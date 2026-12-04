@@ -85,14 +85,15 @@ races:
         horseWeight: 472
         horseWeightDiff: 8
         odds: 3
-      - name: パンジャ
-        ref: nk-2021105155
+      - horseNumber: 4
         bracket: 3
-        horseNumber: 4
+        name: パンジャ
         jockey: 津村明秀
+        ref: nk-2021105155
         finish: 5
         popularity: 7
         time: "1:59.0"
+        timeDiff: 0.4
         passing: "6-5-5"
         last3f: 34.3
         weight: 57

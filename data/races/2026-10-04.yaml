@@ -715,6 +715,7 @@ races:
         passing: "17-17-18-17"
         last3f: 34.8
         weight: 57
+        blinker: false
         horseWeight: 472
         horseWeightDiff: -6
         odds: 138

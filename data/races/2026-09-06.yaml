@@ -591,6 +591,7 @@ races:
     weather: 晴
     fieldSize: 14
     winner: コーチェラバレー
+    runnerUp: ゴールデンスナップ
     entries:
       - horseNumber: 4
         bracket: 3
@@ -608,6 +609,22 @@ races:
         horseWeight: 464
         horseWeightDiff: -2
         odds: 12.3
+      - horseNumber: 7
+        bracket: 5
+        name: コーチェラバレー
+        jockey: 横山和生
+        ref: nk-2022104733
+        finish: 1
+        popularity: 5
+        time: "2:40.7"
+        timeDiff: -1.1
+        passing: "1-1-1-1"
+        last3f: 36.2
+        weight: 54
+        blinker: false
+        horseWeight: 436
+        horseWeightDiff: -6
+        odds: 10.4
       - horseNumber: 10
         bracket: 6
         name: マイネルカンパーナ
@@ -638,6 +655,22 @@ races:
         horseWeight: 456
         horseWeightDiff: 6
         odds: 24.3
+      - horseNumber: 12
+        bracket: 7
+        name: ゴールデンスナップ
+        jockey: 浜中俊
+        ref: nk-2020106909
+        finish: 2
+        popularity: 2
+        time: "2:41.8"
+        timeDiff: 1.1
+        passing: "10-11-8-12"
+        last3f: 36.4
+        weight: 55
+        blinker: false
+        horseWeight: 476
+        horseWeightDiff: 8
+        odds: 5.8
   - course: 中山
     raceNumber: 5
     name: 2歳新馬

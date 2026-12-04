@@ -357,15 +357,19 @@ races:
     direction: 右
     trackCondition: 良
     weather: 晴
+    fieldSize: 18
+    winner: パンジャ
+    runnerUp: ロジシルバー
     entries:
-      - name: パンジャ
-        ref: nk-2021105155
+      - horseNumber: 7
         bracket: 4
-        horseNumber: 7
+        name: パンジャ
         jockey: 戸崎圭太
+        ref: nk-2021105155
         finish: 1
         popularity: 1
         time: "2:10.7"
+        timeDiff: 0
         passing: "8-8-10-10"
         last3f: 33.6
         weight: 57

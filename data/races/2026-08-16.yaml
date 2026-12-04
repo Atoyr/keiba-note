@@ -466,9 +466,11 @@ races:
         popularity: 9
         time: "1:58.8"
         margin: "クビ"
+        timeDiff: 0.6
         passing: "10-10-10-8"
         last3f: 35.1
         weight: 58
+        blinker: false
         horseWeight: 506
         horseWeightDiff: -4
         odds: 20.8

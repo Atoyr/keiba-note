@@ -26,6 +26,7 @@ races:
         popularity: 8
         time: "2:12.2"
         margin: "アタマ"
+        timeDiff: 1.4
         passing: "7-6-13-13"
         last3f: 35.3
         weight: 57
