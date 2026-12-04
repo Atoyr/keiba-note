@@ -134,9 +134,11 @@ races:
         popularity: 7
         time: "2:17.7"
         margin: "クビ"
+        timeDiff: 0.8
         passing: "6-8-7-5"
         last3f: 37.3
         weight: 57
+        blinker: false
         horseWeight: 492
         horseWeightDiff: 0
         odds: 17.2
@@ -216,6 +218,7 @@ races:
         popularity: 13
         time: "2:19.4"
         margin: "8"
+        timeDiff: 2.5
         passing: "11-11-12-10"
         last3f: 38.6
         weight: 57

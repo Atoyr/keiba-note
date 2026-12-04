@@ -15,14 +15,15 @@ races:
     winner: レーゼドラマ
     runnerUp: シルトホルン
     entries:
-      - name: コスモブッドレア
-        ref: nk-2021106782
+      - horseNumber: 1
         bracket: 1
-        horseNumber: 1
+        name: コスモブッドレア
         jockey: 菊沢一樹
+        ref: nk-2021106782
         finish: 11
         popularity: 10
         time: "2:01.3"
+        timeDiff: 1.9
         passing: "6-6-5-6"
         last3f: 36.3
         weight: 57

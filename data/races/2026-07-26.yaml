@@ -718,11 +718,27 @@ races:
         horseWeight: 490
         horseWeightDiff: -8
         odds: 2.1
+      - horseNumber: 5
+        bracket: 4
+        name: コーチェラバレー
+        jockey: 横山和生
+        ref: nk-2022104733
+        finish: 9
+        popularity: 5
+        time: "2:40.6"
+        timeDiff: 0.6
+        passing: "11-10-7-4"
+        last3f: 35.6
+        weight: 57
+        horseWeight: 442
+        horseWeightDiff: 8
+        odds: 11.5
       - horseNumber: 7
         bracket: 5
         name: ブレイヴロッカー
         jockey: 池添謙一
         ref: nk-2020102870
+        finishStatus: 中止
         popularity: 9
         weight: 57
         horseWeight: 450

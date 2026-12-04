@@ -11,7 +11,25 @@ races:
     direction: 左
     trackCondition: 稍重
     weather: 雨
+    fieldSize: 17
+    winner: ゴールデンスナップ
+    runnerUp: サンライズソレイユ
     entries:
+      - horseNumber: 1
+        bracket: 1
+        name: ゴールデンスナップ
+        jockey: 浜中俊
+        ref: nk-2020106909
+        finish: 1
+        popularity: 1
+        time: "3:10.2"
+        timeDiff: -0.3
+        passing: "6-6-4-4"
+        last3f: 38.3
+        weight: 54
+        horseWeight: 458
+        horseWeightDiff: -10
+        odds: 3.4
       - horseNumber: 8
         bracket: 4
         name: サスツルギ
