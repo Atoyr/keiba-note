@@ -185,6 +185,12 @@ races:
     surface: 芝
     distance: 1800
     direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 18
+    winner: レディネス
+    runnerUp: ホウオウビスケッツ
+    laps: [12.5, 10.9, 11.6, 12.1, 12, 11.6, 11, 10.8, 11.6]
     ref: nk-202609050111
     startTime: "15:30"
     entries:
@@ -197,8 +203,17 @@ races:
         ref: nk-2020103941
         trainer: 奥村武
         trainingCenter: 美浦
+        finish: 2
+        popularity: 4
+        time: "1:44.1"
+        margin: "クビ"
+        timeDiff: 0
+        last3f: 33.4
         weight: 57
         blinker: false
+        horseWeight: 496
+        horseWeightDiff: -8
+        odds: 8.3
       - horseNumber: 2
         bracket: 1
         name: センツブラッド
@@ -208,8 +223,17 @@ races:
         ref: nk-2022101648
         trainer: 斉藤崇史
         trainingCenter: 栗東
+        finish: 9
+        popularity: 12
+        time: "1:44.8"
+        margin: "1/2"
+        timeDiff: 0.7
+        last3f: 33.6
         weight: 57
         blinker: false
+        horseWeight: 468
+        horseWeightDiff: -4
+        odds: 42.5
       - horseNumber: 3
         bracket: 2
         name: ファーヴェント
@@ -219,8 +243,17 @@ races:
         ref: nk-2021104893
         trainer: 藤原英昭
         trainingCenter: 栗東
+        finish: 5
+        popularity: 7
+        time: "1:44.5"
+        margin: "3/4"
+        timeDiff: 0.4
+        last3f: 33.6
         weight: 57
         blinker: false
+        horseWeight: 510
+        horseWeightDiff: 0
+        odds: 14.9
       - horseNumber: 4
         bracket: 2
         name: メイショウハチコウ
@@ -230,8 +263,17 @@ races:
         ref: nk-2023102039
         trainer: 牧浦充徳
         trainingCenter: 栗東
+        finish: 15
+        popularity: 10
+        time: "1:45.1"
+        margin: "アタマ"
+        timeDiff: 1
+        last3f: 34
         weight: 56
         blinker: false
+        horseWeight: 520
+        horseWeightDiff: 6
+        odds: 30.7
       - horseNumber: 5
         bracket: 3
         name: レディネス
@@ -241,8 +283,16 @@ races:
         ref: nk-2022104416
         trainer: 昆貢
         trainingCenter: 栗東
+        finish: 1
+        popularity: 6
+        time: "1:44.1"
+        timeDiff: 0
+        last3f: 33.3
         weight: 57
         blinker: false
+        horseWeight: 500
+        horseWeightDiff: 6
+        odds: 9.3
       - horseNumber: 6
         bracket: 3
         name: レガーロデルシエロ
@@ -252,8 +302,17 @@ races:
         ref: nk-2021105661
         trainer: 栗田徹
         trainingCenter: 美浦
+        finish: 12
+        popularity: 9
+        time: "1:44.9"
+        margin: "アタマ"
+        timeDiff: 0.8
+        last3f: 33.1
         weight: 57
         blinker: false
+        horseWeight: 514
+        horseWeightDiff: 0
+        odds: 27.9
       - horseNumber: 7
         bracket: 4
         name: キープカルム
@@ -263,8 +322,17 @@ races:
         ref: nk-2021105119
         trainer: 中竹和也
         trainingCenter: 栗東
+        finish: 4
+        popularity: 11
+        time: "1:44.4"
+        margin: "3/4"
+        timeDiff: 0.3
+        last3f: 32.9
         weight: 57
         blinker: false
+        horseWeight: 502
+        horseWeightDiff: 10
+        odds: 34.4
       - horseNumber: 8
         bracket: 4
         name: ブエナオンダ
@@ -274,8 +342,17 @@ races:
         ref: nk-2021105454
         trainer: 須貝尚介
         trainingCenter: 栗東
+        finish: 16
+        popularity: 16
+        time: "1:45.2"
+        margin: "1/2"
+        timeDiff: 1.1
+        last3f: 33.6
         weight: 58
         blinker: false
+        horseWeight: 458
+        horseWeightDiff: 2
+        odds: 272.1
       - horseNumber: 9
         bracket: 5
         name: デビットバローズ
@@ -285,8 +362,17 @@ races:
         ref: nk-2019104878
         trainer: 上村洋行
         trainingCenter: 栗東
+        finish: 10
+        popularity: 5
+        time: "1:44.9"
+        margin: "1"
+        timeDiff: 0.8
+        last3f: 33.9
         weight: 58
         blinker: false
+        horseWeight: 506
+        horseWeightDiff: 0
+        odds: 8.4
       - horseNumber: 10
         bracket: 5
         name: ヤマニンブークリエ
@@ -296,8 +382,17 @@ races:
         ref: nk-2022106611
         trainer: 松永幹夫
         trainingCenter: 栗東
+        finish: 3
+        popularity: 15
+        time: "1:44.3"
+        margin: "3/4"
+        timeDiff: 0.2
+        last3f: 32.9
         weight: 57
         blinker: false
+        horseWeight: 526
+        horseWeightDiff: 2
+        odds: 178.6
       - horseNumber: 11
         bracket: 6
         name: ガイアメンテ
@@ -307,8 +402,17 @@ races:
         ref: nk-2021105808
         trainer: 須貝尚介
         trainingCenter: 栗東
+        finish: 8
+        popularity: 8
+        time: "1:44.7"
+        margin: "3/4"
+        timeDiff: 0.6
+        last3f: 33
         weight: 57
         blinker: false
+        horseWeight: 498
+        horseWeightDiff: 2
+        odds: 15.7
       - horseNumber: 12
         bracket: 6
         name: ロングラン
@@ -318,8 +422,17 @@ races:
         ref: nk-2018104708
         trainer: 和田勇介
         trainingCenter: 美浦
+        finish: 17
+        popularity: 17
+        time: "1:45.4"
+        margin: "1.1/2"
+        timeDiff: 1.3
+        last3f: 33.4
         weight: 58
         blinker: false
+        horseWeight: 478
+        horseWeightDiff: -8
+        odds: 383.9
       - horseNumber: 13
         bracket: 7
         name: ゾロアストロ
@@ -329,8 +442,17 @@ races:
         ref: nk-2023106850
         trainer: 宮田敬介
         trainingCenter: 美浦
+        finish: 13
+        popularity: 1
+        time: "1:45.0"
+        margin: "1/2"
+        timeDiff: 0.9
+        last3f: 33.5
         weight: 57
         blinker: false
+        horseWeight: 470
+        horseWeightDiff: 0
+        odds: 3.3
       - horseNumber: 14
         bracket: 7
         name: ロードデルレイ
@@ -340,8 +462,17 @@ races:
         ref: nk-2020100157
         trainer: 中内田充正
         trainingCenter: 栗東
+        finish: 6
+        popularity: 3
+        time: "1:44.6"
+        margin: "アタマ"
+        timeDiff: 0.5
+        last3f: 33.3
         weight: 58
         blinker: false
+        horseWeight: 494
+        horseWeightDiff: 2
+        odds: 7.1
       - horseNumber: 15
         bracket: 7
         name: サトノシャイニング
@@ -351,8 +482,17 @@ races:
         ref: nk-2022101420
         trainer: 杉山晴紀
         trainingCenter: 栗東
+        finish: 7
+        popularity: 2
+        time: "1:44.6"
+        margin: "ハナ"
+        timeDiff: 0.5
+        last3f: 33.3
         weight: 57
         blinker: false
+        horseWeight: 504
+        horseWeightDiff: 0
+        odds: 5.5
       - horseNumber: 16
         bracket: 8
         name: ショウナンマグマ
@@ -362,8 +502,17 @@ races:
         ref: nk-2019104998
         trainer: 尾関知人
         trainingCenter: 美浦
+        finish: 18
+        popularity: 18
+        time: "1:46.4"
+        margin: "6"
+        timeDiff: 2.3
+        last3f: 35.3
         weight: 57
         blinker: false
+        horseWeight: 508
+        horseWeightDiff: 8
+        odds: 389.5
       - horseNumber: 17
         bracket: 8
         name: ゴンバデカーブース
@@ -373,8 +522,17 @@ races:
         ref: nk-2021104825
         trainer: 堀宣行
         trainingCenter: 美浦
+        finish: 11
+        popularity: 13
+        time: "1:44.9"
+        margin: "ハナ"
+        timeDiff: 0.8
+        last3f: 33.4
         weight: 57
         blinker: false
+        horseWeight: 472
+        horseWeightDiff: -4
+        odds: 86.4
       - horseNumber: 18
         bracket: 8
         name: サフィラ
@@ -384,5 +542,14 @@ races:
         ref: nk-2021105541
         trainer: 池添学
         trainingCenter: 栗東
+        finish: 14
+        popularity: 14
+        time: "1:45.1"
+        margin: "クビ"
+        timeDiff: 1
+        last3f: 33.1
         weight: 55
         blinker: false
+        horseWeight: 470
+        horseWeightDiff: -10
+        odds: 93.8
