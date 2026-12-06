@@ -780,3 +780,32 @@ races:
         horseWeight: 472
         horseWeightDiff: -6
         odds: 3.9
+  - course: 京都
+    raceNumber: 6
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1400
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 18
+    winner: ルージュセレーノ
+    runnerUp: マリアネーラ
+    entries:
+      - horseNumber: 14
+        bracket: 7
+        name: ルージュセレーノ
+        jockey: C.デムーロ
+        ref: nk-2024106552
+        finish: 1
+        popularity: 3
+        time: "1:20.4"
+        timeDiff: -0.5
+        passing: "1-1"
+        last3f: 35.2
+        weight: 55
+        blinker: false
+        horseWeight: 432
+        horseWeightDiff: 0
+        odds: 9.9

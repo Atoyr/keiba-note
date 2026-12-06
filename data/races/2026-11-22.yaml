@@ -401,3 +401,60 @@ races:
         ref: nk-2022104772
       - name: レッドシュヴェルト
         ref: nk-2020103517
+  - course: 東京
+    raceNumber: 3
+    name: 2歳未勝利
+    className: 未勝利
+    surface: 芝
+    distance: 1400
+    direction: 左
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 18
+    winner: サルーミアモール
+    runnerUp: ジョワリヴレ
+    entries:
+      - horseNumber: 10
+        bracket: 5
+        name: サルーミアモール
+        jockey: 丹内祐次
+        ref: nk-2024107037
+        finish: 1
+        popularity: 5
+        time: "1:23.0"
+        timeDiff: 0
+        passing: "7-5"
+        last3f: 33.6
+        weight: 55
+        blinker: false
+        horseWeight: 440
+        horseWeightDiff: 10
+        odds: 10.4
+  - course: 東京
+    raceNumber: 9
+    name: 赤松賞
+    className: 1勝クラス
+    surface: 芝
+    distance: 1600
+    direction: 左
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 8
+    winner: リリカルフレア
+    entries:
+      - horseNumber: 8
+        bracket: 8
+        name: ラプチュラス
+        jockey: 津村明秀
+        ref: nk-2024107039
+        finish: 3
+        popularity: 3
+        time: "1:34.9"
+        timeDiff: 0.1
+        passing: "2-2"
+        last3f: 34.3
+        weight: 55
+        blinker: false
+        horseWeight: 476
+        horseWeightDiff: 10
+        odds: 5.2

@@ -284,6 +284,7 @@ races:
     weather: 晴
     fieldSize: 9
     winner: ジーティーマイカ
+    runnerUp: シスキンブルーム
     entries:
       - horseNumber: 1
         bracket: 1
@@ -459,9 +460,11 @@ races:
         finish: 1
         popularity: 1
         time: "1:19.7"
+        timeDiff: -0.3
         passing: "6-6"
         last3f: 33
         weight: 55
+        blinker: false
         horseWeight: 454
         horseWeightDiff: 8
         odds: 1.7

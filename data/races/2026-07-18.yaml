@@ -327,6 +327,7 @@ races:
     weather: 曇
     fieldSize: 9
     winner: ビップヴィーナス
+    runnerUp: ウィナーズチェック
     entries:
       - horseNumber: 1
         bracket: 1
@@ -343,3 +344,18 @@ races:
         horseWeight: 458
         horseWeightDiff: -4
         odds: 2.7
+      - horseNumber: 2
+        bracket: 2
+        name: ビップヴィーナス
+        jockey: 坂井瑠星
+        ref: nk-2024106124
+        finish: 1
+        popularity: 1
+        time: "1:49.0"
+        timeDiff: 0
+        passing: "3-3-4-3"
+        last3f: 36.4
+        weight: 55
+        horseWeight: 452
+        horseWeightDiff: 2
+        odds: 2

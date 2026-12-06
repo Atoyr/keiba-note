@@ -450,3 +450,76 @@ races:
         horseWeight: 510
         horseWeightDiff: 2
         odds: 3.5
+  - course: 中山
+    raceNumber: 9
+    name: サフラン賞
+    className: 1勝クラス
+    surface: 芝
+    distance: 1600
+    direction: 右
+    trackCondition: 稍重
+    weather: 曇
+    fieldSize: 7
+    winner: シルバーウィル
+    runnerUp: リサナウト
+    entries:
+      - horseNumber: 3
+        bracket: 3
+        name: シルバーウィル
+        jockey: 武豊
+        ref: nk-2024106454
+        finish: 1
+        popularity: 2
+        time: "1:35.9"
+        timeDiff: -0.2
+        passing: "1-1-1"
+        last3f: 35.7
+        weight: 55
+        blinker: false
+        horseWeight: 460
+        horseWeightDiff: 4
+        odds: 6.4
+      - horseNumber: 7
+        bracket: 7
+        name: リサナウト
+        jockey: ルメール
+        ref: nk-2024106301
+        finish: 2
+        popularity: 1
+        time: "1:36.1"
+        timeDiff: 0.2
+        passing: "5-4-5"
+        last3f: 35.6
+        weight: 55
+        blinker: false
+        horseWeight: 436
+        horseWeightDiff: 10
+        odds: 1.5
+  - course: 阪神
+    raceNumber: 2
+    name: 2歳未勝利
+    className: 未勝利
+    surface: 芝
+    distance: 1600
+    direction: 右
+    trackCondition: 良
+    weather: 曇
+    fieldSize: 8
+    winner: セーニョレガーレ
+    runnerUp: デュアルサイン
+    entries:
+      - horseNumber: 5
+        bracket: 5
+        name: セーニョレガーレ
+        jockey: 斎藤新
+        ref: nk-2024105735
+        finish: 1
+        popularity: 5
+        time: "1:34.5"
+        timeDiff: -0.1
+        passing: "6-6"
+        last3f: 34.2
+        weight: 55
+        horseWeight: 432
+        horseWeightDiff: 2
+        odds: 25.3

@@ -30,3 +30,31 @@ races:
         horseWeight: 486
         horseWeightDiff: -6
         odds: 2.6
+  - course: 中山
+    raceNumber: 5
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1600
+    direction: 右
+    trackCondition: 重
+    weather: 晴
+    fieldSize: 15
+    winner: ローズサルーテ
+    runnerUp: リネンエトワール
+    entries:
+      - horseNumber: 2
+        bracket: 2
+        name: ローズサルーテ
+        jockey: 小林美駒
+        ref: nk-2024104587
+        finish: 1
+        popularity: 3
+        time: "1:37.3"
+        timeDiff: -0.1
+        passing: "9-9-9"
+        last3f: 35.9
+        weight: 53
+        horseWeight: 452
+        horseWeightDiff: 0
+        odds: 5.5

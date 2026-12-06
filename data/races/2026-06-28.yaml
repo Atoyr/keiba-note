@@ -733,6 +733,9 @@ races:
     direction: 右
     trackCondition: 良
     weather: 晴
+    fieldSize: 14
+    winner: ジーティーマイカ
+    runnerUp: サリードゥ
     entries:
       - horseNumber: 8
         bracket: 5
@@ -742,6 +745,7 @@ races:
         finish: 1
         popularity: 1
         time: "1:08.4"
+        timeDiff: -1.1
         passing: "3-3"
         last3f: 33.6
         weight: 55
@@ -775,3 +779,30 @@ races:
         horseWeight: 450
         horseWeightDiff: -2
         odds: 6.8
+  - course: 福島
+    raceNumber: 5
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 14
+    winner: ウインワーグナー
+    entries:
+      - horseNumber: 4
+        bracket: 3
+        name: ビップヴィーナス
+        jockey: 丸山元気
+        ref: nk-2024106124
+        finish: 2
+        popularity: 5
+        time: "1:48.8"
+        timeDiff: 0
+        passing: "5-6-5-5"
+        last3f: 35.6
+        weight: 55
+        horseWeight: 450
+        horseWeightDiff: 0
+        odds: 16.7

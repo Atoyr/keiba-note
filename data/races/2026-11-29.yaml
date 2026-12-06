@@ -773,3 +773,64 @@ races:
         horseWeight: 476
         horseWeightDiff: 0
         odds: 7.1
+  - course: 京都
+    raceNumber: 9
+    name: 白菊賞
+    className: 1勝クラス
+    surface: 芝
+    distance: 1600
+    direction: 右
+    trackCondition: 良
+    weather: 曇
+    fieldSize: 8
+    winner: ティアラード
+    runnerUp: セーニョレガーレ
+    entries:
+      - horseNumber: 1
+        bracket: 1
+        name: ティアラード
+        jockey: 北村友一
+        ref: nk-2024106091
+        finish: 1
+        popularity: 2
+        time: "1:34.3"
+        timeDiff: 0
+        passing: "1-1"
+        last3f: 34.9
+        weight: 55
+        blinker: false
+        horseWeight: 472
+        horseWeightDiff: 6
+        odds: 4.3
+      - horseNumber: 2
+        bracket: 2
+        name: タプティ
+        jockey: 小沢大仁
+        ref: nk-2024100935
+        finish: 7
+        popularity: 3
+        time: "1:35.3"
+        timeDiff: 1
+        passing: "7-7"
+        last3f: 35.4
+        weight: 55
+        blinker: false
+        horseWeight: 452
+        horseWeightDiff: -10
+        odds: 4.5
+      - horseNumber: 8
+        bracket: 8
+        name: セーニョレガーレ
+        jockey: 斎藤新
+        ref: nk-2024105735
+        finish: 2
+        popularity: 5
+        time: "1:34.3"
+        timeDiff: 0
+        passing: "2-2"
+        last3f: 34.8
+        weight: 55
+        blinker: false
+        horseWeight: 434
+        horseWeightDiff: 2
+        odds: 5.1

@@ -216,3 +216,61 @@ races:
         horseWeight: 448
         horseWeightDiff: -2
         odds: 7.6
+  - course: 京都
+    raceNumber: 5
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 8
+    winner: テンタシオン
+    runnerUp: エイシンジュゲム
+    entries:
+      - horseNumber: 2
+        bracket: 2
+        name: テンタシオン
+        jockey: 松山弘平
+        ref: nk-2024102247
+        finish: 1
+        popularity: 3
+        time: "1:50.6"
+        timeDiff: -0.1
+        passing: "1-1"
+        last3f: 33.9
+        weight: 55
+        blinker: false
+        horseWeight: 476
+        horseWeightDiff: 0
+        odds: 8.8
+  - course: 京都
+    raceNumber: 2
+    name: 2歳未勝利
+    className: 未勝利
+    surface: 芝
+    distance: 1400
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 15
+    winner: プリンキピッサ
+    runnerUp: アルジャンレオ
+    entries:
+      - horseNumber: 11
+        bracket: 6
+        name: プリンキピッサ
+        jockey: 西村淳也
+        ref: nk-2024106888
+        finish: 1
+        popularity: 2
+        time: "1:21.7"
+        timeDiff: 0
+        passing: "11-9"
+        last3f: 34.2
+        weight: 55
+        blinker: false
+        horseWeight: 454
+        horseWeightDiff: -4
+        odds: 4.3

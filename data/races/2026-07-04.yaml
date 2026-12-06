@@ -87,6 +87,9 @@ races:
     direction: 右
     trackCondition: 稍重
     weather: 曇
+    fieldSize: 8
+    winner: コスモハナミズキ
+    runnerUp: ウィンターブリーズ
     entries:
       - horseNumber: 1
         bracket: 1
@@ -96,6 +99,7 @@ races:
         finish: 1
         popularity: 4
         time: "1:48.1"
+        timeDiff: -0.1
         passing: "1-1-1-1"
         last3f: 35.6
         weight: 55
@@ -172,3 +176,30 @@ races:
         horseWeight: 438
         horseWeightDiff: 0
         odds: 55.3
+  - course: 小倉
+    raceNumber: 5
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1200
+    direction: 右
+    trackCondition: 重
+    weather: 曇
+    fieldSize: 13
+    winner: ブルーチップ
+    entries:
+      - horseNumber: 2
+        bracket: 2
+        name: プリンキピッサ
+        jockey: 西村淳也
+        ref: nk-2024106888
+        finish: 2
+        popularity: 4
+        time: "1:10.1"
+        timeDiff: 0.3
+        passing: "1-1"
+        last3f: 36
+        weight: 55
+        horseWeight: 448
+        horseWeightDiff: 0
+        odds: 8.8

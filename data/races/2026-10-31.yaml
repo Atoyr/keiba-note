@@ -10,6 +10,8 @@ races:
     surface: 芝
     distance: 1400
     direction: 右
+    trackCondition: 良
+    weather: 晴
     fieldSize: 11
     winner: ニクスルーナ
     runnerUp: フェリチタ
@@ -133,6 +135,7 @@ races:
         passing: "5-5"
         last3f: 33.9
         weight: 55
+        blinker: true
         horseWeight: 442
         horseWeightDiff: 8
         odds: 4
@@ -213,6 +216,7 @@ races:
         passing: "2-2"
         last3f: 33.7
         weight: 55
+        blinker: false
         horseWeight: 446
         horseWeightDiff: 4
         odds: 9.2
