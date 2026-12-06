@@ -887,3 +887,30 @@ races:
         horseWeight: 510
         horseWeightDiff: 0
         odds: 7.4
+  - course: 中京
+    raceNumber: 2
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 2000
+    direction: 左
+    trackCondition: 良
+    weather: 曇
+    fieldSize: 6
+    winner: ルナパッショーネ
+    entries:
+      - horseNumber: 6
+        bracket: 6
+        name: セーニョレガーレ
+        jockey: 団野大成
+        ref: nk-2024105735
+        finish: 6
+        popularity: 3
+        time: "2:03.4"
+        timeDiff: 2.2
+        passing: "3-3-3-2"
+        last3f: 36.1
+        weight: 55
+        horseWeight: 430
+        horseWeightDiff: 0
+        odds: 6.3

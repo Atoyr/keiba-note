@@ -71,6 +71,21 @@ races:
     winner: ニクスルーナ
     runnerUp: フォルトゥナロッサ
     entries:
+      - horseNumber: 1
+        bracket: 1
+        name: プリンキピッサ
+        jockey: 西村淳也
+        ref: nk-2024106888
+        finish: 3
+        popularity: 1
+        time: "1:21.6"
+        timeDiff: 0.5
+        passing: "3-3"
+        last3f: 35.3
+        weight: 55
+        horseWeight: 458
+        horseWeightDiff: 10
+        odds: 3
       - horseNumber: 3
         bracket: 2
         name: ニクスルーナ

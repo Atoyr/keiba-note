@@ -401,3 +401,31 @@ races:
         horseWeight: 526
         horseWeightDiff: 8
         odds: 7.6
+  - course: 中山
+    raceNumber: 5
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1600
+    direction: 右
+    trackCondition: 重
+    weather: 雨
+    fieldSize: 16
+    winner: ラプチュラス
+    runnerUp: ポストトゥルース
+    entries:
+      - horseNumber: 6
+        bracket: 3
+        name: ラプチュラス
+        jockey: 津村明秀
+        ref: nk-2024107039
+        finish: 1
+        popularity: 2
+        time: "1:38.9"
+        timeDiff: -0.1
+        passing: "4-2-3"
+        last3f: 36.3
+        weight: 55
+        horseWeight: 466
+        horseWeightDiff: 0
+        odds: 3.5

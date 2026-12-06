@@ -630,6 +630,8 @@ races:
     direction: 右
     trackCondition: 良
     weather: 晴
+    fieldSize: 11
+    winner: デザートスピリット
     entries:
       - horseNumber: 1
         bracket: 1
@@ -645,6 +647,21 @@ races:
         horseWeight: 424
         horseWeightDiff: -2
         odds: 3.3
+      - horseNumber: 5
+        bracket: 5
+        name: ティアラード
+        jockey: 横山武史
+        ref: nk-2024106091
+        finish: 4
+        popularity: 1
+        time: "1:30.5"
+        timeDiff: 0.7
+        passing: "4-3-3"
+        last3f: 36.2
+        weight: 55
+        horseWeight: 474
+        horseWeightDiff: 14
+        odds: 2.2
   - course: 札幌
     raceNumber: 12
     name: オールスターJ第4戦
@@ -682,6 +699,21 @@ races:
     winner: ベニバナ
     runnerUp: プリンキピッサ
     entries:
+      - horseNumber: 4
+        bracket: 4
+        name: プリンキピッサ
+        jockey: 西村淳也
+        ref: nk-2024106888
+        finish: 2
+        popularity: 2
+        time: "1:20.6"
+        timeDiff: 0
+        passing: "5-5"
+        last3f: 33.4
+        weight: 55
+        horseWeight: 448
+        horseWeightDiff: 0
+        odds: 4.6
       - horseNumber: 5
         bracket: 5
         name: ベニバナ

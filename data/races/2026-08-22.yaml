@@ -274,6 +274,21 @@ races:
     winner: ツキミ
     runnerUp: グリーンアイランド
     entries:
+      - horseNumber: 2
+        bracket: 2
+        name: タプティ
+        jockey: 小沢大仁
+        ref: nk-2024100935
+        finish: 5
+        popularity: 9
+        time: "1:30.3"
+        timeDiff: 0.5
+        passing: "10-11-12"
+        last3f: 35.5
+        weight: 55
+        horseWeight: 460
+        horseWeightDiff: 0
+        odds: 20.7
       - horseNumber: 11
         bracket: 7
         name: ツキミ

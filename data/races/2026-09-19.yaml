@@ -336,6 +336,21 @@ races:
     winner: ブラッドバローズ
     runnerUp: シティオブドリーム
     entries:
+      - horseNumber: 1
+        bracket: 1
+        name: シティオブドリーム
+        jockey: 横山典弘
+        ref: nk-2024104953
+        finish: 2
+        popularity: 4
+        time: "1:35.4"
+        timeDiff: 0.2
+        passing: "3-3"
+        last3f: 32.8
+        weight: 55
+        horseWeight: 494
+        horseWeightDiff: -12
+        odds: 8.7
       - horseNumber: 6
         bracket: 6
         name: ブラッドバローズ
@@ -352,3 +367,31 @@ races:
         horseWeight: 458
         horseWeightDiff: -2
         odds: 5.5
+  - course: 中山
+    raceNumber: 5
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 良
+    weather: 雨
+    fieldSize: 12
+    winner: プルヴィナル
+    runnerUp: レインボーフライト
+    entries:
+      - horseNumber: 6
+        bracket: 5
+        name: プルヴィナル
+        jockey: ルメール
+        ref: nk-2024106287
+        finish: 1
+        popularity: 1
+        time: "1:49.6"
+        timeDiff: -0.1
+        passing: "3-4-3-3"
+        last3f: 34.4
+        weight: 55
+        horseWeight: 464
+        horseWeightDiff: 0
+        odds: 1.6

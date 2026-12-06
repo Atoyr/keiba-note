@@ -737,6 +737,9 @@ races:
     direction: 右
     trackCondition: 良
     weather: 晴
+    fieldSize: 12
+    winner: シティオブドリーム
+    runnerUp: レジームチェンジ
     entries:
       - horseNumber: 9
         bracket: 7
@@ -752,6 +755,21 @@ races:
         horseWeight: 520
         horseWeightDiff: 0
         odds: 16.6
+      - horseNumber: 12
+        bracket: 8
+        name: シティオブドリーム
+        jockey: 横山典弘
+        ref: nk-2024104953
+        finish: 1
+        popularity: 3
+        time: "1:51.7"
+        timeDiff: -0.3
+        passing: "1-1-1-1"
+        last3f: 35.8
+        weight: 55
+        horseWeight: 506
+        horseWeightDiff: 0
+        odds: 5.6
   - course: 札幌
     raceNumber: 3
     name: 3歳以上1勝クラス

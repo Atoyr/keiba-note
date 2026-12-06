@@ -798,3 +798,30 @@ races:
         horseWeight: 420
         horseWeightDiff: 0
         odds: 5.9
+  - course: 小倉
+    raceNumber: 5
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 8
+    winner: ユーダブルワン
+    entries:
+      - horseNumber: 6
+        bracket: 6
+        name: レイクイーン
+        jockey: 渡辺竜也
+        ref: nk-2024105648
+        finish: 3
+        popularity: 4
+        time: "1:51.7"
+        timeDiff: 1
+        passing: "4-4-4-4"
+        last3f: 35.8
+        weight: 55
+        horseWeight: 428
+        horseWeightDiff: 0
+        odds: 9.5

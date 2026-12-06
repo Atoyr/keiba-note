@@ -325,6 +325,7 @@ races:
     weather: 晴
     fieldSize: 6
     winner: ビップヴィーナス
+    runnerUp: ドラゴンバルド
     entries:
       - horseNumber: 3
         bracket: 3
@@ -342,6 +343,22 @@ races:
         horseWeight: 492
         horseWeightDiff: 10
         odds: 14.6
+      - horseNumber: 5
+        bracket: 5
+        name: ビップヴィーナス
+        jockey: 松若風馬
+        ref: nk-2024106124
+        finish: 1
+        popularity: 6
+        time: "1:59.4"
+        timeDiff: 0
+        passing: "2-2-2-2"
+        last3f: 34.1
+        weight: 55
+        blinker: false
+        horseWeight: 470
+        horseWeightDiff: 18
+        odds: 33.3
       - horseNumber: 6
         bracket: 6
         name: ドラゴンバルド

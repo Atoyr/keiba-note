@@ -378,7 +378,23 @@ races:
     weather: 小雨
     fieldSize: 11
     winner: ルークウォーム
+    runnerUp: インサイドエッジ
     entries:
+      - horseNumber: 2
+        bracket: 2
+        name: ルークウォーム
+        jockey: 津村明秀
+        ref: nk-2024100660
+        finish: 1
+        popularity: 1
+        time: "1:22.3"
+        timeDiff: -0.4
+        passing: "1-1"
+        last3f: 33.9
+        weight: 55
+        horseWeight: 448
+        horseWeightDiff: 0
+        odds: 2.7
       - horseNumber: 9
         bracket: 7
         name: ニクスルーナ

@@ -904,3 +904,32 @@ races:
         horseWeight: 458
         horseWeightDiff: -2
         odds: 36.1
+  - course: 京都
+    raceNumber: 2
+    name: 2歳未勝利
+    className: 未勝利
+    surface: 芝
+    distance: 1600
+    direction: 右
+    trackCondition: 良
+    weather: 小雨
+    fieldSize: 9
+    winner: レイクイーン
+    runnerUp: ブロッサムスピア
+    entries:
+      - horseNumber: 8
+        bracket: 8
+        name: レイクイーン
+        jockey: 松山弘平
+        ref: nk-2024105648
+        finish: 1
+        popularity: 2
+        time: "1:32.9"
+        timeDiff: -0.3
+        passing: "1-1"
+        last3f: 33.9
+        weight: 55
+        blinker: false
+        horseWeight: 420
+        horseWeightDiff: -10
+        odds: 2.6

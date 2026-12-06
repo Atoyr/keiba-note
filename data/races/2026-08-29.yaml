@@ -37,6 +37,7 @@ races:
     weather: 晴
     fieldSize: 13
     winner: タプティ
+    runnerUp: バタフライ
     entries:
       - horseNumber: 2
         bracket: 2
@@ -52,6 +53,21 @@ races:
         horseWeight: 400
         horseWeightDiff: -2
         odds: 193.9
+      - horseNumber: 5
+        bracket: 4
+        name: タプティ
+        jockey: 小沢大仁
+        ref: nk-2024100935
+        finish: 1
+        popularity: 4
+        time: "1:30.0"
+        timeDiff: -0.5
+        passing: "2-2-2"
+        last3f: 36.3
+        weight: 55
+        horseWeight: 460
+        horseWeightDiff: 0
+        odds: 9.7
       - horseNumber: 12
         bracket: 8
         name: バタフライ
@@ -94,3 +110,30 @@ races:
         horseWeight: 508
         horseWeightDiff: 6
         odds: 5.8
+  - course: 中京
+    raceNumber: 3
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1400
+    direction: 左
+    trackCondition: 良
+    weather: 曇
+    fieldSize: 12
+    winner: ビンチャリ
+    entries:
+      - horseNumber: 7
+        bracket: 6
+        name: サルーミアモール
+        jockey: 坂井瑠星
+        ref: nk-2024107037
+        finish: 4
+        popularity: 5
+        time: "1:23.5"
+        timeDiff: 0.1
+        passing: "4-4"
+        last3f: 34.1
+        weight: 55
+        horseWeight: 430
+        horseWeightDiff: 0
+        odds: 12.6

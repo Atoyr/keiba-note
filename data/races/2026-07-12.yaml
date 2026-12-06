@@ -496,3 +496,31 @@ races:
         horseWeight: 508
         horseWeightDiff: -6
         odds: 3.1
+  - course: 福島
+    raceNumber: 5
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 稍重
+    weather: 小雨
+    fieldSize: 16
+    winner: リサナウト
+    runnerUp: ウィクフォード
+    entries:
+      - horseNumber: 12
+        bracket: 6
+        name: リサナウト
+        jockey: 坂井瑠星
+        ref: nk-2024106301
+        finish: 1
+        popularity: 1
+        time: "1:49.9"
+        timeDiff: -0.5
+        passing: "2-2-2-1"
+        last3f: 35
+        weight: 55
+        horseWeight: 426
+        horseWeightDiff: 0
+        odds: 2.1
