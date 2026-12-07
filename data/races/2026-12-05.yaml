@@ -33,6 +33,7 @@ races:
         time: "3:44.1"
         margin: "クビ"
         timeDiff: 0.9
+        passing: "9-10-8-7"
         last3f: 34.7
         weight: 55
         blinker: false
@@ -53,6 +54,7 @@ races:
         time: "3:44.0"
         margin: "1.1/4"
         timeDiff: 0.8
+        passing: "12-12-12-12"
         last3f: 34.2
         weight: 57
         blinker: false
@@ -73,6 +75,7 @@ races:
         time: "3:44.5"
         margin: "クビ"
         timeDiff: 1.3
+        passing: "7-7-4-5"
         last3f: 35.4
         weight: 57
         blinker: false
@@ -93,6 +96,7 @@ races:
         time: "3:44.3"
         margin: "1/2"
         timeDiff: 1.1
+        passing: "11-11-11-11"
         last3f: 34.7
         weight: 57
         blinker: false
@@ -113,6 +117,7 @@ races:
         time: "3:46.5"
         margin: "1.3/4"
         timeDiff: 3.3
+        passing: "15-15-12-13"
         last3f: 36.7
         weight: 57
         blinker: false
@@ -133,6 +138,7 @@ races:
         time: "3:44.5"
         margin: "3/4"
         timeDiff: 1.3
+        passing: "7-7-6-7"
         last3f: 35.2
         weight: 55
         blinker: false
@@ -153,6 +159,7 @@ races:
         time: "3:44.4"
         margin: "3/4"
         timeDiff: 1.2
+        passing: "14-14-15-13"
         last3f: 34.4
         weight: 57
         blinker: false
@@ -173,6 +180,7 @@ races:
         time: "3:43.7"
         margin: "3"
         timeDiff: 0.5
+        passing: "4-4-6-5"
         last3f: 34.5
         weight: 57
         blinker: true
@@ -192,6 +200,7 @@ races:
         popularity: 4
         time: "3:43.2"
         timeDiff: -0.5
+        passing: "5-5-2-2"
         last3f: 34.2
         weight: 57
         blinker: false
@@ -212,6 +221,7 @@ races:
         time: "3:44.6"
         margin: "クビ"
         timeDiff: 1.4
+        passing: "5-5-8-7"
         last3f: 35.2
         weight: 57
         blinker: false
@@ -232,6 +242,7 @@ races:
         time: "3:43.8"
         margin: "クビ"
         timeDiff: 0.6
+        passing: "2-3-4-3"
         last3f: 34.7
         weight: 57
         blinker: false
@@ -252,6 +263,7 @@ races:
         time: "3:43.7"
         margin: "クビ"
         timeDiff: 0.5
+        passing: "9-7-10-7"
         last3f: 34.2
         weight: 57
         blinker: false
@@ -272,6 +284,7 @@ races:
         time: "3:43.8"
         margin: "クビ"
         timeDiff: 0.6
+        passing: "1-1-1-1"
         last3f: 34.9
         weight: 56
         blinker: false
@@ -292,6 +305,7 @@ races:
         time: "3:44.2"
         margin: "1/2"
         timeDiff: 1
+        passing: "2-2-2-3"
         last3f: 35.2
         weight: 57
         blinker: false
@@ -312,6 +326,7 @@ races:
         time: "3:46.2"
         margin: "10"
         timeDiff: 3
+        passing: "12-12-12-13"
         last3f: 36.3
         weight: 57
         blinker: false
