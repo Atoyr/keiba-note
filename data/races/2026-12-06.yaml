@@ -9,6 +9,11 @@ races:
     surface: ダート
     distance: 1800
     direction: 左
+    weather: 曇
+    fieldSize: 16
+    winner: ミッキーファイト
+    runnerUp: ウィルソンテソーロ
+    laps: [12.6, 10.7, 12.4, 12.6, 12.7, 12.9, 12.3, 11.4, 12.4]
     ref: nk-202607040211
     startTime: "15:40"
     entries:
@@ -25,8 +30,17 @@ races:
         sire: マクフィ
         dam: バイカターキン
         damSire: エンパイアメーカー
+        finish: 12
+        popularity: 11
+        time: "1:51.5"
+        margin: "2"
+        timeDiff: 1.5
+        last3f: 36.6
         weight: 58
         blinker: false
+        horseWeight: 512
+        horseWeightDiff: 2
+        odds: 42.6
       - horseNumber: 2
         bracket: 1
         name: ドンインザムード
@@ -40,8 +54,17 @@ races:
         sire: アジアエクスプレス
         dam: ハギノウィッシュ
         damSire: アグネスタキオン
+        finish: 7
+        popularity: 9
+        time: "1:50.8"
+        margin: "1.1/2"
+        timeDiff: 0.8
+        last3f: 36.1
         weight: 58
         blinker: false
+        horseWeight: 538
+        horseWeightDiff: 2
+        odds: 38.9
       - horseNumber: 3
         bracket: 2
         name: テンカジョウ
@@ -55,8 +78,17 @@ races:
         sire: サンダースノー
         dam: フィオレロ
         damSire: エンパイアメーカー
+        finish: 8
+        popularity: 14
+        time: "1:51.0"
+        margin: "1.1/4"
+        timeDiff: 1
+        last3f: 36.4
         weight: 56
         blinker: false
+        horseWeight: 498
+        horseWeightDiff: 5
+        odds: 143.5
       - horseNumber: 4
         bracket: 2
         name: パイロマンサー
@@ -70,8 +102,17 @@ races:
         sire: パイロ
         dam: セントリフュージ
         damSire: ハードスパン
+        finish: 3
+        popularity: 7
+        time: "1:50.0"
+        margin: "ハナ"
+        timeDiff: 0
+        last3f: 36.1
         weight: 57
         blinker: false
+        horseWeight: 522
+        horseWeightDiff: 1
+        odds: 23.8
       - horseNumber: 5
         bracket: 3
         name: シルバーレシオ
@@ -85,8 +126,17 @@ races:
         sire: ルヴァンスレーヴ
         dam: シルバーポジー
         damSire: クロフネ
+        finish: 6
+        popularity: 3
+        time: "1:50.6"
+        margin: "1.3/4"
+        timeDiff: 0.6
+        last3f: 36.1
         weight: 57
         blinker: false
+        horseWeight: 508
+        horseWeightDiff: -8
+        odds: 7.6
       - horseNumber: 6
         bracket: 3
         name: カズタンジャー
@@ -100,7 +150,16 @@ races:
         sire: ドレフォン
         dam: ダウンタウンブギ
         damSire: アサクサキングス
+        finish: 11
+        popularity: 16
+        time: "1:51.2"
+        margin: "クビ"
+        timeDiff: 1.2
+        last3f: 36.1
         weight: 58
+        horseWeight: 512
+        horseWeightDiff: -2
+        odds: 305.9
       - horseNumber: 7
         bracket: 4
         name: ラムジェット
@@ -114,7 +173,16 @@ races:
         sire: マジェスティックウォリアー
         dam: ネフェルティティ
         damSire: ゴールドアリュール
+        finish: 4
+        popularity: 10
+        time: "1:50.3"
+        margin: "1.1/2"
+        timeDiff: 0.3
+        last3f: 36
         weight: 58
+        horseWeight: 536
+        horseWeightDiff: -2
+        odds: 42
       - horseNumber: 8
         bracket: 4
         name: ペリエール
@@ -128,8 +196,17 @@ races:
         sire: ヘニーヒューズ
         dam: ソフトライム
         damSire: フジキセキ
+        finish: 9
+        popularity: 8
+        time: "1:51.0"
+        margin: "クビ"
+        timeDiff: 1
+        last3f: 36.5
         weight: 58
         blinker: false
+        horseWeight: 482
+        horseWeightDiff: 0
+        odds: 25.7
       - horseNumber: 9
         bracket: 5
         name: バトルクライ
@@ -143,8 +220,17 @@ races:
         sire: イスラボニータ
         dam: ディアコメット
         damSire: キングカメハメハ
+        finish: 15
+        popularity: 15
+        time: "1:51.8"
+        margin: "クビ"
+        timeDiff: 1.8
+        last3f: 37
         weight: 58
         blinker: false
+        horseWeight: 512
+        horseWeightDiff: 0
+        odds: 206.7
       - horseNumber: 10
         bracket: 5
         name: ロードクロンヌ
@@ -158,8 +244,17 @@ races:
         sire: リオンディーズ
         dam: リラコサージュ
         damSire: ブライアンズタイム
+        finish: 5
+        popularity: 5
+        time: "1:50.3"
+        margin: "ハナ"
+        timeDiff: 0.3
+        last3f: 36.3
         weight: 58
         blinker: false
+        horseWeight: 504
+        horseWeightDiff: 2
+        odds: 11.1
       - horseNumber: 11
         bracket: 6
         name: ミッキーファイト
@@ -173,8 +268,16 @@ races:
         sire: ドレフォン
         dam: スペシャルグルーヴ
         damSire: スペシャルウィーク
+        finish: 1
+        popularity: 1
+        time: "1:50.0"
+        timeDiff: 0
+        last3f: 35.8
         weight: 58
         blinker: false
+        horseWeight: 556
+        horseWeightDiff: 4
+        odds: 1.9
       - horseNumber: 12
         bracket: 6
         name: ウィルソンテソーロ
@@ -188,8 +291,17 @@ races:
         sire: キタサンブラック
         dam: チェストケローズ
         damSire: Uncle Mo
+        finish: 2
+        popularity: 4
+        time: "1:50.0"
+        margin: "アタマ"
+        timeDiff: 0
+        last3f: 35.6
         weight: 58
         blinker: false
+        horseWeight: 486
+        horseWeightDiff: -1
+        odds: 8.9
       - horseNumber: 13
         bracket: 7
         name: ダブルハートボンド
@@ -203,8 +315,17 @@ races:
         sire: キズナ
         dam: パーシステントリー
         damSire: Smoke Glacken
+        finish: 13
+        popularity: 2
+        time: "1:51.6"
+        margin: "クビ"
+        timeDiff: 1.6
+        last3f: 37.3
         weight: 56
         blinker: false
+        horseWeight: 476
+        horseWeightDiff: -8
+        odds: 6.1
       - horseNumber: 14
         bracket: 7
         name: ハピ
@@ -218,8 +339,17 @@ races:
         sire: キズナ
         dam: クイーンパイレーツ
         damSire: キングカメハメハ
+        finish: 14
+        popularity: 13
+        time: "1:51.8"
+        margin: "1.1/2"
+        timeDiff: 1.8
+        last3f: 36.8
         weight: 58
         blinker: false
+        horseWeight: 484
+        horseWeightDiff: -2
+        odds: 133.8
       - horseNumber: 15
         bracket: 8
         name: ルヴァレドクール
@@ -233,8 +363,17 @@ races:
         sire: ルヴァンスレーヴ
         dam: アルマユディト
         damSire: ヨハネスブルグ
+        finish: 16
+        popularity: 12
+        time: "1:53.8"
+        margin: "大"
+        timeDiff: 3.8
+        last3f: 39.5
         weight: 58
         blinker: false
+        horseWeight: 510
+        horseWeightDiff: 2
+        odds: 64.6
       - horseNumber: 16
         bracket: 8
         name: ムルソー
@@ -248,5 +387,14 @@ races:
         sire: レイデオロ
         dam: ラユロット
         damSire: エンパイアメーカー
+        finish: 10
+        popularity: 6
+        time: "1:51.1"
+        margin: "1/2"
+        timeDiff: 1.1
+        last3f: 36.9
         weight: 58
         blinker: false
+        horseWeight: 508
+        horseWeightDiff: -10
+        odds: 17.7
