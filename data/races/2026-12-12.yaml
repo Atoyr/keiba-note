@@ -10,4 +10,204 @@ races:
     surface: 芝
     distance: 2000
     direction: 左
-    entries: []
+    ref: nk-202607040311
+    startTime: "15:45"
+    entries:
+      - horseNumber: 1
+        bracket: 1
+        name: レディーヴァリュー
+        jockey: 田山旺佑
+        sex: 牝
+        age: 5
+        ref: nk-2021105228
+        trainer: 小林真也
+        trainingCenter: 栗東
+        weight: 54
+        blinker: false
+      - horseNumber: 2
+        bracket: 1
+        name: ミッキーゴールド
+        jockey: 浜中俊
+        sex: セ
+        age: 4
+        ref: nk-2022104765
+        trainer: 池江泰寿
+        trainingCenter: 栗東
+        weight: 55
+        blinker: false
+      - horseNumber: 3
+        bracket: 2
+        name: グランディア
+        jockey: 西村淳也
+        sex: セ
+        age: 7
+        ref: nk-2019105302
+        trainer: 中内田充正
+        trainingCenter: 栗東
+        weight: 58
+        blinker: false
+      - horseNumber: 4
+        bracket: 2
+        name: バルナバ
+        jockey: 斎藤新
+        sex: 牡
+        age: 4
+        ref: nk-2022106633
+        trainer: 浜田多実雄
+        trainingCenter: 栗東
+        weight: 54
+        blinker: false
+      - horseNumber: 5
+        bracket: 3
+        name: アスクセクシーモア
+        jockey: 岩田康誠
+        sex: 牡
+        age: 4
+        ref: nk-2022105202
+        trainer: 福永祐一
+        trainingCenter: 栗東
+        weight: 56
+        blinker: false
+      - horseNumber: 6
+        bracket: 3
+        name: ジーティーアダマン
+        jockey: 岩田望来
+        sex: 牡
+        age: 4
+        ref: nk-2022101193
+        trainer: 上村洋行
+        trainingCenter: 栗東
+        weight: 57
+        blinker: false
+      - horseNumber: 7
+        bracket: 4
+        name: サクラファレル
+        jockey: キング
+        sex: 牡
+        age: 4
+        ref: nk-2022104094
+        trainer: 堀宣行
+        trainingCenter: 美浦
+        weight: 57
+        blinker: false
+      - horseNumber: 8
+        bracket: 4
+        name: アラタマフェーヴル
+        jockey: 菊沢一樹
+        sex: 牡
+        age: 5
+        ref: nk-2021102115
+        trainer: 浜田多実雄
+        trainingCenter: 栗東
+        weight: 55
+        blinker: false
+      - horseNumber: 9
+        bracket: 5
+        name: キングスコール
+        jockey: 小沢大仁
+        sex: 牡
+        age: 4
+        ref: nk-2022104207
+        trainer: 矢作芳人
+        trainingCenter: 栗東
+        weight: 55
+        blinker: true
+      - horseNumber: 10
+        bracket: 5
+        name: キングズパレス
+        jockey: 松岡正海
+        sex: 牡
+        age: 7
+        ref: nk-2019104828
+        trainer: 戸田博文
+        trainingCenter: 美浦
+        weight: 57
+        blinker: false
+      - horseNumber: 11
+        bracket: 6
+        name: セキトバイースト
+        jockey: 横山和生
+        sex: 牝
+        age: 5
+        ref: nk-2021103975
+        trainer: 四位洋文
+        trainingCenter: 栗東
+        weight: 57
+        blinker: false
+      - horseNumber: 12
+        bracket: 6
+        name: ライヒスアドラー
+        jockey: ルメール
+        sex: 牡
+        age: 3
+        ref: nk-2023103687
+        trainer: 上原佑紀
+        trainingCenter: 美浦
+        weight: 56.5
+        blinker: false
+      - horseNumber: 13
+        bracket: 7
+        name: マテンロウレオ
+        jockey: 横山典弘
+        sex: 牡
+        age: 7
+        ref: nk-2019102879
+        trainer: 昆貢
+        trainingCenter: 栗東
+        weight: 58
+        blinker: false
+      - horseNumber: 14
+        bracket: 7
+        name: ヴェローチェエラ
+        jockey: 佐々木大輔
+        sex: 牡
+        age: 5
+        ref: nk-2021105399
+        trainer: 須貝尚介
+        trainingCenter: 栗東
+        weight: 57.5
+        blinker: false
+      - horseNumber: 15
+        bracket: 7
+        name: シャイニングソード
+        jockey: 吉村誠之助
+        sex: 牡
+        age: 5
+        ref: nk-2021110077
+        trainer: 中内田充正
+        trainingCenter: 栗東
+        weight: 56
+        blinker: false
+      - horseNumber: 16
+        bracket: 8
+        name: ナムラエイハブ
+        jockey: 松本大輝
+        sex: 牡
+        age: 5
+        ref: nk-2021102895
+        trainer: 長谷川浩大
+        trainingCenter: 栗東
+        weight: 55
+        blinker: false
+      - horseNumber: 17
+        bracket: 8
+        name: サヴォアフェール
+        jockey: 松山弘平
+        sex: 牡
+        age: 3
+        ref: nk-2023105645
+        trainer: 杉山晴紀
+        trainingCenter: 栗東
+        weight: 56
+        blinker: false
+      - horseNumber: 18
+        bracket: 8
+        name: レーゼドラマ
+        jockey: 酒井学
+        sex: 牝
+        age: 4
+        ref: nk-2022105346
+        trainer: 辻野泰之
+        trainingCenter: 栗東
+        weight: 55.5
+        blinker: true
