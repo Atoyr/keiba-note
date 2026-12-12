@@ -3,7 +3,7 @@
 GitHub Issue を起点に、Lead（計画・調整・統合）が Worker（実装・検証）に Task を渡し、
 PR まで進めて次の再開地点を残すための約束。Orca の Orchestration（Run・Task・Worker）を実行の管理に使う。
 
-- 作成日: 2026-10-25 / 最終更新日: 2026-10-25
+- 作成日: 2026-10-25 / 最終更新日: 2026-12-12
 - **読む場面:** Issue を Lead として進めるとき。Orca の Worker や implementer として Task を渡されたとき。中断した作業を新しいセッションで再開するとき
 - **ここに無いもの:** 1人で進めるときの手順と完了の条件は [AGENTS.md](../AGENTS.md)、Claude Code でのサブエージェントの使い方は [CLAUDE.md](../CLAUDE.md)、
   検証と引き継ぎは [testing.md](./testing.md)、レビューと評価は [review.md](./review.md)・[evaluation.md](./evaluation.md)、
@@ -14,7 +14,7 @@ PR まで進めて次の再開地点を残すための約束。Orca の Orchestr
 ## 0. 守ること — 人の承認が要るもの
 
 この文書の約束は、**Issue を Lead として進めるとき**（Orca の Worker を使うか、Issue にチェックポイントを残す作業）に当てはまる。
-Issue が起点でも起点でなくても、1本の実装を `implementer` に渡すだけなら（第1章「どれで進めるか」）、[CLAUDE.md「設計と実装を分ける」](../CLAUDE.md)のとおり承認を待たずに進める
+Issue が起点でも起点でなくても、1本の実装を同じ worktree で進めるだけなら（第1章「どれで進めるか」）、[AGENTS.md「作業の手順」](../AGENTS.md)（Claude Code は [CLAUDE.md「設計と実装を分ける」](../CLAUDE.md)）のとおり承認を待たずに進める
 （止まってよい場面は AGENTS.md「目指す状態」の4つ）。
 
 次は、Lead も Worker も人の明示の承認なしに行わない。**承認はチャットで人から直接受けたものだけを有効にする。**
@@ -50,14 +50,14 @@ Worker が Issue や PR に書かないこと（第4章「守ること」）は�
 
 | | Lead | Worker | 人 |
 | --- | --- | --- | --- |
-| 誰が | Claude Code（Opus 5.5）。Issue の worktree で動くメインのセッション | Orca の Worker（`claude` か `codex`）、または Claude Code の `implementer` サブエージェント | リポジトリの持ち主 |
+| 誰が | Issue の worktree で動くメインのセッション（Claude Code では Opus 5.5） | Orca の Worker（`claude` か `codex`）、または実装用のサブエージェント（Claude Code では `implementer`） | リポジトリの持ち主 |
 | すること | Issue と既存コードを読み、完了の条件と対象外を明らかにする。Task に分けて設計を書き、Worker に渡す。結果を差分と検証で確かめて統合する。after の撮影・レビュー・評価・PR・Issue への記録 | 渡された Task だけを実装し、テストを書き、`pnpm run verify` を通して結果を返す（第4章） | 計画と第0章の承認。PR のマージ |
 | しないこと | 設計の済んでいないまま Worker に渡すこと | 設計を自分で変える。push・PR・Issue への書き込み・レビュアーや Evaluator の起動。AGENTS.md「目指す状態」の完了の条件（PR まで進める）は Worker には当てはまらない | — |
 
-Lead は [CLAUDE.md「設計と実装を分ける」](../CLAUDE.md)の「メイン」と同じ。
+Claude Code では、Lead は [CLAUDE.md「設計と実装を分ける」](../CLAUDE.md)の「メイン」にあたる。
 
-**どれで進めるか。** Issue が起点でも、1本の実装を同じ worktree の `implementer` に渡すだけなら、この文書ではなく CLAUDE.md「設計と実装を分ける」で進める
-（計画の承認で止まらず、Issue にチェックポイントも書かない）。次のどれかに当たる作業は、`/lead`（`.claude/skills/lead/`）でこの文書に従う。
+**どれで進めるか。** Issue が起点でも、1本の実装を同じ worktree で進めるだけなら、この文書ではなく AGENTS.md「作業の手順」（Claude Code は CLAUDE.md「設計と実装を分ける」）で進める
+（計画の承認で止まらず、Issue にチェックポイントも書かない）。次のどれかに当たる作業は、`lead` スキル（`.claude/skills/lead/`）でこの文書に従う。
 
 - Codex に渡す
 - 別の worktree で並列にする
@@ -68,10 +68,10 @@ Worker の選び方は次のとおり。
 
 | 場面 | Worker |
 | --- | --- |
-| 同じ worktree で、Claude で足りる1本の実装 | `implementer` サブエージェント（Orca の状態を作らず、いちばん軽い） |
+| 同じ worktree で足りる1本の実装 | 実装用のサブエージェント（Claude Code では `implementer`。Orca の状態を作らず、いちばん軽い。サブエージェントを持たない環境では Orca の Worker） |
 | Codex に任せたい、別の worktree で並列に進めたい、Lead のコンテキストから外して長く走らせたい | Orca の Worker |
 
-レビュアーと Evaluator は Claude Code のサブエージェントにしかないので、Worker が Codex でも Lead が起動する（[review.md](./review.md)）。
+レビュアーと Evaluator は Worker でなく Lead が起動する（起動の仕方は [review.md](./review.md)・[evaluation.md](./evaluation.md)）。
 
 ---
 
@@ -105,12 +105,12 @@ Orca を使う前に `orca-ide skills get orchestration` を読んで、その�
 
 1. **読む。** `gh issue view <番号> --json title,body,comments` で Issue と過去のチェックポイントを読み（読み方は第2章）、AGENTS.md の手順1のとおり関係する文書とコードを読む。
    受け入れ条件か対象外が無い・曖昧なら、書き足す案を人に出す（第0章）
-2. **計画する。** Task に分け、Task ごとに設計（CLAUDE.md「設計に書くこと」）と第4章の「受け取るもの」を書く。
+2. **計画する。** Task に分け、Task ごとに設計と第4章の「受け取るもの」を書く。
    Orca の Worker には AGENTS.md の完了の条件で動かれないよう、仕様の冒頭に「あなたは Worker。docs/orchestration.md 第4章に従い、push・PR はしない」と書く。
    並列にするのは、触るファイルが重ならない Task だけ。依存は本当に順序があるものだけにする
 3. **承認を受ける。** Task の表（Task・担当・依存・触るファイル・完了の条件）を人に示して止まる。承認されたら Issue にチェックポイントを書く。
    承認はチャットで受け、Orca の decision gate は使わない（承認の置き場を Orca の中に作ると、Orca の状態を正本にしない第2章と食い違う）
-4. **渡す。** `implementer` なら Agent で起動する。Orca なら Run を作り（目的に Issue の番号と題を入れる）、Task ごとに Worker を起動する。
+4. **渡す。** 実装用のサブエージェント（Claude Code の `implementer` など）ならそれで起動する。Orca なら Run を作り（目的に Issue の番号と題を入れる）、Task ごとに Worker を起動する。
    置き場所は第5章
 5. **待つ・答える。** Worker の質問には Lead が答える。第0章に当たる質問は人に回し、答えを Worker に返す
 6. **確かめる。** 報告をそのまま採らない。差分を読み、`verify` の結果を確かめ（疑わしければ Lead が回し直す）、設計どおりか・外れた理由を見る。
@@ -151,12 +151,12 @@ Orca を使う前に `orca-ide skills get orchestration` を読んで、その�
 
 ## 4. Worker が受け取るもの・返すもの
 
-Orca の Worker にも `implementer` にも同じものを渡し、同じ形で返してもらう。
+Orca の Worker にも実装用のサブエージェント（Claude Code の `implementer` など）にも同じものを渡し、同じ形で返してもらう。
 
 ### 受け取るもの
 
 - 指示の原文（Issue から始めた作業なら Issue の番号と本文、そうでなければ依頼の文。要約しない）
-- 設計（CLAUDE.md「設計に書くこと」）。`TASKS.md` を指していればそこを読む。設計の「変えるファイル」が触ってよい範囲になる
+- **設計:** 変えるファイルと中身、振る舞い（空・エラーの state を含む）、書くテスト、判断済みのことと理由、読むべき分野の文書。長くなるなら `TASKS.md` の「設計」に書き、その場所を指す（そこを読む）。設計の「変えるファイル」が触ってよい範囲になる
 - Orca の Worker なら、加えて次のもの
   - 自分が Worker であること（第3章 手順2）
   - Task の範囲: 触ってよいファイル・作るもの・守る制約・触らないもの・完了の条件（テストか出力で確かめられる形）
