@@ -1,6 +1,6 @@
 ---
 name: lead
-description: uma-memo の GitHub Issue を Lead として進める手順。Issue を読んで Task に分け、人の承認を受けてから implementer か Orca の Worker（Claude・Codex）に渡し、結果を確かめて統合し、PR と Issue のチェックポイントまで残す。中断した Issue の作業を新しいセッションで再開するときも使う。「Lead として進めて」「Orca の Worker に渡して」「Codex に任せて」「並列で進めて」「#N の続きから（チェックポイントがある Issue）」などで使う。Orca の Worker も Issue のチェックポイントも使わない1本の実装は、Issue が起点でもこのスキルを使わず CLAUDE.md「設計と実装を分ける」で進める（計画の承認で止まらない）。
+description: uma-memo の GitHub Issue を Lead として進める手順。Issue を読んで Task に分け、人の承認を受けてから実装用のサブエージェント（Claude Code の implementer など）か Orca の Worker（Claude・Codex）に渡し、結果を確かめて統合し、PR と Issue のチェックポイントまで残す。中断した Issue の作業を新しいセッションで再開するときも使う。「Lead として進めて」「Orca の Worker に渡して」「Codex に任せて」「並列で進めて」「#N の続きから（チェックポイントがある Issue）」などで使う。Orca の Worker も Issue のチェックポイントも使わない1本の実装は、Issue が起点でもこのスキルを使わず AGENTS.md「作業の手順」（Claude Code は CLAUDE.md「設計と実装を分ける」）で進める（計画の承認で止まらない）。
 ---
 
 # Issue を Lead として進める
