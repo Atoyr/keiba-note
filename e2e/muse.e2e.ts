@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectLinkTo } from './link';
 import { login } from './login';
 import {
 	HUMAN_NAMED_MUSE_SHARE_ID,
@@ -35,10 +36,7 @@ async function expectStaticGuide(page: Page) {
 	// 操作はトップへ戻るリンクだけ。参加・接続・発行・ログインの操作や、認証情報を貼る欄を出さない。
 	const main = page.getByRole('main');
 	await expect(main.getByRole('link')).toHaveCount(1);
-	await expect(main.getByRole('link', { name: 'uma-memo のトップへ' })).toHaveAttribute(
-		'href',
-		'/'
-	);
+	await expectLinkTo(main.getByRole('link', { name: 'uma-memo のトップへ' }), '/');
 	await expect(page.locator('form, input, textarea, select')).toHaveCount(0);
 	await expect(page.getByRole('button')).toHaveCount(0);
 	// アプリの枠（ナビ）を出さない。
@@ -50,6 +48,12 @@ test('未ログインで開け、受付前の理由と閲覧の流れだけを�
 	expect(res?.status()).toBe(200);
 	await expect(page).toHaveURL('/muse/join');
 	await expectStaticGuide(page);
+	await page.keyboard.press('Tab');
+	const link = page.getByRole('link', { name: 'uma-memo のトップへ' });
+	await expect(link).toBeFocused();
+	await expect(link).toHaveCSS('box-shadow', /.+px/);
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL('/');
 });
 
 test('ログインしていても同じ案内で、アカウントの情報を載せない', async ({ page }) => {

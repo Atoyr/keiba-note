@@ -73,7 +73,7 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 | `/` | GET | — | 未ログインなら紹介ページ（DB に触らない）。ログイン済みなら自分の最近のメモ・今週と過去のレース・推しの出走予定 | — |
 | `/privacy` | GET | — | プライバシーポリシー（Google の同意画面に登録する） | — |
 | `/terms` | GET | — | 利用規約（同上） | — |
-| `/muse/join` | GET | — | Muse の参加の受付状況（受付前の静的な案内。DB に触らない）。ルートレイアウトは `user: null` を返し、ログインしていてもアカウント情報を送らない。`PUBLIC_PATHS` で**このパスだけ**を開け、配下（`/muse/join/…`）と `/muse` はログインが要る | POST は action が無いので 4xx（セッション・トークンは出ない） |
+| `/muse/join` | GET | — | Muse の参加の受付状況（受付前の静的な案内。ページ固有の DB 操作はない。Cookie がある場合は hooks でセッションを検証する）。ルートレイアウトは `user: null` を返し、ログインしていてもアカウント情報を送らない。`PUBLIC_PATHS` で**このパスだけ**を開け、配下（`/muse/join/…`）と `/muse` はログインが要る | POST は action が無いので 4xx（セッション・トークンは出ない） |
 | `/api/health` | GET | — | 死活監視。D1 に `select 1` が通れば `200 {"status":"ok"}`。状態以外は返さない。`Cache-Control: no-store`（→ [monitoring.md 第6章](./monitoring.md)） | `503 {"status":"error"}` |
 | `/.well-known/oauth-protected-resource`（と `/mcp` 付き） | GET | — | 保護されたリソースのメタデータ（RFC 9728）（詳細は [mcp.md 1-1](./mcp.md)） | — |
 | `/.well-known/oauth-authorization-server` | GET | — | 認可サーバーのメタデータ（RFC 8414）（詳細は [mcp.md 1-1](./mcp.md)） | — |

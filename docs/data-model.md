@@ -63,8 +63,8 @@ ID は ULID。時系列に並べられ、乱数部が80ビットあるので共�
 
 ### user
 
-Google アカウント1つ。`google_sub` がログイン時の引き当てキー（email は変わりうるので使わない）。
-`public_name` は共有ページに出す名前で、`display_name`（Google 由来）は共有に使わない。
+利用者1人または Muse 1つ。人の場合は `google_sub` がログイン時の引き当てキー（email は変わりうるので使わない）。
+`public_name` は共有ページに出す名前で、`display_name`（人の場合は Google 由来）は共有に使わない。
 `role` は `admin` と `user` の2値。`deleted_at` が立っていればログインできない（退会は論理削除。理由は [product.md 第4章](./product.md) #8）。
 
 `account_type` は `human`（Google でログインする人。既存の行と既定）と `muse`（Meta の Muse の専用アカウント。1 Muse = 1行。Issue #340）。

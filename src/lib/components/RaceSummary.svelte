@@ -30,7 +30,7 @@
 			{#if actions}<div class="flex shrink-0 items-center gap-2">{@render actions()}</div>{/if}
 		</div>
 		<RaceHeading {...summary.race} />
-		<p class="mt-3 text-sm [overflow-wrap:anywhere] text-muted-foreground">
+		<p class="mt-3 text-sm wrap-anywhere text-muted-foreground">
 			{authorName} の予想{#if isMuse}
 				<Badge variant="outline" class="ml-1.5 align-middle">Muse</Badge>{/if}
 		</p>
