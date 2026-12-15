@@ -74,8 +74,8 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 | `/privacy` | GET | — | プライバシーポリシー（Google の同意画面に登録する） | — |
 | `/terms` | GET | — | 利用規約（同上） | — |
 | `/muse/join` | GET | — | Muse の参加（25ch 方式）。load は `{ mcpUrl }` だけで、`cache-control: no-store`。ルートレイアウトは `user: null` を返し、ログインしていてもアカウント情報を送らない。`PUBLIC_PATHS` で**このパスだけ**を開け（`EXACT_PUBLIC_PATHS`）、配下（`/muse/join/…`）と `/muse` はログインが要る | — |
-| `/muse/join?/issue` | POST（form action） | なし。ログインの有無で同じ。人のアカウントには紐付けない | `{ issued: true, token }`（`uma_muse_…`。**生トークンを返すのはこの応答だけ**。`cache-control: no-store`。URL・ログ・リダイレクトに入れない） | `429`（発行の上限。[mcp.md 第8章](./mcp.md)。`issueError`） |
-| `/muse/join?/revoke` | POST（form action） | `token`（前後の空白を除く。1〜200文字）と、必須のチェック `confirm`（無ければ `400`「失効するには、確認のチェックを入れてください。」） | `{ revoked: true }`。トークンの失効とユーザーの凍結を1つの batch で行う。`no-store` | `404`（無い・失効済み。区別しない）/ `400`（形の誤り。同じ文）。どちらも `revokeError` |
+| `/muse/join?/issue` | POST（form action） | なし。ログインの有無で同じ。人のアカウントには紐付けない | `{ issued: true, token }`（`uma_muse_…`。**生トークンを返すのはこの応答だけ**。`cache-control: no-store`。URL・ログ・リダイレクトに入れない） | `429`（発行の上限。全体の30個と発行元ごとの5個で文が違う。発行元の文に IP は出さない。[mcp.md 第8章](./mcp.md)。`issueError`） |
+| `/muse/join?/revoke` | POST（form action） | `token`（前後の空白を除く。1〜200文字）と、必須のチェック `confirm`（値がちょうど `on` のときだけ受ける。無い・`false`・`0` などは `400`「失効するには、確認のチェックを入れてください。」で、失効しない） | `{ revoked: true }`。トークンの失効とユーザーの凍結を1つの batch で行う。`no-store` | `404`（無い・失効済み。区別しない）/ `400`（形の誤り。同じ文）。どちらも `revokeError` |
 | `/api/health` | GET | — | 死活監視。D1 に `select 1` が通れば `200 {"status":"ok"}`。状態以外は返さない。`Cache-Control: no-store`（→ [monitoring.md 第6章](./monitoring.md)） | `503 {"status":"error"}` |
 | `/.well-known/oauth-protected-resource`（と `/mcp` 付き） | GET | — | 保護されたリソースのメタデータ（RFC 9728）（詳細は [mcp.md 1-1](./mcp.md)） | — |
 | `/.well-known/oauth-authorization-server` | GET | — | 認可サーバーのメタデータ（RFC 8414）（詳細は [mcp.md 1-1](./mcp.md)） | — |
@@ -139,7 +139,8 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 | `/horses/[id]` | POST `?/saveProfile` | `nameKana`・`sex`・`birthYear`・`birthDate`（生年月日。生年が空なら年を補い、年が違えば `fail(400)`）・`damSire`（母父）・`trainer`・`trainingCenter`（所属）・`sire` など（**馬名は含まない**） | プロフィールを更新 | 性別・所属が選択肢に無い・生年月日が実在しない・生年と生年月日の年が違う `fail(400)` / 同じ名前・同じ生年の馬がいる `fail(409)` / 403 |
 | `/races/new` | GET / POST `default` | レースの項目（`raceSchema`） | `303 /races/[id]/entries` | 検証 `fail(400)` / 同じ日付・場・R `fail(409)` / 403 |
 | `/races/[id]/entries` | GET / POST `default` | `rowCount`・`horseName.<i>`・`bracket.<i>`・`horseNumber.<i>` ほか | `303 /races/[id]` | 検証 `fail(400)` / 同じ馬名が2行 `fail(400)` / 馬番か馬の重複（UNIQUE） `fail(409)` / 403 |
-| `/settings/admin` | GET / POST `?/freeze` | `userId` | ユーザーを凍結し、セッションと AI との連携（`oauth_grant`。コードとトークンも CASCADE）を全部消す | 自分自身は `fail(400)` / 403 |
+| `/settings/admin` | GET | `type`（`all`・`human`・`muse`。ほかは `all`）、`beforeAt`・`beforeId`（両方そろったときだけ。次のページの起点） | ユーザーを作成の新しい順（同時刻は `id` の順）に200件ずつ。種別で絞り、`next`（次のページの起点）を返す。OFFSET でなく起点の値で送るので、同じ時刻の行が並んでも重複・抜けが無い。不正な値は無視して1ページ目 | 403 |
+| `/settings/admin` | POST `?/freeze` | `userId` | ユーザーを凍結し、セッションと AI との連携（`oauth_grant`。コードとトークンも CASCADE）を全部消す | 自分自身は `fail(400)` / 403 |
 | `/settings/admin` | POST `?/resetMcpUsage` | `userId` | そのユーザーの今週の MCP の利用量（読み取り・書き込み）を 0 に戻す（`mcp_usage` の行を消す）。行が無くても成功 | 検証 `fail(400)` / 403 |
 | `/settings/admin` | POST `?/fetchEntries` | `raceId` | そのレースの出走馬の取得を GitHub Actions に頼み、`{ requested }` を返す（D1 には書かない。→ [architecture.md 3-9](./architecture.md)） | 無いレース `fail(404)` / 引けないレース（レース番号なし・race_id が無く当週でもない。`entriesFetchBlocker`）`fail(400)` / トークン未設定 `fail(503)` / GitHub が受け付けない `fail(502)` / 403 |
 

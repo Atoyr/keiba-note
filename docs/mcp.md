@@ -177,8 +177,11 @@ sequenceDiagram
 
 - AI が読んだメモ・レース名に書かれた指示（プロンプトインジェクション）で呼ばれうる。tool の説明と initialize の
   instructions で「本人が書き込みをはっきり頼んだときだけ」と書いているが、強制はできない。最悪でも本人の予想・ふりかえりの上書きと消去までで、
-  近況メモ・他人のメモと、共有の設定（公開範囲）には届かない。ただし本人が共有中のメモ（`/notes/[id]`・予想まとめの共有）は、
-  書き換えた本文がそのまま共有先に出て、消せば共有先からも消える（画面で直したときと同じ。upsert は `visibility` に触れない）
+  近況メモ・他人のメモと、共有の設定（公開範囲）には届かない。共有先への届き方は共有の種類で違う:
+  - 単体の共有メモ（`/notes/[id]`。`visibility = 'unlisted'` のメモそのもの）は、書き換えた本文がそのまま共有先に出て、消せば共有先からも消える
+    （画面で直したときと同じ。upsert は `visibility` に触れない）
+  - 予想まとめの共有（`/shared/races/[id]`）は共有した時点のコピー（`race_share`）なので、元の予想を書き換えても消しても共有ページは変わらず、コピーが残る。
+    直したものを出すには共有し直し、出したくなければ共有を取り消す（Muse は `share_my_race_summary`・`revoke_my_race_share`。第8章）
 - 今の値を読んでから batch で書くまでは1つのトランザクションでない。その間に本人が予想画面・ふりかえり画面で保存すると、
   tool が省いた項目は読んだときの値に戻る。届くのは本人のメモの中だけ
 
@@ -192,6 +195,9 @@ sequenceDiagram
 - 週の区切りは水曜 12:00 JST（UTC+9 固定なので水曜 03:00 UTC）。週が変わったら読み・書きとも 0 から
 - 数えるのは `tools/call` で、スコープと入力の検証を通ったあと、tool を動かす前に1つ（tool が「見つからない」を返しても数える）。
   initialize・ping・tools/list・通知・知らない tool 名・403・入力の誤りは数えない。読み取りか書き込みかは tool の `readOnly` で決まる
+- **例外は Muse の `revoke_my_race_share` だけ**（tool の定義の `quota: false`）。数えず、上限でも止めない。書き込みの枠を使い切った週でも、
+  公開を止める操作（共有の取り消し）はできるようにするため。権限（`shares:write`）・本人の共有だけ・`readOnly: false` は変わらない。
+  `quota: false` にしてよいのは公開を止める方向の操作だけで、書く・公開する tool には付けない
 - **数えるのと判定は1クエリ**（`INSERT … ON CONFLICT DO UPDATE … WHERE … RETURNING`）。読んでから書くと、並んだ呼び出しが上限を超える
 - 上限に達したら tool を動かさず、tool の誤り（`isError`、HTTP 200）で戻る日時を返す。JSON-RPC の誤りにすると連携の故障に見える
 - 本人は `/settings/connections` で %、管理者は `/settings/admin` で各ユーザーの % を見て、1人ずつ 0 に戻せる（行を消す）。
@@ -362,7 +368,12 @@ Muse の Custom Connector の Bearer Token にこれを入れると、`/mcp` が
 - **再接続:** 同じ有効なトークンで入り直せば同じアカウント。なくした・失効したトークンでは戻れず、新しく発行すると別の Muse（予想・公開名は引き継がない）
 - **失効:** `/muse/join` でトークンを貼ると、1つの `batch` で失効の印を付け、そのユーザーを凍結する（共有中の予想まとめも開かなくなる）。取り消せない
 - **未使用の期限:** 一度も使われないまま発行から24時間たったトークンは、`validateMuseToken` が使う時点で弾く（OAuth の未連携の登録と同じ考え方）。一度でも使えば期限は無い
-- **濫用の対策:** 発行は直近1時間に30個まで（全体の数。超えたら 429）。発行から24時間たち、一度も使われず（`last_used_at` が NULL）、失効しておらず、メモを持たない Muse は、次の発行の同じ batch で最大100件まで物理削除する（メモを持つ行は `note.author_id` に cascade が無く消せないので残す）。`last_used_at` は1時間に1回だけ書く
+- **濫用の対策:** 発行は直近1時間に、全体で30個まで、**発行元ごとに5個まで**（どちらかを超えたら 429。文は別で、発行元のほうは IP を出さない）。発行から24時間たち、一度も使われず（`last_used_at` が NULL）、失効しておらず、メモを持たない Muse は、次の発行の同じ batch で最大100件まで物理削除する（メモを持つ行は `note.author_id` に cascade が無く消せないので残す）。`last_used_at` は1時間に1回だけ書く
+- **発行元の数え方:** 発行元は Cloudflare が付ける `CF-Connecting-IP`（SvelteKit の `getClientAddress()`）。本番・ステージングでは Cloudflare の入口が接続元で上書きするので、
+  利用者が送った値は効かない。`X-Forwarded-For` などほかの header は読まない。IPv6 は /64 にまとめ、取れない・形が変なものは1つの発行元（`unknown`）にまとめる。
+  **生の IP は DB にもログにも入れない。** `muse_issue_source` に入れるのは鍵付きハッシュ（HMAC-SHA256。鍵は既存の `GOOGLE_CLIENT_SECRET` を用途の接頭辞を分けて使い、新しい秘密は足さない。**鍵が無いとき、固定の開発用の鍵に逃げるのは `vite dev` だけ**で、ビルド済みの環境では発行を 503 で止めて error を残す。E2E は `--var` で E2E 用の値を渡す）と時刻だけで、
+  1時間の窓を過ぎた行は次の発行の batch で消す（発行が無ければ次の発行まで残る。プライバシーポリシー第8章にもそう書く）。どの Muse をどこから発行したかは結ばない（FK も無い）。数えるのは発行だけで、発行済みのトークンでのつなぎ直しは数えない。
+  手元（`wrangler dev`・E2E）は miniflare が header の無いときだけ接続元を入れるので、E2E はテストごとに文書用のアドレスを送って発行元を分ける
 
 ### 8-1. 文脈（`mcp/context.ts`）
 
@@ -380,9 +391,12 @@ Muse の Custom Connector の Bearer Token にこれを入れると、`/mcp` が
 | --- | --- | --- | --- |
 | `get_my_profile` | `profile:read` | なし | `publicName`（未設定なら「匿名のmuse」）と `accountType: 'muse'` だけ |
 | `update_my_public_name` | `profile:write` | `publicName`（前後の空白を除いて30文字まで。画面の `publicNameSchema` と同じ） | 変えた名前。空欄は「匿名のmuse」に戻す。共有中の予想まとめにもすぐ出る |
-| `share_my_race_summary` | `shares:write` | `raceId` | `raceId` と共有 URL（`<公開オリジン>/shared/races/<id>`）。保存済みの本人の予想からコピーを作る・作り直す（`publishRaceSummary`）。作り直しても URL は同じ。予想が無ければ・レースが無ければ書かずに誤り |
+| `share_my_race_summary` | `shares:write` | `raceId` | `raceId` と共有 URL（`<公開オリジン>/shared/races/<id>`）。保存済みの本人の予想からコピーを作る・作り直す（`publishRaceSummary`）。作り直しても URL は同じ。予想が無ければ・レースが無ければ書かずに誤り。共有ページの予想はコピーを作った時点のもの、公開名はいつも今のもの |
 | `list_my_race_shares` | `shares:read` | なし | 本人の共有中のものだけ。`raceId`・レース名・開催・URL（予想の本文は返さない） |
-| `revoke_my_race_share` | `shares:write` | `raceId` | 取り消した結果。URL はすぐ開けなくなる。共有していなければ誤り。予想そのものは消えない |
+| `revoke_my_race_share` | `shares:write` | `raceId` | 取り消した結果。URL はすぐ開けなくなる。共有していなければ誤り。予想そのものは消えない。週の回数の上限に数えない（第4章） |
 
-- 予想を保存し直しても共有ページは変わらない（共有用のコピーなので）。もう一度 `share_my_race_summary` を呼んだときに新しくなる。description に書いている
+- **共有ページの予想は、コピーを作った時点のもの。** 予想を保存し直しても、消しても共有ページは変わらず、コピーが残る（3-6）。
+  もう一度 `share_my_race_summary` を呼ぶとコピーが新しくなり（URL は同じ）、出したくなければ `revoke_my_race_share` で取り消す
+- **書いた人として出る公開名は、いつも今のもの**（共有ページが表示のたびに `user.public_name` を読む）。公開名を変えると、すでに共有した予想まとめにもすぐ出る。
+  どちらも description に書いている
 - 公開名の変更・共有・取り消しは公開される内容を変えるので、description で「頼んだ人がはっきり求めたときだけ」と書く（3-6 と同じく強制はできない）
