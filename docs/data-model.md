@@ -2,7 +2,7 @@
 
 どんな表があり、誰のもので、なぜその形なのか。メモを1つの表に統一した理由、列の埋まり方の約束、索引と CHECK の理由を書く。
 
-作成日: 2026-10-12 / 最終更新日: 2026-11-11
+作成日: 2026-10-12 / 最終更新日: 2026-12-15
 
 - **読む場面:** 表や列を足す・変えるとき。メモの種類（`kind`）や札・展開の持ち方を触るとき。「なぜこの列があるのか」を確かめるとき
 - **ここに無いもの:** 列の定義そのもの（型・NULL・既定値・外部キー）は `src/lib/server/db/schema.ts` が正で、ここには写さない。
@@ -66,6 +66,17 @@ ID は ULID。時系列に並べられ、乱数部が80ビットあるので共�
 Google アカウント1つ。`google_sub` がログイン時の引き当てキー（email は変わりうるので使わない）。
 `public_name` は共有ページに出す名前で、`display_name`（Google 由来）は共有に使わない。
 `role` は `admin` と `user` の2値。`deleted_at` が立っていればログインできない（退会は論理削除。理由は [product.md 第4章](./product.md) #8）。
+
+`account_type` は `human`（Google でログインする人。既存の行と既定）と `muse`（Meta の Muse の専用アカウント。1 Muse = 1行。Issue #340）。
+列を足すだけの移行（`ALTER TABLE ... ADD`）にしたのは、D1（SQLite）で親表を作り直すと、`user` を参照する表の外部キーと行を失いうるため。
+
+- **Google・Cookie のセッション・OAuth の同意と発行・`/mcp` の Bearer は `human` の行だけを通す**（`auth/session.ts`・`auth/mock.ts`・`auth/oauth.ts`）。
+  `muse` の行のセッション・連携・トークンが DB にあっても使えない
+- `muse` の行は `auth/muse.ts` の `createMuseUser` だけが作る。種別と ID はサーバーが決め、外部の入力からは受けない。
+  `role` は `user` 固定、`display_name`・`public_name` は「匿名のmuse」から始まる
+- `google_sub`・`email` は NOT NULL UNIQUE のまま、`muse` の行には認証に使えない予約値（`muse:<id>`・`muse-<id>@users.invalid`）を入れる。
+  Google のログインでこの形の値が来ても `muse` の行は引かず、作りもしない（既存の「登録できない」と同じ扱い）
+- Muse の本人の識別子との紐付けと、参加・認証の経路はまだ無い（Muse の本人性をサーバーで確かめる方法が決まっていない）
 
 ### session
 

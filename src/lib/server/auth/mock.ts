@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { ulid } from 'ulidx';
 import type { Db } from '#lib/server/db/index.ts';
 import { user } from '#lib/server/db/schema.ts';
@@ -56,7 +56,8 @@ export async function ensureMockUser(db: Db, key: MockUserKey): Promise<SessionU
 			role: user.role
 		})
 		.from(user)
-		.where(eq(user.googleSub, spec.googleSub))
+		// 人の行だけ（Muse の行は Cookie で入れない。session.ts と同じ）。
+		.where(and(eq(user.googleSub, spec.googleSub), eq(user.accountType, 'human')))
 		.limit(1);
 
 	const found = existing.at(0);
@@ -70,6 +71,7 @@ export async function ensureMockUser(db: Db, key: MockUserKey): Promise<SessionU
 		displayName: spec.displayName,
 		avatarUrl: null,
 		role: spec.role,
+		accountType: 'human' as const,
 		deletedAt: null,
 		createdAt: now,
 		updatedAt: now

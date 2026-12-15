@@ -1,10 +1,11 @@
 import { sha256 } from '@oslojs/crypto/sha2';
 import { encodeBase32LowerCaseNoPadding, encodeHexLowerCase } from '@oslojs/encoding';
-import { eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { ulid } from 'ulidx';
 import type { Db } from '#lib/server/db/index.ts';
 import { isUniqueViolation } from '#lib/server/db/errors.ts';
 import { session, user, type User } from '#lib/server/db/schema.ts';
+import { isReservedMuseIdentity } from './muse';
 
 /** セッションの有効期限。30日。 */
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -38,14 +39,23 @@ export function hashSessionToken(token: string): string {
 	return encodeHexLowerCase(sha256(new TextEncoder().encode(token)));
 }
 
-/** セッションを発行し、生トークンを返す。呼び出し側が Cookie に載せる。 */
+/**
+ * セッションを発行し、生トークンを返す。呼び出し側が Cookie に載せる。
+ *
+ * **人（`account_type = 'human'`）にだけ出す。** Muse の行には、ID を渡されても INSERT の条件で何も書かず、例外を投げる
+ * （呼ぶのは Google のログインだけで、そこでは人の行しか引かない。ここは2重の守り）。
+ */
 export async function createSession(db: Db, userId: string, now = new Date()): Promise<string> {
 	const token = generateSessionToken();
-	await db.insert(session).values({
-		id: hashSessionToken(token),
-		userId,
-		expiresAt: Math.floor((now.getTime() + SESSION_TTL_MS) / 1000)
-	});
+	const t = Math.floor(now.getTime() / 1000);
+	const inserted = await db
+		.insert(session)
+		.select(
+			sql`SELECT ${hashSessionToken(token)}, ${user.id}, ${t + SESSION_TTL_MS / 1000}, ${t}
+			FROM ${user} WHERE ${and(eq(user.id, userId), eq(user.accountType, 'human'))}`
+		)
+		.returning({ id: session.id });
+	if (inserted.length === 0) throw new Error('セッションを出せないユーザーです');
 	return token;
 }
 
@@ -77,6 +87,7 @@ export async function validateSession(
 			displayName: user.displayName,
 			avatarUrl: user.avatarUrl,
 			role: user.role,
+			accountType: user.accountType,
 			deletedAt: user.deletedAt
 		})
 		.from(session)
@@ -94,7 +105,8 @@ export async function validateSession(
 	}
 
 	// 退会済みのユーザーはセッションが残っていても入れない。
-	if (row.deletedAt !== null) {
+	// Muse の行にセッションがあっても入れない（発行しないので、あるのは DB に直接入れたものだけ）。
+	if (row.deletedAt !== null || row.accountType !== 'human') {
 		await db.delete(session).where(eq(session.id, sessionId));
 		return null;
 	}
@@ -127,13 +139,18 @@ export async function invalidateSession(db: Db, token: string): Promise<void> {
 
 /**
  * google_sub で引く。email は変わりうるので引き当てキーには使わない。
+ * **人（`human`）の行だけを引く。** Muse の行の予約値と一致する `sub` が来ても、Muse の行を返さない。
  *
  * **凍結済み（`deletedAt` あり）も返す**（`user.google_sub` は UNIQUE なので、除くと凍結した人の
  * 再ログインが UNIQUE 違反の 500 になる）。そのまま使うと凍結した人を通してしまうので export しない。
  * 呼ぶのは `resolveGoogleLogin` だけ。
  */
 async function findUserByGoogleSub(db: Db, googleSub: string): Promise<User | null> {
-	const rows = await db.select().from(user).where(eq(user.googleSub, googleSub)).limit(1);
+	const rows = await db
+		.select()
+		.from(user)
+		.where(and(eq(user.googleSub, googleSub), eq(user.accountType, 'human')))
+		.limit(1);
 	return rows.at(0) ?? null;
 }
 
@@ -154,6 +171,8 @@ export async function createUser(db: Db, input: CreateUserInput): Promise<User> 
 		displayName: input.displayName,
 		avatarUrl: input.avatarUrl,
 		role: input.role,
+		// Google のログインで作るのは人だけ。種別は入力から受けない。
+		accountType: 'human',
 		deletedAt: null,
 		createdAt: Math.floor(Date.now() / 1000),
 		updatedAt: Math.floor(Date.now() / 1000)
@@ -175,6 +194,8 @@ export type GoogleLogin =
  * - 無ければ作る。UNIQUE 違反なら引き直す（2タブ同時のコールバックなら、もう片方が作った行が引ける。
  *   生きていれば `active`、凍結なら `suspended`）。それでも無ければ email の UNIQUE なので `email_conflict`
  * - UNIQUE 以外の例外は投げる
+ * - Muse の予約値の形（auth/muse.ts）の `sub`・email は作らずに `email_conflict`（新しい誤りの種類を足さず、
+ *   画面には既存の「登録できない」だけを出す）。Muse の行と UNIQUE でぶつかった場合も、Muse の行は引かないので同じ
  *
  * `create` はテストで UNIQUE の道を作るための差し替え口。
  */
@@ -183,6 +204,7 @@ export async function resolveGoogleLogin(
 	input: CreateUserInput,
 	create: typeof createUser = createUser
 ): Promise<GoogleLogin> {
+	if (isReservedMuseIdentity(input)) return { kind: 'email_conflict' };
 	const found = await findUserByGoogleSub(db, input.googleSub);
 	if (found)
 		return found.deletedAt === null ? { kind: 'active', user: found } : { kind: 'suspended' };

@@ -24,6 +24,8 @@ import {
 	verifyPkce,
 	type TokenResponse
 } from './oauth';
+import { createMuseUser } from './muse';
+import { hashSessionToken } from './session';
 
 let db: Db;
 let sqlite: DatabaseSync;
@@ -698,4 +700,90 @@ describe('再送時のスコープ固定', () => {
 			expect(await validateAccessToken(db, issued.access_token, later(10))).not.toBeNull();
 		}
 	);
+});
+
+describe('Muse の行には OAuth の連携とトークンを使わせない', () => {
+	/** Muse の行の連携とトークンを DB に直接入れる（発行の経路は Muse に出さないので、ほかに作る道が無い）。 */
+	async function plantMuseGrant(userId: string, suffix: string) {
+		const client = await registerClient(db, { name: 'Muse?', redirectUris: [REDIRECT] }, NOW);
+		const t = Math.floor(NOW.getTime() / 1000);
+		const access = `uma_at_muse_${suffix}`;
+		const refresh = `uma_rt_muse_${suffix}`;
+		const code = `uma_ac_muse_${suffix}`;
+		sqlite
+			.prepare(`INSERT INTO oauth_grant (id, user_id, client_id, scopes) VALUES (?, ?, ?, ?)`)
+			.run(`G${suffix}`, userId, client.id, '["races:read","notes:read"]');
+		const token = sqlite.prepare(
+			`INSERT INTO oauth_token (id, grant_id, kind, scopes, expires_at) VALUES (?, ?, ?, ?, ?)`
+		);
+		token.run(hashSessionToken(access), `G${suffix}`, 'access', '["races:read"]', t + 3600);
+		token.run(hashSessionToken(refresh), `G${suffix}`, 'refresh', '["races:read"]', t + 86400);
+		sqlite
+			.prepare(
+				`INSERT INTO oauth_code (id, grant_id, scopes, redirect_uri, code_challenge, expires_at) VALUES (?, ?, ?, ?, ?, ?)`
+			)
+			.run(hashSessionToken(code), `G${suffix}`, '["races:read"]', REDIRECT, CHALLENGE, t + 300);
+		return { client, access, refresh, code };
+	}
+	const tokenCount = () =>
+		(sqlite.prepare('SELECT COUNT(*) AS n FROM oauth_token').get() as { n: number }).n;
+
+	it('同意（認可コード）を Muse の行には作らない', async () => {
+		const muse = await createMuseUser(db, NOW);
+		const client = await registerClient(db, { name: 'Claude', redirectUris: [REDIRECT] }, NOW);
+		const code = await createAuthorizationCode(
+			db,
+			{
+				userId: muse.id,
+				clientId: client.id,
+				scopes: ['races:read'],
+				redirectUri: REDIRECT,
+				codeChallenge: CHALLENGE
+			},
+			NOW
+		);
+		expect(code).toBeNull();
+		expect(sqlite.prepare('SELECT COUNT(*) AS n FROM oauth_grant').get()).toEqual({ n: 0 });
+		expect(sqlite.prepare('SELECT COUNT(*) AS n FROM oauth_code').get()).toEqual({ n: 0 });
+	});
+
+	it('DB に直接入れた Muse のアクセストークンは /mcp で通さず、使った印も付けない', async () => {
+		const muse = await createMuseUser(db, NOW);
+		const { access } = await plantMuseGrant(muse.id, '1');
+		expect(await validateAccessToken(db, access, NOW)).toBeNull();
+		expect(
+			sqlite.prepare(`SELECT used_at FROM oauth_token WHERE id = ?`).get(hashSessionToken(access))
+		).toEqual({ used_at: null });
+	});
+
+	it('DB に直接入れた Muse の認可コード・リフレッシュトークンからはトークンを出さない', async () => {
+		const muse = await createMuseUser(db, NOW);
+		const { client, refresh, code } = await plantMuseGrant(muse.id, '2');
+		const before = tokenCount();
+		expect(
+			await exchangeAuthorizationCode(
+				db,
+				{ code, clientId: client.id, redirectUri: REDIRECT, codeVerifier: VERIFIER },
+				NOW
+			)
+		).toEqual({ error: 'invalid_grant', error_description: '認可コードが無効です' });
+		expect(await refreshTokens(db, { refreshToken: refresh, clientId: client.id }, NOW)).toEqual({
+			error: 'invalid_grant',
+			error_description: 'リフレッシュトークンが無効です'
+		});
+		expect(tokenCount()).toBe(before);
+	});
+
+	it('Muse の行があっても、人の連携・トークンはこれまでどおり使える', async () => {
+		const muse = await createMuseUser(db, NOW);
+		await plantMuseGrant(muse.id, '3');
+		const { client, tokens } = await tokensFor('A', ['races:read']);
+		expect((await validateAccessToken(db, tokens.access_token, NOW))?.user.id).toBe('A');
+		const next = await refreshTokens(
+			db,
+			{ refreshToken: tokens.refresh_token, clientId: client.id },
+			later(60)
+		);
+		expect(next).toMatchObject({ token_type: 'Bearer', scope: 'races:read' });
+	});
 });

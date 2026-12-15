@@ -24,6 +24,9 @@ import type { RaceSummary } from '../../utils/race-summary';
  * - 日時は unixepoch 整数。`occurred_at` は `YYYY-MM-DD` 文字列（JST 固定）
  */
 
+/** ユーザーの種別。`human` が既定（data-model.md の user）。 */
+export const USER_ACCOUNT_TYPES = ['human', 'muse'] as const;
+
 const createdAt = () =>
 	integer('created_at')
 		.notNull()
@@ -52,6 +55,12 @@ export const user = sqliteTable('user', {
 	role: text('role', { enum: ['admin', 'user'] })
 		.notNull()
 		.default('user'),
+	/**
+	 * `human`（Google でログインする人）/ `muse`（Meta の Muse。1 Muse = 1行）。既存の行と、種別を渡さない作成は `human`。
+	 * **Google・Cookie のセッション・OAuth の発行と `/mcp` の Bearer は `human` だけを通す**（auth/）。
+	 * muse の行の `google_sub`・`email` は認証に使えない予約値（auth/muse.ts）。種別は外部の入力から決めない。
+	 */
+	accountType: text('account_type', { enum: USER_ACCOUNT_TYPES }).notNull().default('human'),
 	/** 退会は論理削除。NULL 以外はログイン不可（product.md 第4章 #8）。 */
 	deletedAt: integer('deleted_at'),
 	createdAt: createdAt(),
@@ -764,4 +773,5 @@ export type NoteVisibility = Note['visibility'];
 export type User = typeof user.$inferSelect;
 export type Session = typeof session.$inferSelect;
 export type UserRole = User['role'];
+export type UserAccountType = User['accountType'];
 export type DataImport = typeof dataImport.$inferSelect;

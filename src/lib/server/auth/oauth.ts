@@ -191,6 +191,8 @@ export async function createAuthorizationCode(
 ): Promise<string | null> {
 	const client = await getClient(db, input.clientId, now);
 	if (!client || !redirectUriMatches(client.redirectUris, input.redirectUri)) return null;
+	// 連携は人にだけ作る。同意画面は Cookie のセッション（人だけ）の後ろにあるので、ここは2重の守り。
+	if (!(await isActiveHuman(db, input.userId))) return null;
 
 	const scopes = sortScopes(input.scopes);
 	// ID を同意の世代にする。同じスコープに戻した場合も、古い処理は新しい grant に発行できない。
@@ -260,7 +262,7 @@ async function issueTokens(
 			.select({ id: oauthGrant.id })
 			.from(oauthGrant)
 			.innerJoin(user, eq(oauthGrant.userId, user.id))
-			.where(and(eq(oauthGrant.id, grantId), isNull(user.deletedAt)))
+			.where(and(eq(oauthGrant.id, grantId), isNull(user.deletedAt), eq(user.accountType, 'human')))
 	);
 	const unused = refreshId
 		? exists(
@@ -386,16 +388,30 @@ export async function exchangeAuthorizationCode(
 	);
 }
 
-/** 連携が生きていて、持ち主が退会していないか。 */
+/** 連携が生きていて、持ち主が退会していない人（`human`）か。Muse の行の連携は DB にあっても使わせない。 */
 async function activeGrant(db: Db, grantId: string) {
 	const rows = await db
-		.select({ clientId: oauthGrant.clientId, deletedAt: user.deletedAt })
+		.select({
+			clientId: oauthGrant.clientId,
+			deletedAt: user.deletedAt,
+			accountType: user.accountType
+		})
 		.from(oauthGrant)
 		.innerJoin(user, eq(oauthGrant.userId, user.id))
 		.where(eq(oauthGrant.id, grantId))
 		.limit(1);
 	const row = rows.at(0);
-	return row && row.deletedAt === null ? row : null;
+	return row && row.deletedAt === null && row.accountType === 'human' ? row : null;
+}
+
+/** 退会していない人（`human`）の行があるか。連携を作る前に確かめる。 */
+async function isActiveHuman(db: Db, userId: string): Promise<boolean> {
+	const rows = await db
+		.select({ id: user.id })
+		.from(user)
+		.where(and(eq(user.id, userId), isNull(user.deletedAt), eq(user.accountType, 'human')))
+		.limit(1);
+	return rows.length > 0;
 }
 
 /**
@@ -545,6 +561,7 @@ export async function validateAccessToken(
 			displayName: user.displayName,
 			avatarUrl: user.avatarUrl,
 			role: user.role,
+			accountType: user.accountType,
 			deletedAt: user.deletedAt
 		})
 		.from(oauthToken)
@@ -553,7 +570,9 @@ export async function validateAccessToken(
 		.where(and(eq(oauthToken.id, hashSessionToken(token)), eq(oauthToken.kind, 'access')))
 		.limit(1);
 	const row = rows.at(0);
-	if (!row || row.expiresAt <= sec(now) || row.deletedAt !== null) return null;
+	// Muse の行のトークンは発行しないので、あるのは DB に直接入れたものだけ。それでも通さない。
+	if (!row || row.expiresAt <= sec(now) || row.deletedAt !== null || row.accountType !== 'human')
+		return null;
 	// 初めて使われた時刻を1回だけ残す。リフレッシュの送り直しか盗まれたトークンかの判断に使う（judgeRetry）。
 	if (row.usedAt === null) {
 		await db
