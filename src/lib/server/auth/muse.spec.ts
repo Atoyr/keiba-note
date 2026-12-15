@@ -187,7 +187,7 @@ describe('issueMuseToken', () => {
 		expect(count(sqlite, 'muse_issue_source')).toBe(1);
 	});
 
-	it('発行元の行は、時刻を含まない乱数の ID で、created_at は分に切り捨てる（user の秒と結べない）', async () => {
+	it('発行元の行は、時刻を含まない乱数の ID で、created_at は分に切り捨てる（user と同じ秒の値を持たない）', async () => {
 		const { db, sqlite } = createTestDb();
 		const now = later(37); // 分の途中（秒をずらす）
 		const { userId } = await issue(db, now, 'A');

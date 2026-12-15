@@ -26,6 +26,8 @@
 	let revoked = $state(false);
 	/** 失効したのが、いま手順1に出している発行直後のトークンだったとき。手順1を発行前に戻した。 */
 	let revokedIssuedToken = $state(false);
+	/** 失効のあとに発行を送ったか。素の form に残る失効の結果を、発行し直したあとに出さないため。 */
+	let issuedSinceRevoke = $state(false);
 	let issuedHeading = $state<HTMLHeadingElement>();
 
 	// JS が動いていれば画面の状態、動いていなければ（素の POST の応答）form の値で見せる。
@@ -33,7 +35,7 @@
 	const issueError = $derived(form && 'issueError' in form ? form.issueError : null);
 	const revokeError = $derived(form && 'revokeError' in form ? form.revokeError : null);
 	const revokedDone = $derived(
-		revoked || (form !== null && form !== undefined && 'revoked' in form)
+		revoked || (!issuedSinceRevoke && form !== null && form !== undefined && 'revoked' in form)
 	);
 
 	const instruction = $derived(
@@ -134,6 +136,7 @@
 						return;
 					}
 					issuing = true;
+					issuedSinceRevoke = true;
 					issueNetworkError = false;
 					// 発行し直した横に、古い失効の文を残さない。
 					revoked = false;
@@ -259,6 +262,7 @@
 				revokeNetworkError = false;
 				revoked = false;
 				revokedIssuedToken = false;
+				issuedSinceRevoke = false;
 				return async ({ result, update }) => {
 					try {
 						if (result.type === 'error') {

@@ -95,7 +95,7 @@ export class MuseIssueLimitError extends Error {
 	}
 }
 
-/** 時刻を含まない行 ID（ULID は時刻を含み、同じ発行の user と結べてしまう）。 */
+/** 時刻を含まない行 ID（ULID だと時刻がそのまま user の作成時刻と一致する。挿入の順番は rowid に残る。docs/mcp.md 第8章）。 */
 function randomRowId(): string {
 	return encodeHexLowerCase(crypto.getRandomValues(new Uint8Array(16)));
 }
@@ -261,7 +261,7 @@ export async function issueMuseToken(
 			.returning({ id: museToken.id }),
 		db.insert(museIssueSource).select(
 			// 列は schema.ts の muse_issue_source の並び（id・source_key・created_at）。
-			// どの Muse の発行かを時刻から結べないよう、id は時刻を含まない乱数、created_at は分に切り捨てる
+			// 時刻をそのまま持たないよう、id は時刻を含まない乱数、created_at は分に切り捨てる（挿入の順番は rowid に残る。docs/mcp.md 第8章）
 			// （user・muse_token の秒とは一致しない。窓から最大59秒早く外れるのは許容する）。
 			sql`SELECT ${randomRowId()}, ${sourceKey}, ${t - (t % 60)}
 			WHERE EXISTS (SELECT 1 FROM ${user} WHERE ${user.id} = ${userId})`

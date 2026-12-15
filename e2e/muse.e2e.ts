@@ -50,7 +50,7 @@ const SOURCE = {
  */
 const source = (key: keyof typeof SOURCE): string => {
 	const n = SOURCE[key] + 20 * test.info().retry;
-	return key === 'noJs' ? `2001:db8::${n}` : `198.51.100.${n}`;
+	return key === 'noJs' ? `2001:db8:${n}::1` : `198.51.100.${n}`;
 };
 const SOURCE_HEADER = 'cf-connecting-ip';
 
@@ -336,6 +336,15 @@ test('発行直後の同じトークンを失効すると、手順1の鍵を消�
 	await expect(page.locator('#issued-token')).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'トークンをコピー' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: '参加トークンを発行する' })).toBeVisible();
+	// 発行が通信の誤りで返っても、古い失効の文を残さない（素の form に失効の結果が残っていても）。
+	await page.route(
+		(url) => url.pathname === '/muse/join',
+		(route) => (route.request().method() === 'POST' ? route.abort() : route.fallback()),
+		{ times: 1 }
+	);
+	await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+	await expect(page.getByRole('alert')).toContainText('通信を確かめて');
+	await expect(page.getByRole('status')).toHaveCount(0);
 	// 発行し直せる。
 	await page.getByRole('button', { name: '参加トークンを発行する' }).click();
 	await expect(page.locator('#issued-token')).toBeVisible();

@@ -126,7 +126,8 @@ export const museToken = sqliteTable(
 /**
  * Muse の参加トークンを発行した接続元ごとの発行の記録（発行の濫用を止める。auth/muse.ts）。
  * `source_key` は接続元の鍵付きハッシュ（HMAC-SHA256 の hex）。**生の IP は入れない。**
- * どの Muse をどこから発行したかを結べないよう、user・muse_token とは外部キーも同じ時刻も持たない
+ * user・muse_token とは外部キーも同じ時刻も持たない。ただし rowid が挿入順に増えるので、行が残るあいだは
+ * 発行の順番からどの Muse の発行かを特定できる（docs/mcp.md 第8章。運営はこの照合をしない）
  * （id は時刻を含まない乱数、created_at は分に切り捨てる）。
  * 発行の窓（1時間）を過ぎた行は、次の発行のときに消す。
  */
