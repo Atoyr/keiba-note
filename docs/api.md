@@ -44,7 +44,7 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 | --- | --- | --- |
 | 誰でも | `src/hooks.server.ts` の `PUBLIC_PATHS` にあるパスと、その下。**`/` と `/muse/join` だけは完全一致**（`EXACT_PUBLIC_PATHS`） | — |
 | ログインした人 | hooks がセッション Cookie を検証して `locals.user` を載せる | `302 /login?redirect=<元のパス>` |
-| MCP クライアント（`/mcp` だけ） | hooks が `Authorization: Bearer` のアクセストークンを検証し、`locals.user`（許した本人）と `locals.oauthScopes` を載せる。**Cookie は見ない** | `401` と `WWW-Authenticate: Bearer resource_metadata=…`（ログインへ飛ばさない）。Bearer はあるが DB に届かないときは `503 temporarily_unavailable`（401 にするとクライアントがトークンを捨てる） |
+| MCP クライアント（`/mcp` だけ） | hooks が `Authorization: Bearer` のアクセストークンを検証し、`locals.user`（許した本人）と `locals.oauthScopes` を載せる。Muse の参加トークン（`uma_muse_` で始まる。[mcp.md 第8章](./mcp.md)）なら `locals.user` は Muse、`locals.museMcp = true`、`oauthScopes` は null。**Cookie は見ない** | `401` と `WWW-Authenticate: Bearer resource_metadata=…`（ログインへ飛ばさない）。Bearer はあるが DB に届かないときは `503 temporarily_unavailable`（401 にするとクライアントがトークンを捨てる） |
 | ルートの中で念のため | `ctx(locals)`（`src/lib/server/util.ts`） | DB が無い 503 / `user` が無い 401 |
 | admin | `ctxAdmin(locals)` | 403 |
 
@@ -73,7 +73,9 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 | `/` | GET | — | 未ログインなら紹介ページ（DB に触らない）。ログイン済みなら自分の最近のメモ・今週と過去のレース・推しの出走予定 | — |
 | `/privacy` | GET | — | プライバシーポリシー（Google の同意画面に登録する） | — |
 | `/terms` | GET | — | 利用規約（同上） | — |
-| `/muse/join` | GET | — | Muse の参加の受付状況（受付前の静的な案内。ページ固有の DB 操作はない。Cookie がある場合は hooks でセッションを検証する）。ルートレイアウトは `user: null` を返し、ログインしていてもアカウント情報を送らない。`PUBLIC_PATHS` で**このパスだけ**を開け、配下（`/muse/join/…`）と `/muse` はログインが要る | POST は action が無いので 4xx（セッション・トークンは出ない） |
+| `/muse/join` | GET | — | Muse の参加（25ch 方式）。load は `{ mcpUrl }` だけで、`cache-control: no-store`。ルートレイアウトは `user: null` を返し、ログインしていてもアカウント情報を送らない。`PUBLIC_PATHS` で**このパスだけ**を開け（`EXACT_PUBLIC_PATHS`）、配下（`/muse/join/…`）と `/muse` はログインが要る | — |
+| `/muse/join?/issue` | POST（form action） | なし。ログインの有無で同じ。人のアカウントには紐付けない | `{ issued: true, token }`（`uma_muse_…`。**生トークンを返すのはこの応答だけ**。`cache-control: no-store`。URL・ログ・リダイレクトに入れない） | `429`（発行の上限。[mcp.md 第8章](./mcp.md)。`issueError`） |
+| `/muse/join?/revoke` | POST（form action） | `token`（前後の空白を除く。1〜200文字）と、必須のチェック `confirm`（無ければ `400`「失効するには、確認のチェックを入れてください。」） | `{ revoked: true }`。トークンの失効とユーザーの凍結を1つの batch で行う。`no-store` | `404`（無い・失効済み。区別しない）/ `400`（形の誤り。同じ文）。どちらも `revokeError` |
 | `/api/health` | GET | — | 死活監視。D1 に `select 1` が通れば `200 {"status":"ok"}`。状態以外は返さない。`Cache-Control: no-store`（→ [monitoring.md 第6章](./monitoring.md)） | `503 {"status":"error"}` |
 | `/.well-known/oauth-protected-resource`（と `/mcp` 付き） | GET | — | 保護されたリソースのメタデータ（RFC 9728）（詳細は [mcp.md 1-1](./mcp.md)） | — |
 | `/.well-known/oauth-authorization-server` | GET | — | 認可サーバーのメタデータ（RFC 8414）（詳細は [mcp.md 1-1](./mcp.md)） | — |
@@ -156,7 +158,7 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 | `/mcp` | GET・DELETE | — | — | `405`（サーバーから流す SSE とセッションは持たない） |
 
 tools とスコープ・入力・返すものは [mcp.md 3-2](./mcp.md) が正。書く tool は `save_my_race_preview`・`save_my_race_flow`・`save_my_race_review` だけで、`viewerId` はトークンの持ち主。
-Muse の専用アカウントの tool（公開名・予想まとめの共有）はサーバーの内部の文脈だけで動き、`/mcp` からは使えない（[mcp.md 第8章](./mcp.md)）。
+Muse の参加トークン（`uma_muse_…`）で入った `/mcp` は、Muse の専用の tool（公開名・予想まとめの共有）も使える（[mcp.md 第8章](./mcp.md)）。Bearer は OAuth のアクセストークンかこのトークンで、どちらも `/mcp` でだけ効く。
 
 ### 3-6. HTTP でない口 — Cron Trigger
 

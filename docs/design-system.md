@@ -2,7 +2,7 @@
 
 画面の見せ方の決まり。shadcn-svelte を前提に、色・部品・ドメイン部品をどう選ぶか。
 
-- 作成日: 2026-09-23 / 最終更新日: 2026-12-05
+- 作成日: 2026-09-23 / 最終更新日: 2026-12-16
 - **読む場面:** 画面やコンポーネントの見た目を足す・変えるとき
 - **ここに無いもの:** Svelte の書き方・ファイルの役割は [frontend.md](./frontend.md)、
   UX の原則（何を優先して見せるか）は [harness.md 1-3（草案）](./harness.md)、
@@ -198,7 +198,8 @@ shadcn に無いので、`layout.css` の `:root` と `@theme inline` に shadcn
 | `NoteMenu` / `AnswerCheck` / `DraftKeeper` / `SaveBar` | メモの `⋯` メニュー・的中の確認・書きかけの保持・未保存のときだけ出る保存ボタン |
 | `AccountMenu` | アカウントのアバター（共通ナビの上のバーとサイドに置く） |
 | `AppNav` | 共通ナビ（→ [pages.md 1-2](./pages.md)）。< lg は上のバーと下に固定の4つ（入力画面では下の帯を出さず、上のバーに「メニュー」）と、下から開く Sheet（末尾に「閉じる」）、PC は左に貼り付くサイド。ページの中身を `children` で包み、下の帯ぶんの余白を持つ。行き先と現在地・入力画面の判定は `utils/app-nav.ts` |
-| `McpUrl` | MCP の接続先の URL とコピーのボタン。ヘルプ（`/help/mcp`）と「AIとの連携」で使う |
+| `McpUrl` | MCP の接続先の URL とコピーのボタン。ヘルプ（`/help/mcp`）・「AIとの連携」・Muse の参加（`/muse/join`）で使う |
+| `CopyText` | 文字列（URL・指示文・参加トークン）の枠とコピーのボタン。コピーの成否は文とトーストで知らせる。`McpUrl` と `/muse/join` で使う |
 | `AppEnvMark` | ファビコンと、ステージングの帯（→ 2-4） |
 | `LegalDocument` | プライバシーポリシーと利用規約の枠（見出し・制定日と改定日・戻り先） |
 | `GoogleLogin` / `LandingPage` | 「Google でログイン」と規約への同意の一文・未ログインのトップの紹介ページ（使う順の3段階に機能とキャプチャを並べる。キャプチャは `pnpm run landing:shots` で撮る → [testing.md 第8章](./testing.md)） |

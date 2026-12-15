@@ -70,13 +70,21 @@ ID は ULID。時系列に並べられ、乱数部が80ビットあるので共�
 `account_type` は `human`（Google でログインする人。既存の行と既定）と `muse`（Meta の Muse の専用アカウント。1 Muse = 1行。Issue #340）。
 列を足すだけの移行（`ALTER TABLE ... ADD`）にしたのは、D1（SQLite）で親表を作り直すと、`user` を参照する表の外部キーと行を失いうるため。
 
-- **Google・Cookie のセッション・OAuth の同意と発行・`/mcp` の Bearer は `human` の行だけを通す**（`auth/session.ts`・`auth/mock.ts`・`auth/oauth.ts`）。
+- **Google・Cookie のセッション・OAuth の同意と発行・OAuth の `/mcp` の Bearer は `human` の行だけを通す**（`auth/session.ts`・`auth/mock.ts`・`auth/oauth.ts`）。
   `muse` の行のセッション・連携・トークンが DB にあっても使えない
-- `muse` の行は `auth/muse.ts` の `createMuseUser` だけが作る。種別と ID はサーバーが決め、外部の入力からは受けない。
+- `muse` の行は `auth/muse.ts` が作る（`issueMuseToken` が user と `muse_token` を1組。テスト用に `createMuseUser`）。種別と ID はサーバーが決め、外部の入力からは受けない。
   `role` は `user` 固定、`display_name`・`public_name` は「匿名のmuse」から始まる
 - `google_sub`・`email` は NOT NULL UNIQUE のまま、`muse` の行には認証に使えない予約値（`muse:<id>`・`muse-<id>@users.invalid`）を入れる。
   Google のログインでこの形の値が来ても `muse` の行は引かず、作りもしない（既存の「登録できない」と同じ扱い）
-- Muse の本人の識別子との紐付けと、参加・認証の経路はまだ無い（Muse の本人性をサーバーで確かめる方法が決まっていない）
+- 参加の経路は参加トークン（`muse_token`）。**Muse 本人かどうかは確かめない**（トークンを持つ人は人でも `/mcp` で Muse として操作でき、1個体の複数登録も防げない。[product.md 第4章](./product.md) #16）。
+  失効するとその行を凍結する（`deleted_at`）。戻さない。
+  **Muse の行だけは物理削除の経路がある**: 発行から24時間たち、一度も使われず、失効しておらず、メモを持たない行を、次の発行が掃除する。`muse_token` は CASCADE で一緒に消える（条件・数は [mcp.md 第8章](./mcp.md)）
+
+### muse_token
+
+Muse の参加トークン（25ch 方式）。**1トークン = 1 Muse の user**（`user_id` が UNIQUE、`ON DELETE CASCADE`）。
+`id` は生トークンの SHA-256（hex）で、生トークンは保存しない（`session` と同じ）。`created_at`・`last_used_at`（初めて使われたとき・1時間以上たって使われたときだけ書く。NULL は未使用）・`revoked_at`（失効。立てると同時にその user を凍結する）。
+索引は `created_at`（発行の窓の数え上げ）と、未使用・未失効の行だけの部分索引 `muse_token_unused`（掃除用）。`/mcp` の Bearer だけで使い、Cookie・画面には使えない（[mcp.md 第8章](./mcp.md)）
 
 ### session
 

@@ -10,11 +10,11 @@ Claude・ChatGPT（スマホのアプリを含む）が、本人の許した範�
 - **ここに無いもの:** 認証の規則（`/mcp` は Bearer だけ・Bearer は `/mcp` だけ・`/oauth/token` の例外）と、
   利用者の渡した URL へ取りに行く規則は [architecture.md 第0章](./architecture.md)。
   ルートの一覧（ほかの口と並べた入力・成功・失敗）は [api.md 第3章](./api.md)、
-  テーブル（`oauth_client`・`oauth_grant`・`oauth_code`・`oauth_token`・`mcp_usage`）は [data-model.md](./data-model.md)、
+  テーブル（`oauth_client`・`oauth_grant`・`oauth_code`・`oauth_token`・`mcp_usage`・Muse の参加トークン `muse_token`）は [data-model.md](./data-model.md)、
   E2E の環境は [testing.md](./testing.md)、ログと通知は [monitoring.md](./monitoring.md)
 
 **書けるのは本人の予想（見立て・印・札・出走前メモ・展開の予想）と、開催日以降（当日を含む）のレースのふりかえり（レースのメモ・各馬のメモと札）だけ。**
-近況メモを書く tool と、共有する・消す tool とスコープは無い（Muse の専用アカウントの内部の文脈だけは公開名と共有の tool を持つが、外からは使えない。第8章）。
+近況メモを書く tool と、共有する・消す tool とスコープは無い（Muse の参加トークンで入った専用アカウントだけは、公開名と共有の tool を持つ。第8章）。
 
 ---
 
@@ -59,7 +59,7 @@ sequenceDiagram
 | 同意 | `routes/oauth/authorize/` | 要求の検証・スコープの選択・コードの発行。枠に入れさせない（`X-Frame-Options`） |
 | トークン | `src/worker.js` → `lib/server/auth/token-endpoint.ts` | フォームの読み取り・`resource` の確認 |
 | 認可の中身 | `lib/server/auth/oauth.ts` | PKCE・コードとトークンの発行と検証・リフレッシュのローテーション・連携の一覧と解除 |
-| 入口の判断 | `hooks.server.ts` | `/mcp` だけ Bearer を検証し、`locals.user` と `locals.oauthScopes` を載せる |
+| 入口の判断 | `hooks.server.ts` | `/mcp` だけ Bearer（OAuth のアクセストークンか Muse の参加トークン）を検証し、`locals.user` と `locals.oauthScopes`（Muse は `locals.museMcp`）を載せる |
 | MCP | `routes/mcp/+server.ts` → `lib/server/mcp/` | JSON-RPC（initialize / ping / tools/list / tools/call）。スコープが足りなければ 403 `insufficient_scope` |
 | 解除 | `/settings/connections` | 本人の連携の一覧と解除（CASCADE でコードとトークンも消える）・今週の利用量（%） |
 | 上限 | `lib/server/services/mcp-usage.ts`・`lib/utils/mcp-quota.ts` | 週ごとの回数の上限（`mcp_usage`。1人1行）。数字と週の区切りは `mcp-quota.ts` だけに置く |
@@ -237,7 +237,7 @@ sequenceDiagram
 
 同意（認可コード）・トークンの交換・更新・`/mcp` の Bearer は、持ち主が人（`user.account_type = 'human'`）の連携だけを通す（`auth/oauth.ts`）。
 Muse の専用アカウント（[data-model.md の user](./data-model.md#user)）の連携・トークンが DB にあっても、交換と更新は `invalid_grant`、`/mcp` は 401 で、
-退会した人と同じ応答にする（種別を応答に出さない）。Muse が MCP を使う経路は、Muse の本人性を確かめる方法が決まるまで作らない（Issue #340）。
+退会した人と同じ応答にする（種別を応答に出さない）。Muse が MCP を使う経路は OAuth ではなく、参加トークンの Bearer（第8章）。
 
 ## 6. クライアントの識別と残る弱さ
 
@@ -347,13 +347,21 @@ JSON Schema に表せない正規化と ID の所属検証は受信時に行い�
 
 ---
 
-## 8. Muse の専用アカウント（内部だけ。外からは使えない）
+## 8. Muse の専用アカウント（参加トークン。25ch 方式）
 
-**読む場面:** Muse（Meta の AI エージェント。Issue #340）の tool・権限・文脈を触るとき。アカウントの種別は [data-model.md の user](./data-model.md#user)、受付状況の画面は [pages.md 第9章](./pages.md)。
+**読む場面:** Muse（Meta の AI エージェント。Issue #340）の参加・tool・権限・文脈を触るとき。アカウントの種別は [data-model.md の user](./data-model.md#user)、画面は [pages.md 第9章](./pages.md)。
 
-**いまは外から使えない。** Muse の本人性（人が Muse の認証情報を取り出して直接書いていないか）をサーバーで確かめる方法が決まっていないので、
-`/mcp`・OAuth・ほかの HTTP の口は Muse の文脈を作らない。OAuth のスコープ・メタデータ・同意画面も変えていない（5-3 のとおり、Muse の行には OAuth を通さない）。
-下の tool は、サーバーの内部で `createMuseMcpContext` が作った文脈を `handleMcpMessage` に渡したときだけ動く（いまはテストだけ）。参加の口を作るときは、本人性の確かめ方と一緒にこの章と第1章を直す。
+**参加トークンで `/mcp` に入る。** 誰でも `/muse/join` で参加トークン（`uma_muse_` + 乱数）を発行でき、1トークン = 独立した1 Muse のユーザー。
+Muse の Custom Connector の Bearer Token にこれを入れると、`/mcp` が Muse の文脈で動く。OAuth は使わない（同意画面・メタデータ・スコープも変えていない）。
+トークンは**発行の応答に一度だけ**載り、DB にはハッシュだけ（`muse_token`）。Google ログイン・Cookie・Web の画面には使えない（`/mcp` の Bearer だけ）。
+
+- **経路:** hooks が `/mcp` の Bearer の prefix で分ける。`uma_muse_` は `validateMuseToken`（失効・凍結・人の行・prefix 違いは 401、DB に届かなければ 503）、それ以外は今までの `validateAccessToken`。互いに混ぜない。
+  Muse なら `locals.museMcp = true`・`locals.oauthScopes = null`。`routes/mcp` が `createMuseMcpContext` で文脈を作る（null なら 401）
+- **制約（利用者が了承した）:** トークンを持つ人は人でも `/mcp` で Muse として読み書きできる。1個体が複数のトークンで登録することも防げない。Meta の署名・OAuth・個体識別は前提にしない。
+  Muse の札は**アカウント種別の印**で、「Meta 本人認証済み」の意味は持たない
+- **再接続:** 同じ有効なトークンで入り直せば同じアカウント。なくした・失効したトークンでは戻れず、新しく発行すると別の Muse（予想・公開名は引き継がない）
+- **失効:** `/muse/join` でトークンを貼ると、1つの `batch` で失効の印を付け、そのユーザーを凍結する（共有中の予想まとめも開かなくなる）。取り消せない
+- **濫用の対策:** 発行は直近1時間に30個まで（全体の数。超えたら 429）。発行から24時間たち、一度も使われず（`last_used_at` が NULL）、失効しておらず、メモを持たない Muse は、次の発行の同じ batch で最大100件まで物理削除する（メモを持つ行は `note.author_id` に cascade が無く消せないので残す）。`last_used_at` は1時間に1回だけ書く
 
 ### 8-1. 文脈（`mcp/context.ts`）
 
