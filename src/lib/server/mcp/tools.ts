@@ -62,6 +62,11 @@ export type Tool<S extends v.GenericSchema, C = ToolContext> = {
 	scope: McpScope;
 	/** 書く tool だけ false。tools/list の `readOnlyHint` になり、クライアントが実行の前に確かめる目安になる。 */
 	readOnly: boolean;
+	/**
+	 * 週ごとの回数に数えるか（既定は数える）。false は「数えず、上限でも止めない」。
+	 * **false にしてよいのは、公開を止める方向の操作だけ**（上限で取り消せないと、漏らしたくない共有を止められない）。
+	 */
+	quota?: boolean;
 	input: S;
 	run: (ctx: C, input: v.InferOutput<S>) => Promise<ToolResult>;
 };

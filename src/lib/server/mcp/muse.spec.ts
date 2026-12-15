@@ -5,6 +5,7 @@ import { createMuseUser, MUSE_DEFAULT_NAME } from '#lib/server/auth/muse.ts';
 import type { Db } from '#lib/server/db/index.ts';
 import { createTestDb } from '#lib/server/db/test-d1.ts';
 import { getSharedRaceSummary } from '#lib/server/services/race-shares.ts';
+import { MCP_WEEKLY_LIMITS, mcpWeekStart } from '#lib/utils/mcp-quota.ts';
 import { createMuseMcpContext, MUSE_SCOPES, type MuseMcpContext } from './context';
 import { MUSE_TOOLS } from './muse-tools';
 import { handleMcpMessage, type McpReply } from './protocol';
@@ -350,6 +351,62 @@ describe('予想まとめの共有', () => {
 			toolError(await callAs(await museCtx(museB), 'revoke_my_race_share', { raceId: 'R' }))
 		).toBe('このレースの予想まとめは共有していません');
 		expect(await getSharedRaceSummary(db, url.split('/').at(-1))).not.toBeNull();
+	});
+});
+
+describe('共有の取り消しは週の書き込みの上限の外', () => {
+	const setWrites = (userId: string, writes: number) =>
+		sqlite
+			.prepare(
+				'INSERT OR REPLACE INTO mcp_usage (user_id, week_start, reads, writes, updated_at) VALUES (?, ?, 0, ?, 0)'
+			)
+			.run(userId, mcpWeekStart(new Date()), writes);
+
+	it('書き込みが上限でも、共有の取り消しは通り、回数は増えない。共有は上限で止まる', async () => {
+		const ctx = await museCtx();
+		await savePreview(ctx, '見立て');
+		const { url } = data(await callAs(ctx, 'share_my_race_summary', { raceId: 'R' }));
+		setWrites(museA, MCP_WEEKLY_LIMITS.write);
+		const before = usage(museA);
+
+		expect(toolError(await callAs(ctx, 'share_my_race_summary', { raceId: 'R' }))).toContain(
+			`今週の書き込みの上限（${MCP_WEEKLY_LIMITS.write}回）に達しました`
+		);
+		expect(data(await callAs(ctx, 'revoke_my_race_share', { raceId: 'R' }))).toEqual({
+			raceId: 'R',
+			revoked: true
+		});
+		expect(await getSharedRaceSummary(db, url.split('/').at(-1))).toBeNull();
+		expect(usage(museA)).toEqual(before);
+	});
+
+	it('ほかの Muse の共有や使用量には影響しない', async () => {
+		const a = await museCtx();
+		const b = await museCtx(museB);
+		await savePreview(b, 'Bの見立て');
+		const { url } = data(await callAs(b, 'share_my_race_summary', { raceId: 'R' }));
+		const bUsage = usage(museB);
+		setWrites(museA, MCP_WEEKLY_LIMITS.write);
+
+		// A は自分の共有が無いので誤り。B の共有は残り、B の使用量も変わらない。
+		expect(toolError(await callAs(a, 'revoke_my_race_share', { raceId: 'R' }))).toBe(
+			'このレースの予想まとめは共有していません'
+		);
+		expect(await getSharedRaceSummary(db, url.split('/').at(-1))).not.toBeNull();
+		expect(usage(museB)).toEqual(bUsage);
+	});
+
+	it('ほかの書く tool は上限で止まり、tools/list の readOnlyHint は false のまま', async () => {
+		const ctx = await museCtx();
+		setWrites(museA, MCP_WEEKLY_LIMITS.write);
+		expect(toolError(await savePreview(ctx, 'x'))).toContain('書き込みの上限');
+		const list = body(await handleMcpMessage(rpc('tools/list'), ctx)).result!.tools as unknown as {
+			name: string;
+			annotations: { readOnlyHint: boolean };
+		}[];
+		expect(list.find((t) => t.name === 'revoke_my_race_share')?.annotations.readOnlyHint).toBe(
+			false
+		);
 	});
 });
 

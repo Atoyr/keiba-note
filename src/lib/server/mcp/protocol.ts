@@ -179,13 +179,16 @@ async function callTool(id: Id, params: unknown, ctx: Ctx): Promise<McpReply> {
 
 	// 週ごとの回数の上限。入力を通ったあと、tool を動かす前に1つ数える（tool が「見つからない」を返しても数える）。
 	// 上限なら動かさず、tool の誤りで返す（HTTP は 200 のまま。JSON-RPC の誤りにすると連携の故障に見える）。
-	const kind = t.readOnly ? 'read' : 'write';
-	const quota = await consumeMcpQuota(ctx.db, ctx.viewerId, kind);
-	if (!quota.ok) {
-		return toolError(
-			id,
-			`今週の${kind === 'read' ? '読み取り' : '書き込み'}の上限（${quota.limit}回）に達しました。${formatMcpReset(quota.resetAt)}（日本時間）に戻ります。`
-		);
+	// `quota: false` の tool（公開を止める操作だけ）は数えず、上限でも止めない。
+	if (t.quota !== false) {
+		const kind = t.readOnly ? 'read' : 'write';
+		const quota = await consumeMcpQuota(ctx.db, ctx.viewerId, kind);
+		if (!quota.ok) {
+			return toolError(
+				id,
+				`今週の${kind === 'read' ? '読み取り' : '書き込み'}の上限（${quota.limit}回）に達しました。${formatMcpReset(quota.resetAt)}（日本時間）に戻ります。`
+			);
+		}
 	}
 
 	// 型の上では tool ごとに入力が違うが、上の safeParse でその tool の入力に通してある。
