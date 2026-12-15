@@ -243,9 +243,52 @@ export const SCREENS: Screen[] = [
 	{ name: 'login-account-conflict', path: '/login?error=account_conflict', auth: false },
 	{ name: 'privacy', path: '/privacy', auth: false },
 	{ name: 'terms', path: '/terms', auth: false },
-	// Muse の参加の受付状況（受付前の静的な案内）。ログインの有無で同じに見えることを並べて確かめる。
+	// Muse の参加（25ch 方式）。ログインの有無で同じに見えることを並べて確かめる。
 	{ name: 'muse-join', path: '/muse/join', auth: false },
 	{ name: 'muse-join-signed-in', path: '/muse/join', auth: true },
+	{
+		// 発行のあと。トークンは見本の文字列に置き換える（本物を発行せず、毎回同じ画像にする）。
+		name: 'muse-join-issued',
+		path: '/muse/join',
+		auth: false,
+		prepare: async (page) => {
+			await waitForHydration(page);
+			await succeedAction(page, '/muse/join', {
+				issued: true,
+				token: 'uma_muse_sample2345sample2345sample2345sample2345sample2345sa'
+			});
+			await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+			await page.getByRole('heading', { name: '参加トークンを発行しました' }).waitFor();
+		}
+	},
+	{
+		name: 'muse-join-issue-limit',
+		path: '/muse/join',
+		auth: false,
+		prepare: async (page) => {
+			await waitForHydration(page);
+			await failNextAction(page, '/muse/join', {
+				issueError: 'いまは発行が混み合っています。1時間ほどおいてからもう一度試してください。'
+			});
+			await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+			await page.getByRole('alert').waitFor();
+		}
+	},
+	{
+		name: 'muse-join-revoked',
+		path: '/muse/join',
+		auth: false,
+		prepare: async (page) => {
+			await waitForHydration(page);
+			await page
+				.getByLabel('失効する参加トークン')
+				.fill('uma_muse_sample2345sample2345sample2345sample2345sample2345sa');
+			await succeedAction(page, '/muse/join', { revoked: true });
+			await page.getByLabel(/このトークンを失効し/).check();
+			await page.getByRole('button', { name: '失効する' }).click();
+			await page.getByRole('status').waitFor();
+		}
+	},
 	{ name: 'dashboard', path: '/', auth: true },
 	// 推しがまだいないとき（seed の admin には推しもメモも無い）。推しの出走予定の枠に案内が出る。
 	{ name: 'dashboard-no-favorites', path: '/', auth: true, as: 'admin' },

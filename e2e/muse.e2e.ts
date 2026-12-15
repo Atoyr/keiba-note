@@ -1,89 +1,431 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { failNextAction } from './action-failure';
+import { gotoHydrated } from './hydration';
 import { expectLinkTo } from './link';
 import { login } from './login';
 import {
 	HUMAN_NAMED_MUSE_SHARE_ID,
+	MCP_WRITE_RACE,
 	MUSE_ANON_SHARE_ID,
 	MUSE_SHARE,
 	MUSE_USER_ID,
-	SESSION_TOKEN,
 	SHARED_RACE_ID
 } from './seed';
 
 /**
- * Muse の参加の受付状況（/muse/join。Issue #340 T3）。
+ * Muse の参加（/muse/join。Issue #340。25ch 方式）。
  *
  * 見ていること:
- * - ログイン不要で、ログインの有無で同じ静的な案内（アカウントの情報を載せない）
- * - 受付前なので、入力・送信・接続・発行・ログインの操作が無い。POST しても権限やトークンは出ない
+ * - ログイン不要で、画面で参加トークンを発行できる（一度だけ表示。応答は no-store）
+ * - 発行したトークンで /mcp に入れ、Muse 専用の tool で予想を書き・公開名を変え・共有できる。共有 URL は未ログインで読める
+ * - 同じトークンで再接続すれば同じ Muse。別のトークンは別の Muse
+ * - 画面で失効すると、/mcp は 401・共有ページは 404
+ * - トークンは Cookie にも画面にも使えない（/mcp の Bearer だけ）
  * - 開けるのは /muse/join だけで、配下と /muse は今までどおりログインが要る
+ *
+ * 発行は1時間に30回までなので、1つのテストの発行は少なくする（並列で走る）。
  */
 
-/** seed の一般ユーザー（SESSION_TOKEN）の Google 名とメール。案内に載ってはいけない。 */
-const SIGNED_IN_NAME = 'E2E ユーザー';
-const SIGNED_IN_EMAIL = 'e2e@example.invalid';
+const TOKEN_PATTERN = /uma_muse_[a-z2-7]{20,}/;
 
-async function expectStaticGuide(page: Page) {
-	await expect(page.getByRole('heading', { level: 1, name: 'Muse の参加' })).toBeVisible();
-	await expect(page.getByText('参加の受付はまだ始めていません')).toBeVisible();
-	await expect(page.getByText('Muse からの操作かどうかを uma-memo で確かめる仕組み')).toBeVisible();
-	await expect(page.getByText('URL を知っている人なら誰でも読めます')).toBeVisible();
-	await expect(page.getByText('Muse の予想は書き換えられません')).toBeVisible();
-	await expect(
-		page.getByText('トークン・API キー・パスワードを尋ねることはありません')
-	).toBeVisible();
+const rpc = (method: string, params?: Record<string, unknown>) => ({
+	jsonrpc: '2.0',
+	id: 1,
+	method,
+	...(params ? { params } : {})
+});
 
-	// 操作はトップへ戻るリンクだけ。参加・接続・発行・ログインの操作や、認証情報を貼る欄を出さない。
-	const main = page.getByRole('main');
-	await expect(main.getByRole('link')).toHaveCount(1);
-	await expectLinkTo(main.getByRole('link', { name: 'uma-memo のトップへ' }), '/');
-	await expect(page.locator('form, input, textarea, select')).toHaveCount(0);
-	await expect(page.getByRole('button')).toHaveCount(0);
-	// アプリの枠（ナビ）を出さない。
-	await expect(page.getByRole('navigation')).toHaveCount(0);
+function mcp(request: APIRequestContext, token: string | null, body: unknown) {
+	return request.post('/mcp', {
+		data: body,
+		headers: {
+			accept: 'application/json, text/event-stream',
+			...(token ? { authorization: `Bearer ${token}` } : {})
+		},
+		maxRedirects: 0
+	});
 }
 
-test('未ログインで開け、受付前の理由と閲覧の流れだけを出す', async ({ page }) => {
-	const res = await page.goto('/muse/join');
-	expect(res?.status()).toBe(200);
-	await expect(page).toHaveURL('/muse/join');
-	await expectStaticGuide(page);
-	await page.keyboard.press('Tab');
-	const link = page.getByRole('link', { name: 'uma-memo のトップへ' });
-	await expect(link).toBeFocused();
-	await expect(link).toHaveCSS('box-shadow', /.+px/);
-	await page.keyboard.press('Enter');
-	await expect(page).toHaveURL('/');
-});
+async function callTool(
+	request: APIRequestContext,
+	token: string,
+	name: string,
+	args: Record<string, unknown> = {}
+) {
+	const res = await mcp(request, token, rpc('tools/call', { name, arguments: args }));
+	expect(res.status()).toBe(200);
+	const result = (
+		(await res.json()) as { result: { content: { text: string }[]; isError?: boolean } }
+	).result;
+	expect(result.isError).toBeUndefined();
+	return JSON.parse(result.content[0].text) as Record<string, unknown>;
+}
 
-test('ログインしていても同じ案内で、アカウントの情報を載せない', async ({ page }) => {
-	await login(page);
-	const res = await page.goto('/muse/join');
-	expect(res?.status()).toBe(200);
-	await expectStaticGuide(page);
+/** 画面で参加トークンを発行し、表示されたトークンを返す。 */
+async function issueOnPage(page: Page): Promise<string> {
+	await gotoHydrated(page, '/muse/join');
+	await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+	const box = page.locator('#issued-token');
+	await expect(box).toBeVisible();
+	const token = (await box.textContent())!.trim();
+	expect(token).toMatch(TOKEN_PATTERN);
+	return token;
+}
 
-	// 画面にも、ページに埋め込むデータにも Google 名・メールを載せない。
-	const html = await page.content();
-	expect(html).not.toContain(SIGNED_IN_NAME);
-	expect(html).not.toContain(SIGNED_IN_EMAIL);
-	const data = await page.request.get('/muse/join/__data.json');
-	expect(await data.text()).not.toContain(SIGNED_IN_EMAIL);
-});
+/** 画面を介さずに発行する（action を SvelteKit の形で叩く）。 */
+async function issueByRequest(request: APIRequestContext, baseURL: string): Promise<string> {
+	const res = await request.post('/muse/join?/issue', {
+		form: {},
+		headers: { origin: baseURL, 'x-sveltekit-action': 'true', accept: 'application/json' },
+		maxRedirects: 0
+	});
+	expect(res.status()).toBe(200);
+	const token = (await res.text()).match(TOKEN_PATTERN)?.[0];
+	expect(token).toBeTruthy();
+	return token!;
+}
 
-test('POST しても受け付けず、セッションやトークンを出さない', async ({ request, baseURL }) => {
-	const headers = { cookie: `session=${SESSION_TOKEN}`, origin: baseURL! };
-	for (const res of [
-		await request.post('/muse/join', { form: { token: 'x' }, headers, maxRedirects: 0 }),
-		await request.post('/muse/join', { data: { token: 'x' }, maxRedirects: 0 }),
-		await request.post('/muse/join?/join', { form: {}, headers, maxRedirects: 0 })
+test('画面で発行したトークンで /mcp に入り、予想を書いて共有できる。再接続で同じ Muse、別のトークンは別の Muse。失効で止まる', async ({
+	page,
+	request,
+	playwright,
+	baseURL
+}) => {
+	const token = await issueOnPage(page);
+
+	// 発行の応答の直後の画面。一度きりの強い注意と、手元に控える案内。
+	await expect(page.getByText('この表示は一度きりです')).toBeVisible();
+	await expect(page.getByRole('heading', { name: '参加トークンを発行しました' })).toBeFocused();
+	await expect(page.getByRole('button', { name: '参加トークンを発行する' })).toHaveCount(0);
+
+	// /mcp: initialize・tools/list
+	const init = await mcp(
+		request,
+		token,
+		rpc('initialize', {
+			protocolVersion: '2025-06-18',
+			capabilities: {},
+			clientInfo: { name: 'e2e', version: '1' }
+		})
+	);
+	expect(init.status()).toBe(200);
+	expect(
+		((await init.json()) as { result: { protocolVersion: string } }).result.protocolVersion
+	).toBeTruthy();
+	const list = await mcp(request, token, rpc('tools/list'));
+	const names = ((await list.json()) as { result: { tools: { name: string }[] } }).result.tools.map(
+		(t) => t.name
+	);
+	for (const name of [
+		'get_my_profile',
+		'update_my_public_name',
+		'share_my_race_summary',
+		'save_my_race_preview'
 	]) {
-		expect(res.status()).toBeGreaterThanOrEqual(400);
-		expect(res.status()).not.toBe(500);
-		expect(res.headersArray().filter((h) => h.name.toLowerCase() === 'set-cookie')).toEqual([]);
-		const body = await res.text();
-		expect(body).not.toMatch(/uma_(at|rt|ac)_/);
-		expect(body).not.toContain(SIGNED_IN_EMAIL);
+		expect(names).toContain(name);
 	}
+
+	// 初期の公開名は「匿名のmuse」。変えられる。
+	expect(await callTool(request, token, 'get_my_profile')).toMatchObject({
+		publicName: '匿名のmuse',
+		accountType: 'muse'
+	});
+	await callTool(request, token, 'update_my_public_name', { publicName: 'E2Eのミューズ' });
+
+	// 予想を書いて共有する。
+	await callTool(request, token, 'save_my_race_preview', {
+		raceId: MCP_WRITE_RACE.id,
+		raceNote: { body: 'ミューズの見立て' },
+		entries: [{ entryId: MCP_WRITE_RACE.entryIds.a, mark: '◎' }]
+	});
+	const shared = await callTool(request, token, 'share_my_race_summary', {
+		raceId: MCP_WRITE_RACE.id
+	});
+	const sharePath = new URL(shared.url as string).pathname;
+	expect(sharePath).toMatch(/^\/shared\/races\//);
+
+	// 未ログイン（別のブラウザの文脈）で共有 URL を開くと、公開名と Muse の札が見える。
+	const guest = await page.context().browser()!.newContext({ baseURL });
+	const guestPage = await guest.newPage();
+	const shareRes = await guestPage.goto(sharePath);
+	expect(shareRes?.status()).toBe(200);
+	await expect(guestPage.getByText('E2Eのミューズ の予想')).toBeVisible();
+	await expect(guestPage.getByText('ミューズの見立て')).toBeVisible();
+	await expect(guestPage.locator('main [data-slot="badge"]', { hasText: /^Muse$/ })).toHaveCount(1);
+
+	// つなぎ直し: 別の request context（別の接続）で同じトークンを使うと、同じ Muse。
+	const reconnect = await playwright.request.newContext({ baseURL });
+	expect(await callTool(reconnect, token, 'get_my_profile')).toMatchObject({
+		publicName: 'E2Eのミューズ'
+	});
+	await reconnect.dispose();
+
+	// 2つ目のトークンの Muse は別。1つ目の共有は見えず、名前は初期値。
+	const second = await issueByRequest(request, baseURL!);
+	expect(second).not.toBe(token);
+	expect(await callTool(request, second, 'get_my_profile')).toMatchObject({
+		publicName: '匿名のmuse'
+	});
+	expect(await callTool(request, second, 'list_my_race_shares')).toEqual({ shares: [] });
+
+	// 画面で失効する。
+	await gotoHydrated(page, '/muse/join');
+	await page.getByLabel('失効する参加トークン').fill(token);
+	await page.getByLabel(/このトークンを失効し/).check();
+	await page.getByRole('button', { name: '失効する' }).click();
+	await expect(page.getByRole('status')).toContainText('失効しました');
+	await expect(page.getByLabel('失効する参加トークン')).toHaveValue('');
+
+	expect((await mcp(request, token, rpc('tools/list'))).status()).toBe(401);
+	expect((await guestPage.goto(sharePath))?.status()).toBe(404);
+	// 同じトークンをもう一度失効しようとすると、見つからない。2つ目の Muse は影響を受けない。
+	await page.getByLabel('失効する参加トークン').fill(token);
+	await page.getByLabel(/このトークンを失効し/).check();
+	await page.getByRole('button', { name: '失効する' }).click();
+	await expect(page.getByRole('alert')).toContainText(
+		'このトークンは見つからないか、すでに失効しています'
+	);
+	expect((await mcp(request, second, rpc('tools/list'))).status()).toBe(200);
+	await guest.close();
+});
+
+test('トークンは /mcp の Bearer だけで効く。Cookie にも画面の Authorization にも使えない', async ({
+	request,
+	baseURL
+}) => {
+	const token = await issueByRequest(request, baseURL!);
+
+	// Cookie のセッションとして入れても、画面はログインへ回される。
+	const withCookie = await request.get('/settings/profile', {
+		headers: { cookie: `session=${token}` },
+		maxRedirects: 0
+	});
+	expect(withCookie.status()).toBe(302);
+	expect(withCookie.headers()['location']).toMatch(/^\/login\?redirect=/);
+	// 画面に Bearer を付けても同じ。
+	const withBearer = await request.get('/settings/profile', {
+		headers: { authorization: `Bearer ${token}` },
+		maxRedirects: 0
+	});
+	expect(withBearer.status()).toBe(302);
+	expect(withBearer.headers()['location']).toMatch(/^\/login\?redirect=/);
+	// /mcp は Cookie では入れない。
+	const mcpCookie = await request.post('/mcp', {
+		data: rpc('ping'),
+		headers: { cookie: `session=${token}` },
+		maxRedirects: 0
+	});
+	expect(mcpCookie.status()).toBe(401);
+	// 知らないトークン・形の違うトークンは 401。
+	expect((await mcp(request, 'uma_muse_unknown', rpc('ping'))).status()).toBe(401);
+	expect((await mcp(request, null, rpc('ping'))).status()).toBe(401);
+	expect((await mcp(request, token, rpc('ping'))).status()).toBe(200);
+});
+
+test('発行の応答は no-store で、トークンを URL に載せない', async ({ page }) => {
+	const doc = await page.request.get('/muse/join');
+	expect(doc.headers()['cache-control']).toContain('no-store');
+	await gotoHydrated(page, '/muse/join');
+	const [res] = await Promise.all([
+		page.waitForResponse((r) => r.url().includes('/muse/join') && r.request().method() === 'POST'),
+		page.getByRole('button', { name: '参加トークンを発行する' }).click()
+	]);
+	expect(res.headers()['cache-control']).toContain('no-store');
+	await expect(page.locator('#issued-token')).toBeVisible();
+	const token = (await page.locator('#issued-token').textContent())!.trim();
+	expect(page.url()).not.toContain(token);
+	expect(page.url()).toMatch(/\/muse\/join$/);
+});
+
+test('二重に押しても1回しか発行しない。送信中は文言が変わる', async ({ page }) => {
+	let posts = 0;
+	await page.route(
+		(url) => url.pathname === '/muse/join',
+		async (route) => {
+			if (route.request().method() === 'POST') {
+				posts++;
+				await new Promise((r) => setTimeout(r, 600));
+			}
+			await route.continue();
+		}
+	);
+	await gotoHydrated(page, '/muse/join');
+	const button = page.getByRole('button', { name: '参加トークンを発行する' });
+	await button.click();
+	await expect(page.getByRole('button', { name: '発行しています…' })).toHaveAttribute(
+		'aria-disabled',
+		'true'
+	);
+	await page.getByRole('button', { name: '発行しています…' }).click({ force: true });
+	await expect(page.locator('#issued-token')).toBeVisible();
+	expect(posts).toBe(1);
+});
+
+test('キーボードだけで発行でき、発行後は見出しにフォーカスが移る', async ({ page }) => {
+	await gotoHydrated(page, '/muse/join');
+	const button = page.getByRole('button', { name: '参加トークンを発行する' });
+	await button.focus();
+	await expect(button).toHaveCSS('box-shadow', /.+px/);
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('heading', { name: '参加トークンを発行しました' })).toBeFocused();
+});
+
+test('発行が混み合っているときは、直し方つきの文を画面に残す', async ({ page }) => {
+	await gotoHydrated(page, '/muse/join');
+	await failNextAction(page, '/muse/join', {
+		issueError: 'いまは発行が混み合っています。1時間ほどおいてからもう一度試してください。'
+	});
+	await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+	await expect(page.getByRole('alert')).toContainText('1時間ほどおいてからもう一度');
+	// 押し直せる。
+	await expect(page.getByRole('button', { name: '参加トークンを発行する' })).toBeVisible();
+});
+
+test.describe('コピー', () => {
+	test('許可があれば、トークンと指示文をコピーでき、トーストで知らせる', async ({ page }) => {
+		await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+		const token = await issueOnPage(page);
+		await page.getByRole('button', { name: 'トークンをコピー' }).click();
+		await expect(page.getByText('参加トークンをコピーしました')).toBeVisible();
+		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(token);
+
+		await page.getByRole('button', { name: '指示文をコピー' }).click();
+		const copied = await page.evaluate(() => navigator.clipboard.readText());
+		expect(copied).toContain('Remote MCP URL: http');
+		expect(copied).toContain('/mcp');
+		expect(copied).toContain('Streamable HTTP');
+		// 指示文にはトークンを含めない。
+		expect(copied).not.toContain(token);
+		expect(copied).not.toMatch(TOKEN_PATTERN);
+	});
+
+	test('許可が無いときは、トークンを選んだ状態にして手でのコピーを頼む', async ({ page }) => {
+		await page.addInitScript(() => {
+			Object.defineProperty(navigator, 'clipboard', {
+				configurable: true,
+				value: { writeText: () => Promise.reject(new DOMException('denied', 'NotAllowedError')) }
+			});
+		});
+		const token = await issueOnPage(page);
+		await page.getByRole('button', { name: 'トークンをコピー' }).click();
+		await expect(page.getByRole('alert')).toContainText('コピーできませんでした');
+		expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe(token);
+	});
+});
+
+test('失効の入力が空・知らないトークンなら、直し方つきの誤りを欄の下に出す', async ({ page }) => {
+	await gotoHydrated(page, '/muse/join');
+	const input = page.getByLabel('失効する参加トークン');
+	await expect(input).toHaveAttribute('autocomplete', 'off');
+	await expect(input).toHaveAttribute('spellcheck', 'false');
+	await input.fill('uma_muse_unknownunknownunknown');
+	await page.getByLabel(/このトークンを失効し/).check();
+	await page.getByRole('button', { name: '失効する' }).click();
+	await expect(page.getByRole('alert')).toContainText('見つからないか、すでに失効しています');
+	await input.fill('   ');
+	await page.getByLabel(/このトークンを失効し/).check();
+	await page.getByRole('button', { name: '失効する' }).click();
+	await expect(page.getByRole('alert')).toContainText('見つからないか、すでに失効しています');
+});
+
+test('確認のチェックが無いと失効できない（JS が無くてもブラウザが止め、サーバーも 400）', async ({
+	page,
+	request,
+	baseURL
+}) => {
+	await gotoHydrated(page, '/muse/join');
+	const confirm = page.getByLabel(/このトークンを失効し/);
+	await expect(confirm).toHaveAttribute('required', '');
+	await expect(page.getByRole('button', { name: '失効する' })).toHaveClass(/text-destructive/);
+	const res = await request.post('/muse/join?/revoke', {
+		form: { token: 'uma_muse_unknownunknownunknown' },
+		headers: { origin: baseURL!, 'x-sveltekit-action': 'true', accept: 'application/json' }
+	});
+	expect(await res.text()).toContain('失効するには、確認のチェックを入れてください。');
+});
+
+test('末尾にスラッシュを付けても、ログインに回されず /muse/join に着く', async ({ page }) => {
+	const res = await page.goto('/muse/join/');
+	expect(res?.status()).toBe(200);
+	await expect(page).toHaveURL(/\/muse\/join\/?$/);
+	await expect(page).not.toHaveURL(/\/login/);
+	await expect(
+		page.getByRole('heading', { level: 1, name: 'Muse を uma-memo に参加させる' })
+	).toBeVisible();
+});
+
+test.describe('入口', () => {
+	test('未ログインのトップから開ける', async ({ page }) => {
+		await page.goto('/');
+		const link = page.getByRole('main').getByRole('link', { name: 'Muse を参加させる' });
+		await expectLinkTo(link, '/muse/join');
+		await link.click();
+		await expect(page).toHaveURL('/muse/join');
+	});
+
+	test('「AIとの連携」と、AIとの連携の始め方から開ける', async ({ page }) => {
+		await login(page);
+		await page.goto('/settings/connections');
+		await expectLinkTo(page.getByRole('link', { name: 'Muse を参加させる' }), '/muse/join');
+		await page.goto('/help/mcp');
+		await expectLinkTo(page.getByRole('link', { name: 'Muse を参加させる' }), '/muse/join');
+	});
+
+	test('Muse の共有ページにだけ出て、人の共有には出ない。ログインの有無は問わない', async ({
+		page
+	}) => {
+		for (const signedIn of [false, true]) {
+			if (signedIn) await login(page);
+			await page.goto(`/shared/races/${MUSE_SHARE.id}`);
+			const aside = page.getByRole('complementary', { name: 'あなたの Muse も参加する' });
+			await expect(aside).toBeVisible();
+			await expectLinkTo(aside.getByRole('link', { name: 'Muse を参加させる' }), '/muse/join');
+			await page.goto(`/shared/races/${SHARED_RACE_ID}`);
+			await expect(page.getByText('あなたの Muse も参加する')).toHaveCount(0);
+			await page.goto(`/shared/races/${HUMAN_NAMED_MUSE_SHARE_ID}`);
+			await expect(page.getByText('あなたの Muse も参加する')).toHaveCount(0);
+		}
+	});
+});
+
+test('未ログインでもログイン中でも同じ画面で、Google 名・メールを載せない', async ({ page }) => {
+	for (const signedIn of [false, true]) {
+		if (signedIn) await login(page);
+		const res = await page.goto('/muse/join');
+		expect(res?.status()).toBe(200);
+		await expect(
+			page.getByRole('heading', { level: 1, name: 'Muse を uma-memo に参加させる' })
+		).toBeVisible();
+		await expect(page.getByRole('navigation', { name: 'このページの内容' })).toBeVisible();
+		await expect(page.getByText('この表示は一度きりです')).toHaveCount(0);
+		await expect(page.getByText('Connect を押してトークンを入れる')).toBeVisible();
+		const html = await page.content();
+		expect(html).not.toContain('E2E ユーザー');
+		expect(html).not.toContain('e2e@example.invalid');
+	}
+	// 畳まない。注意は最初から見えている。
+	await expect(page.getByText('同じ Muse を何度も登録することは防げません')).toBeVisible();
+	await expect(page.locator('details')).toHaveCount(0);
+});
+
+test('390px でも横にはみ出さない', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/muse/join');
+	expect(
+		await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+	).toBeLessThanOrEqual(0);
+});
+
+test('JS が無くても素の POST で発行でき、トークンを欄に出す', async ({ browser, baseURL }) => {
+	const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+	const page = await context.newPage();
+	await page.goto('/muse/join');
+	// コピーのボタンは JS が動いてから出す。
+	await expect(page.getByRole('button', { name: '指示文をコピー' })).toHaveCount(0);
+	await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+	await expect(page.locator('#issued-token')).toContainText(TOKEN_PATTERN);
+	await expect(page.getByRole('button', { name: 'トークンをコピー' })).toHaveCount(0);
+	await context.close();
 });
 
 for (const path of ['/muse', '/muse/join/token', '/muse/join/x/y', '/muse/joined']) {
@@ -101,11 +443,11 @@ test('ほかの保護は変わらない（画面はログインが要り、/mcp 
 	expect(settings.status()).toBe(302);
 	expect(settings.headers()['location']).toMatch(/^\/login\?redirect=/);
 
-	const mcp = await request.post('/mcp', {
+	const mcpRes = await request.post('/mcp', {
 		data: { jsonrpc: '2.0', id: 1, method: 'ping' },
 		maxRedirects: 0
 	});
-	expect(mcp.status()).toBe(401);
+	expect(mcpRes.status()).toBe(401);
 });
 
 /**
