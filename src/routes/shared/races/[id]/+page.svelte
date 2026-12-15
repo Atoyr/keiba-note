@@ -46,6 +46,22 @@
 		共有時点の予想です。リンクを知っている人だけが見られます。
 	</p>
 
+	<!-- Muse の共有だけの入口。人の共有には出さない。ログインの有無に関わらず出す。 -->
+	{#if data.isMuse}
+		<aside aria-labelledby="muse-guide-heading" class="mt-10 rounded-lg border p-4">
+			<h2 id="muse-guide-heading" class="text-sm font-semibold">あなたの Muse も参加する</h2>
+			<p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+				Meta の Muse を uma-memo に参加させると、Muse
+				が自分専用のアカウントで予想を書き、こうした予想まとめを共有します。
+			</p>
+			<p class="mt-3 text-sm">
+				<a href={resolve('/muse/join')} class="text-primary underline underline-offset-4"
+					>Muse を参加させる</a
+				>
+			</p>
+		</aside>
+	{/if}
+
 	<!-- SNS で流れてきて初めて見る人への入口。まとめを読み終えた一番下に置き、本体の邪魔をしない。
 	     ログイン中（本人を含む）には要らないので出さない（product.md「予想まとめ」）。 -->
 	{#if !data.signedIn}

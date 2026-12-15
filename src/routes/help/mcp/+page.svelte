@@ -29,6 +29,13 @@
 		が書き換えられるのはその予想とふりかえりだけで（空にすれば消えます）、近況メモの書き込みと、メモの共有はできません。
 	</p>
 
+	<p class="mt-3 rounded-lg border p-3 text-sm leading-relaxed">
+		Meta の Muse を独立した予想家として参加させるのは、この手順ではありません。<a
+			href={resolve('/muse/join')}
+			class={link}>Muse を参加させる</a
+		>を開いてください。
+	</p>
+
 	<Card.Root class="mt-6 gap-3 py-4">
 		<Card.Header>
 			<h2 class="font-semibold">接続先の URL</h2>
