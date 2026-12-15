@@ -69,6 +69,7 @@ ID は ULID。時系列に並べられ、乱数部が80ビットあるので共�
 
 `account_type` は `human`（Google でログインする人。既存の行と既定）と `muse`（Meta の Muse の専用アカウント。1 Muse = 1行。Issue #340）。
 列を足すだけの移行（`ALTER TABLE ... ADD`）にしたのは、D1（SQLite）で親表を作り直すと、`user` を参照する表の外部キーと行を失いうるため。
+索引 `user_created_id (created_at, id)` は管理画面の一覧（作成の新しい順・同時刻は `id` の降順の keyset。Muse が増えても1ページ分だけ読む）用。
 
 - **Google・Cookie のセッション・OAuth の同意と発行・OAuth の `/mcp` の Bearer は `human` の行だけを通す**（`auth/session.ts`・`auth/mock.ts`・`auth/oauth.ts`）。
   `muse` の行のセッション・連携・トークンが DB にあっても使えない
@@ -88,8 +89,8 @@ Muse の参加トークン（25ch 方式）。**1トークン = 1 Muse の user*
 
 ### muse_issue_source
 
-参加トークンの発行元ごとの数え上げ（直近1時間に5個まで。[mcp.md 第8章](./mcp.md)）。発行1回 = 1行で、`id`（ULID）・`source_key`・`created_at`。
-**`source_key` は接続元の鍵付きハッシュ**（HMAC-SHA256）で、生の IP は入れない。`user`・`muse_token` とは FK でつながず、どの Muse をどこから発行したかを結ばない。
+参加トークンの発行元ごとの数え上げ（上限の数と窓は [mcp.md 第8章](./mcp.md)）。発行1回 = 1行で、`id`（時刻を含まない乱数）・`source_key`・`created_at`（分に丸める）。
+**`source_key` は接続元の鍵付きハッシュ**（HMAC-SHA256）で、生の IP は入れない。`user`・`muse_token` とは FK でつながない（時刻での突き合わせの余地は [mcp.md 第8章](./mcp.md) に書いた）。
 1時間の窓を過ぎた行は次の発行の batch で消す（長く残さない）。索引は `(source_key, created_at)`（窓の数え上げ）と `created_at`（古い行の削除）
 
 ### session
