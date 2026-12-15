@@ -10,7 +10,7 @@ import { appEnv } from '#lib/server/platform.ts';
 import { entriesFetchBlocker, listUpcomingRaces } from '#lib/server/services/entries-fetch.ts';
 import { listWeeklyMcpUsage, resetMcpUsage } from '#lib/server/services/mcp-usage.ts';
 import { getRace } from '#lib/server/services/races.ts';
-import { freezeUser, listUsersForAdmin } from '#lib/server/services/users.ts';
+import { freezeUser, listUsersForAdmin, type UserListType } from '#lib/server/services/users.ts';
 import { ctxAdmin } from '#lib/server/util.ts';
 import { addDays, currentWeek, todayJst } from '#lib/utils/date.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -33,14 +33,33 @@ const dispatchConfig = () => ({
 	repository: appEnv().GITHUB_REPOSITORY
 });
 
-export const load: PageServerLoad = async ({ locals }) => {
+const USER_TYPES: readonly UserListType[] = ['all', 'human', 'muse'];
+
+/**
+ * 一覧の絞り込みとページ送りの位置を URL から読む。**不正な値は無視して1ページ目にする**
+ * （400 にしない。手で URL をいじっても画面が壊れない）。位置は ID と時刻の両方がそろったときだけ。
+ */
+function readUserListQuery(params: URLSearchParams) {
+	const t = params.get('type');
+	const type = USER_TYPES.find((x) => x === t) ?? 'all';
+	const at = params.get('beforeAt');
+	const id = params.get('beforeId');
+	const beforeAt = at !== null && /^\d{1,15}$/.test(at) ? Number(at) : null;
+	const beforeId = id !== null && id.length >= 1 && id.length <= 100 ? id : null;
+	const before =
+		beforeAt !== null && beforeId !== null ? { createdAt: beforeAt, id: beforeId } : null;
+	return { type, before };
+}
+
+export const load: PageServerLoad = async ({ locals, url }) => {
 	const { db } = ctxAdmin(locals);
+	const { type, before } = readUserListQuery(url.searchParams);
 	const today = todayJst();
 
 	// 出すのはアカウントの素性と、AI の連携（MCP）の今週の利用量（%）だけ。メモの件数すら出さない
 	// （本文を見せなくても「何か書いている」ことは漏れる）。利用量はリセットの要否を決めるために出す。
-	const [users, races, mcpWeekly] = await Promise.all([
-		listUsersForAdmin(db),
+	const [{ users, next }, races, mcpWeekly] = await Promise.all([
+		listUsersForAdmin(db, { type, before }),
 		listUpcomingRaces(db, { from: today, to: addDays(today, UPCOMING_DAYS - 1) }),
 		listWeeklyMcpUsage(db)
 	]);
@@ -50,6 +69,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 		races.map((r) => r.date)
 	).end;
 	return {
+		userFilter: { type, hasCursor: before !== null },
+		nextCursor: next ? { beforeAt: next.createdAt, beforeId: next.id } : null,
 		users: users.map((u) => {
 			// 今週の行があるユーザーだけ出す（1回でも使っていれば、% が 0 でもリセットできるように）。
 			const w = mcpWeekly.get(u.id);

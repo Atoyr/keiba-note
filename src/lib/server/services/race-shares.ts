@@ -1,5 +1,6 @@
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { ulid } from 'ulidx';
+import { MUSE_DEFAULT_NAME } from '#lib/server/auth/muse.ts';
 import type { Db } from '#lib/server/db/index.ts';
 import { horse, note, raceEntry, raceShare, user } from '#lib/server/db/schema.ts';
 import { raceMeeting, raceSpec } from '#lib/utils/race-heading.ts';
@@ -106,13 +107,20 @@ export async function revokeRaceShare(db: Db, raceId: string, viewerId: string) 
 		.where(and(eq(raceShare.raceId, raceId), eq(raceShare.authorId, viewerId)));
 }
 
-/** 公開の読みは共有用コピーだけ。アカウントの識別子・Google名・画像・メールは選ばない。 */
+/**
+ * 公開の読みは共有用コピーだけ。アカウントの識別子・Google名・画像・メールは選ばない。
+ *
+ * `isMuse` は書いた人の種別（`user.account_type`）が Muse かどうかの真偽だけ（Issue #340 T5）。公開名に「Muse」と
+ * 書いた人では立たない。本人性を確かめたという意味は持たない（種別の表示だけ）。
+ * 公開名が未設定なら、人は「匿名」、Muse は「匿名のmuse」。
+ */
 export async function getSharedRaceSummary(db: Db, shareId: string) {
 	const [row] = await db
 		.select({
 			content: raceShare.content,
 			updatedAt: raceShare.updatedAt,
-			authorName: sql<string>`coalesce(${user.publicName}, '匿名')`
+			authorName: sql<string>`coalesce(${user.publicName}, case when ${user.accountType} = 'muse' then ${MUSE_DEFAULT_NAME} else '匿名' end)`,
+			isMuse: sql<boolean>`${user.accountType} = 'muse'`.mapWith(Boolean)
 		})
 		.from(raceShare)
 		.innerJoin(user, eq(raceShare.authorId, user.id))

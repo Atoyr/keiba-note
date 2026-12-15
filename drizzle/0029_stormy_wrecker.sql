@@ -1,0 +1,1 @@
+ALTER TABLE `user` ADD `account_type` text DEFAULT 'human' NOT NULL;

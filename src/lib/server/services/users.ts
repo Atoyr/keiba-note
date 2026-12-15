@@ -1,4 +1,4 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, lt, or } from 'drizzle-orm';
 import type { Db } from '#lib/server/db/index.ts';
 import { note, oauthGrant, session, user } from '#lib/server/db/schema.ts';
 
@@ -7,23 +7,51 @@ import { note, oauthGrant, session, user } from '#lib/server/db/schema.ts';
  * **権限は見ない**（呼ぶルートが ctxAdmin と「自分自身は凍結できない」を確かめる。api.md 第5章のマスタの書き込みと同じ流儀）。
  */
 
+export type UserListType = 'all' | 'human' | 'muse';
+/** 一覧のページ送りの位置。直前のページの最後の行（作成時刻と ID）。 */
+export type UserListCursor = { createdAt: number; id: string };
+
 /**
  * 一覧に出すのはアカウントの素性だけ。メモの件数すら出さない
- * （本文を見せなくても「何か書いている」ことは漏れる）。作成の新しい順。
+ * （本文を見せなくても「何か書いている」ことは漏れる）。
+ *
+ * 作成の新しい順に、同時刻は ID の降順で一意に並べ、`before`（直前のページの最後の行）より後ろを `limit` 件返す
+ * （keyset。OFFSET は使わない）。`next` は続きがあるときだけ入る。種別（`type`）で絞れる。
+ * 並べ替えと keyset は `user_created_id`（created_at, id）の索引で引く（Muse が増えても全件を並べ直さない）。
  */
-export function listUsersForAdmin(db: Db, limit = 200) {
-	return db
+export async function listUsersForAdmin(
+	db: Db,
+	opts: { type?: UserListType; before?: UserListCursor | null; limit?: number } = {}
+) {
+	const { type = 'all', before = null, limit = 200 } = opts;
+	const where = and(
+		type === 'all' ? undefined : eq(user.accountType, type),
+		before
+			? or(
+					lt(user.createdAt, before.createdAt),
+					and(eq(user.createdAt, before.createdAt), lt(user.id, before.id))
+				)
+			: undefined
+	);
+	const rows = await db
 		.select({
 			id: user.id,
 			email: user.email,
 			displayName: user.displayName,
 			role: user.role,
+			accountType: user.accountType,
 			deletedAt: user.deletedAt,
 			createdAt: user.createdAt
 		})
 		.from(user)
-		.orderBy(desc(user.createdAt))
-		.limit(limit);
+		.where(where)
+		.orderBy(desc(user.createdAt), desc(user.id))
+		.limit(limit + 1);
+	const users = rows.slice(0, limit);
+	const last = users.at(-1);
+	const next: UserListCursor | null =
+		rows.length > limit && last ? { createdAt: last.createdAt, id: last.id } : null;
+	return { users, next };
 }
 
 /**

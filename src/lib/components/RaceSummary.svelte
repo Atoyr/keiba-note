@@ -7,11 +7,19 @@
 	import TagBadges from '#lib/components/TagBadges.svelte';
 	import { hasResolvedFlow } from '#lib/utils/race-flow.ts';
 	import { orderedSummaryRows, type RaceSummary } from '#lib/utils/race-summary.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
 	let {
 		summary,
 		authorName,
+		isMuse = false,
 		actions
-	}: { summary: RaceSummary; authorName: string; actions?: Snippet } = $props();
+	}: {
+		summary: RaceSummary;
+		authorName: string;
+		/** 書いた人が Muse の専用アカウントか（共有ページだけが渡す）。種別の印で、本人確認済みの意味は無い。 */
+		isMuse?: boolean;
+		actions?: Snippet;
+	} = $props();
 	const rows = $derived(orderedSummaryRows(summary.rows));
 </script>
 
@@ -22,7 +30,10 @@
 			{#if actions}<div class="flex shrink-0 items-center gap-2">{@render actions()}</div>{/if}
 		</div>
 		<RaceHeading {...summary.race} />
-		<p class="mt-3 text-sm text-muted-foreground">{authorName} の予想</p>
+		<p class="mt-3 text-sm wrap-anywhere text-muted-foreground">
+			{authorName} の予想{#if isMuse}
+				<Badge variant="outline" class="ml-1.5 align-middle">Muse</Badge>{/if}
+		</p>
 	</div>
 	{#if summary.body}
 		<section aria-labelledby="summary-outlook" class="rounded-lg border p-4">

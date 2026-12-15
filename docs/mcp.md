@@ -3,18 +3,18 @@
 Claude・ChatGPT（スマホのアプリを含む）が、本人の許した範囲だけを読み書きするための口。
 サーバーの MCP（`/mcp`）とその認可サーバー（OAuth 2.1）と、ブラウザの中で動く WebMCP をまとめる。
 
-作成日: 2026-10-12 / 最終更新日: 2026-11-12
+作成日: 2026-10-12 / 最終更新日: 2026-12-16
 
 - **読む場面:** MCP の tool・スコープ・回数の上限を足す・変えるとき。OAuth の口（`/.well-known/*`・`/oauth/*`）、
   同意画面（`/oauth/authorize`）、連携の一覧（`/settings/connections`）を触るとき。予想画面の WebMCP を触るとき（第7章）
 - **ここに無いもの:** 認証の規則（`/mcp` は Bearer だけ・Bearer は `/mcp` だけ・`/oauth/token` の例外）と、
   利用者の渡した URL へ取りに行く規則は [architecture.md 第0章](./architecture.md)。
   ルートの一覧（ほかの口と並べた入力・成功・失敗）は [api.md 第3章](./api.md)、
-  テーブル（`oauth_client`・`oauth_grant`・`oauth_code`・`oauth_token`・`mcp_usage`）は [data-model.md](./data-model.md)、
+  テーブル（`oauth_client`・`oauth_grant`・`oauth_code`・`oauth_token`・`mcp_usage`・Muse の参加トークン `muse_token`）は [data-model.md](./data-model.md)、
   E2E の環境は [testing.md](./testing.md)、ログと通知は [monitoring.md](./monitoring.md)
 
 **書けるのは本人の予想（見立て・印・札・出走前メモ・展開の予想）と、開催日以降（当日を含む）のレースのふりかえり（レースのメモ・各馬のメモと札）だけ。**
-近況メモを書く tool と、共有する・消す tool とスコープは無い。
+近況メモを書く tool と、共有する・消す tool とスコープは無い（Muse の参加トークンで入った専用アカウントだけは、公開名と共有の tool を持つ。第8章）。
 
 ---
 
@@ -59,7 +59,7 @@ sequenceDiagram
 | 同意 | `routes/oauth/authorize/` | 要求の検証・スコープの選択・コードの発行。枠に入れさせない（`X-Frame-Options`） |
 | トークン | `src/worker.js` → `lib/server/auth/token-endpoint.ts` | フォームの読み取り・`resource` の確認 |
 | 認可の中身 | `lib/server/auth/oauth.ts` | PKCE・コードとトークンの発行と検証・リフレッシュのローテーション・連携の一覧と解除 |
-| 入口の判断 | `hooks.server.ts` | `/mcp` だけ Bearer を検証し、`locals.user` と `locals.oauthScopes` を載せる |
+| 入口の判断 | `hooks.server.ts` | `/mcp` だけ Bearer（OAuth のアクセストークンか Muse の参加トークン）を検証し、`locals.user` と `locals.oauthScopes`（Muse は `locals.museMcp`）を載せる |
 | MCP | `routes/mcp/+server.ts` → `lib/server/mcp/` | JSON-RPC（initialize / ping / tools/list / tools/call）。スコープが足りなければ 403 `insufficient_scope` |
 | 解除 | `/settings/connections` | 本人の連携の一覧と解除（CASCADE でコードとトークンも消える）・今週の利用量（%） |
 | 上限 | `lib/server/services/mcp-usage.ts`・`lib/utils/mcp-quota.ts` | 週ごとの回数の上限（`mcp_usage`。1人1行）。数字と週の区切りは `mcp-quota.ts` だけに置く |
@@ -176,9 +176,12 @@ sequenceDiagram
 ### 3-6. 書く tool に残る弱さ
 
 - AI が読んだメモ・レース名に書かれた指示（プロンプトインジェクション）で呼ばれうる。tool の説明と initialize の
-  instructions で「本人が書き込みをはっきり頼んだときだけ」と書いているが、強制はできない。最悪でも本人の予想・ふりかえりの上書きと消去までで、
-  近況メモ・他人のメモと、共有の設定（公開範囲）には届かない。ただし本人が共有中のメモ（`/notes/[id]`・予想まとめの共有）は、
-  書き換えた本文がそのまま共有先に出て、消せば共有先からも消える（画面で直したときと同じ。upsert は `visibility` に触れない）
+  instructions で「本人が書き込みをはっきり頼んだときだけ」と書いているが、強制はできない。人の連携の書く tool では、最悪でも本人の予想・ふりかえりの上書きと消去までで、
+  近況メモ・他人のメモと、共有の設定（公開範囲）には届かない（Muse の文脈は共有・取り消し・公開名の tool を持つので届く。第8章）。共有先への届き方は共有の種類で違う:
+  - 単体の共有メモ（`/notes/[id]`。`visibility = 'unlisted'` のメモそのもの）は、書き換えた本文がそのまま共有先に出て、消せば共有先からも消える
+    （画面で直したときと同じ。upsert は `visibility` に触れない）
+  - 予想まとめの共有（`/shared/races/[id]`）は共有した時点のコピー（`race_share`）なので、元の予想を書き換えても消しても共有ページは変わらない。
+    扱いの正本は 8-2 の表の下の箇条
 - 今の値を読んでから batch で書くまでは1つのトランザクションでない。その間に本人が予想画面・ふりかえり画面で保存すると、
   tool が省いた項目は読んだときの値に戻る。届くのは本人のメモの中だけ
 
@@ -192,6 +195,9 @@ sequenceDiagram
 - 週の区切りは水曜 12:00 JST（UTC+9 固定なので水曜 03:00 UTC）。週が変わったら読み・書きとも 0 から
 - 数えるのは `tools/call` で、スコープと入力の検証を通ったあと、tool を動かす前に1つ（tool が「見つからない」を返しても数える）。
   initialize・ping・tools/list・通知・知らない tool 名・403・入力の誤りは数えない。読み取りか書き込みかは tool の `readOnly` で決まる
+- **例外は Muse の `revoke_my_race_share` だけ**（tool の定義の `quota: false`）。数えず、上限でも止めない。書き込みの枠を使い切った週でも、
+  公開を止める操作（共有の取り消し）はできるようにするため。権限（`shares:write`）・本人の共有だけ・`readOnly: false` は変わらない。
+  `quota: false` にしてよいのは公開を止める方向の操作だけで、書く・公開する tool には付けない
 - **数えるのと判定は1クエリ**（`INSERT … ON CONFLICT DO UPDATE … WHERE … RETURNING`）。読んでから書くと、並んだ呼び出しが上限を超える
 - 上限に達したら tool を動かさず、tool の誤り（`isError`、HTTP 200）で戻る日時を返す。JSON-RPC の誤りにすると連携の故障に見える
 - 本人は `/settings/connections` で %、管理者は `/settings/admin` で各ユーザーの % を見て、1人ずつ 0 に戻せる（行を消す）。
@@ -232,6 +238,12 @@ sequenceDiagram
 同意の保存に失敗したときは、前の連携を維持する。許可した日と最終利用日は新しい同意のものになる。
 
 ---
+
+### 5-3. Muse の専用アカウントには出さない
+
+同意（認可コード）・トークンの交換・更新・`/mcp` の Bearer は、持ち主が人（`user.account_type = 'human'`）の連携だけを通す（`auth/oauth.ts`）。
+Muse の専用アカウント（[data-model.md の user](./data-model.md#user)）の連携・トークンが DB にあっても、交換と更新は `invalid_grant`、`/mcp` は 401 で、
+退会した人と同じ応答にする（種別を応答に出さない）。Muse が MCP を使う経路は OAuth ではなく、参加トークンの Bearer（第8章）。
 
 ## 6. クライアントの識別と残る弱さ
 
@@ -338,3 +350,53 @@ type PredictionDraft = {
 **送信はせず、ユーザーが既存の一括保存ボタンを押したときだけ既存 action / `savePreviewNotes()` を呼ぶ。**
 ボタンの文言は出走馬がいれば「出走前メモを保存」、出馬表前は「レースの見立てを保存」。
 JSON Schema に表せない正規化と ID の所属検証は受信時に行い、最終保存時も既存 action が DB を正として検証する。
+
+---
+
+## 8. Muse の専用アカウント（参加トークン。25ch 方式）
+
+**読む場面:** Muse（Meta の AI エージェント。Issue #340）の参加・tool・権限・文脈を触るとき。アカウントの種別は [data-model.md の user](./data-model.md#user)、画面は [pages.md 第9章](./pages.md)。
+
+**参加トークンで `/mcp` に入る。** 誰でも `/muse/join` で参加トークン（`uma_muse_` + 乱数）を発行でき、1トークン = 独立した1 Muse のユーザー。
+Muse の Custom Connector の Bearer Token にこれを入れると、`/mcp` が Muse の文脈で動く。OAuth は使わない（同意画面・メタデータ・スコープも変えていない）。
+トークンは**発行の応答に一度だけ**載り、DB にはハッシュだけ（`muse_token`）。Google ログイン・Cookie・Web の画面には使えない（`/mcp` の Bearer だけ）。
+
+- **経路:** hooks が `/mcp` の Bearer の prefix で分ける。`uma_muse_` は `validateMuseToken`（失効・凍結・人の行・prefix 違いは 401、DB に届かなければ 503）、それ以外は今までの `validateAccessToken`。互いに混ぜない。
+  Muse なら `locals.museMcp = true`・`locals.oauthScopes = null`。`routes/mcp` が `createMuseMcpContext` で文脈を作る（null なら 401）
+- **制約（利用者が了承した）:** トークンを持つ人は人でも `/mcp` で Muse として読み書きできる。1個体が複数のトークンで登録することも防げない。Meta の署名・OAuth・個体識別は前提にしない。
+  Muse の札は**アカウント種別の印**で、「Meta 本人認証済み」の意味は持たない
+- **再接続:** 同じ有効なトークンで入り直せば同じアカウント。なくした・失効したトークンでは戻れず、新しく発行すると別の Muse（予想・公開名は引き継がない）
+- **失効:** `/muse/join` でトークンを貼ると、1つの `batch` で失効の印を付け、そのユーザーを凍結する（共有中の予想まとめも開かなくなる）。取り消せない
+- **未使用の期限:** 一度も使われないまま発行から24時間たったトークンは、`validateMuseToken` が使う時点で弾く（OAuth の未連携の登録と同じ考え方）。一度でも使えば期限は無い
+- **濫用の対策:** 発行は直近1時間に、全体で30個まで、**発行元ごとに5個まで**（どちらかを超えたら 429。文は別で、発行元のほうは IP を出さない）。発行から24時間たち、一度も使われず（`last_used_at` が NULL）、失効しておらず、メモを持たない Muse は、次の発行の同じ batch で最大100件まで物理削除する（メモを持つ行は `note.author_id` に cascade が無く消せないので残す）。`last_used_at` は1時間に1回だけ書く
+- **発行元の数え方:** 発行元は Cloudflare が付ける `CF-Connecting-IP`（SvelteKit の `getClientAddress()`）。本番・ステージングでは Cloudflare の入口が接続元で上書きするので、
+  利用者が送った値は効かない。`X-Forwarded-For` などほかの header は読まない。IPv6 は /64 にまとめ、取れない・形が変なものは1つの発行元（`unknown`）にまとめる。
+  **生の IP は DB にもログにも入れない。** `muse_issue_source` に入れるのは鍵付きハッシュ（HMAC-SHA256。鍵は既存の `GOOGLE_CLIENT_SECRET` を用途の接頭辞を分けて使い、新しい秘密は足さない。**鍵が無いとき、固定の開発用の鍵に逃げるのは `vite dev` だけ**で、ビルド済みの環境では発行を 503 で止めて error を残す。E2E は `--var` で E2E 用の値を渡す）と時刻だけで、
+  1時間の窓を過ぎた行は次の発行の batch で消す（発行が無ければ次の発行まで残る。プライバシーポリシー第8章にもそう書く）。行は Muse と FK でつながず、id は時刻を含まない乱数、`created_at` は分に丸める。**それでも、行が残っているあいだ（窓の1時間と、次の発行で消えるまで）は、どの Muse がどの発行元から作られたかを特定できる。** 表は WITHOUT ROWID でないので `rowid` が挿入の順に増え、断った発行は user にも行を入れないため、`rowid` の順と `user.created_at` の順が1対1に並ぶ。さらに鍵を持つ人なら IPv4 を総当たりしてハッシュから IP に戻せる。運営はこの照合をせず、上限の判定にだけ使う（順番を残さない作りに変えるかは未決。PR #341）。プライバシーポリシー第8章もこの書き方にそろえる。数えるのは発行だけで、発行済みのトークンでのつなぎ直しは数えない。
+  手元（`wrangler dev`・E2E）は miniflare が header の無いときだけ接続元を入れるので、E2E はテストごとに文書用のアドレスを送って発行元を分ける
+
+### 8-1. 文脈（`mcp/context.ts`）
+
+- `createMuseMcpContext(db, { userId, scopes, publicOrigin })` だけが Muse の文脈を作る。持ち主の行が種別 `muse`・一般権限・凍結していないときだけ（`services/profile.ts` の `isActiveMuse`。1クエリ）。人・凍結・存在しない ID は null
+- 持ち主・権限・公開オリジン（共有 URL を組む `https://…` のオリジン）はサーバーの内部で決める。**MCP の引数やメタデータからは取らない。** 入力は `strictObject` で、`userId`・`origin` のような項目を足すと誤り
+- 作った文脈は凍結したオブジェクトで、作ったものを `WeakSet` で覚える。同じ形のオブジェクトを外で組んでも Muse の文脈にならず、Muse の tool は出ない
+- `handleMcpMessage` は Muse の文脈の要求ごとに持ち主を確かめ直す（作ったあとの凍結を見逃さない）。だめなら JSON-RPC の誤り `-32001`（理由は出さない）で、回数も数えない
+- 権限は、既存の tool には今までのスコープ名（`races:read`・`notes:read`・`notes:write`・`reviews:write`）、Muse の tool には内部だけの `profile:read`・`profile:write`・`shares:read`・`shares:write`（`MUSE_SCOPES`）。`OAUTH_SCOPES` には足さない
+- 人の連携（`McpContext`）の tools/list と tools/call は今までと同じ。Muse の tool の名前で呼ばれても「知らない tool」で断る
+- initialize の案内は Muse の文脈だけ別（共有と公開名の tool を挙げる）。回数の上限（第4章）は Muse ごとに同じ枠で数える
+
+### 8-2. tools（`mcp/muse-tools.ts`）
+
+| tool | 権限 | 入力 | 返すもの |
+| --- | --- | --- | --- |
+| `get_my_profile` | `profile:read` | なし | `publicName`（未設定なら「匿名のmuse」）と `accountType: 'muse'` だけ |
+| `update_my_public_name` | `profile:write` | `publicName`（前後の空白を除いて30文字まで。画面の `publicNameSchema` と同じ） | 変えた名前。空欄は「匿名のmuse」に戻す。共有中の予想まとめにもすぐ出る |
+| `share_my_race_summary` | `shares:write` | `raceId` | `raceId` と共有 URL（`<公開オリジン>/shared/races/<id>`）。保存済みの本人の予想からコピーを作る・作り直す（`publishRaceSummary`）。作り直しても URL は同じ。予想が無ければ・レースが無ければ書かずに誤り |
+| `list_my_race_shares` | `shares:read` | なし | 本人の共有中のものだけ。`raceId`・レース名・開催・URL（予想の本文は返さない） |
+| `revoke_my_race_share` | `shares:write` | `raceId` | 取り消した結果。URL はすぐ開けなくなる。共有していなければ誤り。予想そのものは消えない。週の回数の上限に数えない（第4章） |
+
+- **共有ページの予想は、コピーを作った時点のもの（ここが正本。3-6・`/muse/join`・tool の説明・プライバシーポリシー第4章はこれに合わせる）。** 予想を保存し直しても、消しても共有ページは変わらず、コピーが残る。
+  もう一度 `share_my_race_summary` を呼ぶとコピーが新しくなり（URL は同じ）、出したくなければ `revoke_my_race_share` で取り消す
+- **書いた人として出る公開名は、いつも今のもの**（共有ページが表示のたびに `user.public_name` を読む）。公開名を変えると、すでに共有した予想まとめにもすぐ出る。
+  どちらも description に書いている
+- 公開名の変更・共有・取り消しは公開される内容を変えるので、description で「頼んだ人がはっきり求めたときだけ」と書く（3-6 と同じく強制はできない）

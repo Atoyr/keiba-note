@@ -1,0 +1,1 @@
+CREATE INDEX `user_created_id` ON `user` (`created_at`,`id`);

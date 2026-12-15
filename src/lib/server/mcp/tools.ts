@@ -1,7 +1,6 @@
 import { toJsonSchema } from '@valibot/to-json-schema';
 import * as v from 'valibot';
 import { bodySchema, MARKS, NOTE_TAGS } from '#lib/schemas/note.ts';
-import type { OAuthScope } from '#lib/schemas/oauth.ts';
 import { MAX_ENTRIES } from '#lib/schemas/race.ts';
 import {
 	emptyFlow,
@@ -36,6 +35,7 @@ import {
 } from '#lib/server/services/races.ts';
 import { isUpcoming, todayJst } from '#lib/utils/date.ts';
 import { popularityByNumber } from '#lib/utils/odds.ts';
+import type { McpScope } from './context';
 
 /**
  * MCP の tools。**サービス層を呼ぶだけ。** SQL も認可の判断もここには無い。
@@ -49,20 +49,26 @@ import { popularityByNumber } from '#lib/utils/odds.ts';
  * - `scope` が無いトークンには tools/list にも出さず、呼ばれても断る（`protocol.ts`）
  */
 
-type ToolContext = { db: Db; viewerId: string; scopes: readonly OAuthScope[] };
+type ToolContext = { db: Db; viewerId: string; scopes: readonly McpScope[] };
 
 /** 実行の結果。`notFound` は tool の誤り（isError）として返す。 */
 export type ToolResult = { ok: true; data: unknown } | { ok: false; message: string };
 
-type Tool<S extends v.GenericSchema> = {
+/** tool の定義。Muse 専用の tool（`muse-tools.ts`）は `C` に公開オリジンを持つ文脈を使う。 */
+export type Tool<S extends v.GenericSchema, C = ToolContext> = {
 	name: string;
 	title: string;
 	description: string;
-	scope: OAuthScope;
+	scope: McpScope;
 	/** 書く tool だけ false。tools/list の `readOnlyHint` になり、クライアントが実行の前に確かめる目安になる。 */
 	readOnly: boolean;
+	/**
+	 * 週ごとの回数に数えるか（既定は数える）。false は「数えず、上限でも止めない」。
+	 * **false にしてよいのは、公開を止める方向の操作だけ**（上限で取り消せないと、漏らしたくない共有を止められない）。
+	 */
+	quota?: boolean;
 	input: S;
-	run: (ctx: ToolContext, input: v.InferOutput<S>) => Promise<ToolResult>;
+	run: (ctx: C, input: v.InferOutput<S>) => Promise<ToolResult>;
 };
 
 const tool = <S extends v.GenericSchema>(t: Tool<S>) => t;
@@ -766,7 +772,9 @@ export const TOOLS = [
 export type ToolName = (typeof TOOLS)[number]['name'];
 
 /** tools/list に載せる形。入力の JSON Schema は Valibot から作り、二重に持たない。 */
-export function describeTool(t: (typeof TOOLS)[number]) {
+export function describeTool(
+	t: Pick<Tool<v.GenericSchema>, 'name' | 'title' | 'description' | 'input' | 'readOnly'>
+) {
 	return {
 		name: t.name,
 		title: t.title,

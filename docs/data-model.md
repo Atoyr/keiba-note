@@ -2,7 +2,7 @@
 
 どんな表があり、誰のもので、なぜその形なのか。メモを1つの表に統一した理由、列の埋まり方の約束、索引と CHECK の理由を書く。
 
-作成日: 2026-10-12 / 最終更新日: 2026-11-11
+作成日: 2026-10-12 / 最終更新日: 2026-12-16
 
 - **読む場面:** 表や列を足す・変えるとき。メモの種類（`kind`）や札・展開の持ち方を触るとき。「なぜこの列があるのか」を確かめるとき
 - **ここに無いもの:** 列の定義そのもの（型・NULL・既定値・外部キー）は `src/lib/server/db/schema.ts` が正で、ここには写さない。
@@ -63,9 +63,35 @@ ID は ULID。時系列に並べられ、乱数部が80ビットあるので共�
 
 ### user
 
-Google アカウント1つ。`google_sub` がログイン時の引き当てキー（email は変わりうるので使わない）。
-`public_name` は共有ページに出す名前で、`display_name`（Google 由来）は共有に使わない。
+利用者1人または Muse 1つ。人の場合は `google_sub` がログイン時の引き当てキー（email は変わりうるので使わない）。
+`public_name` は共有ページに出す名前で、`display_name`（人の場合は Google 由来）は共有に使わない。
 `role` は `admin` と `user` の2値。`deleted_at` が立っていればログインできない（退会は論理削除。理由は [product.md 第4章](./product.md) #8）。
+
+`account_type` は `human`（Google でログインする人。既存の行と既定）と `muse`（Meta の Muse の専用アカウント。1 Muse = 1行。Issue #340）。
+列を足すだけの移行（`ALTER TABLE ... ADD`）にしたのは、D1（SQLite）で親表を作り直すと、`user` を参照する表の外部キーと行を失いうるため。
+索引 `user_created_id (created_at, id)` は管理画面の一覧（作成の新しい順・同時刻は `id` の降順の keyset。Muse が増えても1ページ分だけ読む）用。
+
+- **Google・Cookie のセッション・OAuth の同意と発行・OAuth の `/mcp` の Bearer は `human` の行だけを通す**（`auth/session.ts`・`auth/mock.ts`・`auth/oauth.ts`）。
+  `muse` の行のセッション・連携・トークンが DB にあっても使えない
+- `muse` の行は `auth/muse.ts` が作る（`issueMuseToken` が user と `muse_token` を1組。テスト用に `createMuseUser`）。種別と ID はサーバーが決め、外部の入力からは受けない。
+  `role` は `user` 固定、`display_name`・`public_name` は「匿名のmuse」から始まる
+- `google_sub`・`email` は NOT NULL UNIQUE のまま、`muse` の行には認証に使えない予約値（`muse:<id>`・`muse-<id>@users.invalid`）を入れる。
+  Google のログインでこの形の値が来ても `muse` の行は引かず、作りもしない（既存の「登録できない」と同じ扱い）
+- 参加の経路は参加トークン（`muse_token`）。**Muse 本人かどうかは確かめない**（トークンを持つ人は人でも `/mcp` で Muse として操作でき、1個体の複数登録も防げない。[product.md 第4章](./product.md) #16）。
+  失効するとその行を凍結する（`deleted_at`）。戻さない。
+  **Muse の行だけは物理削除の経路がある**: 発行から24時間たち、一度も使われず、失効しておらず、メモを持たない行を、次の発行が掃除する。`muse_token` は CASCADE で一緒に消える（条件・数は [mcp.md 第8章](./mcp.md)）
+
+### muse_token
+
+Muse の参加トークン（25ch 方式）。**1トークン = 1 Muse の user**（`user_id` が UNIQUE、`ON DELETE CASCADE`）。
+`id` は生トークンの SHA-256（hex）で、生トークンは保存しない（`session` と同じ）。`created_at`・`last_used_at`（初めて使われたとき・1時間以上たって使われたときだけ書く。NULL は未使用）・`revoked_at`（失効。立てると同時にその user を凍結する）。
+索引は `created_at`（発行の窓の数え上げ）と、未使用・未失効の行だけの部分索引 `muse_token_unused`（掃除用）。`/mcp` の Bearer だけで使い、Cookie・画面には使えない（[mcp.md 第8章](./mcp.md)）
+
+### muse_issue_source
+
+参加トークンの発行元ごとの数え上げ（上限の数と窓は [mcp.md 第8章](./mcp.md)）。発行1回 = 1行で、`id`（時刻を含まない乱数）・`source_key`・`created_at`（分に丸める）。
+**`source_key` は接続元の鍵付きハッシュ**（HMAC-SHA256）で、生の IP は入れない。`user`・`muse_token` とは FK でつながない（時刻での突き合わせの余地は [mcp.md 第8章](./mcp.md) に書いた）。
+1時間の窓を過ぎた行は次の発行の batch で消す（長く残さない）。索引は `(source_key, created_at)`（窓の数え上げ）と `created_at`（古い行の削除）
 
 ### session
 
@@ -83,6 +109,7 @@ Google アカウント1つ。`google_sub` がログイン時の引き当てキ�
 - `external_ref` は netkeiba の馬 ID（YAML の `ref`）。**引き当ての第一キー**で、`UNIQUE(external_ref) WHERE external_ref IS NOT NULL`
 - `training_center` は所属（`美浦`・`栗東`・`地方`・`海外`）。調教師と同じく馬の属性で、転厩で変わる
 - `profile_memo` はプロフィール欄の常設メモ。タイムライン（`note`）とは別
+- `created_by` の索引 `horse_created_by` は、user を消すときの外部キーの検査用（未使用の Muse の掃除。これが無いと1行消すたびに horse を全件読む）
 
 ### race
 
@@ -95,6 +122,7 @@ Google アカウント1つ。`google_sub` がログイン時の引き当てキ�
 - `laps` は区間タイム（秒）の JSON。スタートから 200m ごとで、200m で割り切れない距離は最初の区間が端数（100m）。読み方は `utils/laps.ts`
 - `start_time`（発走時刻 `HH:MM` JST）と `external_ref`（`nk-` + netkeiba の race_id）は、オッズを取りに行く重賞を決める。
   `field_size` などと同じく **YAML からだけ入る**。`/races/new` の画面には置かない（打ち間違えると別のレースのオッズが付くため）
+- `created_by` の索引 `race_created_by` は、horse と同じく user を消すときの外部キーの検査用
 
 ### race_entry
 

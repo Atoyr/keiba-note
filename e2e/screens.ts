@@ -30,6 +30,7 @@ import {
 	SHARED_MANY_MARKS_ID,
 	SHARED_OUTLOOK_ID,
 	SHARED_RACE_ID,
+	MUSE_SHARE,
 	MCP_CLIENT,
 	MCP_METADATA_CLIENT,
 	THIS_WEEK_RACES,
@@ -242,6 +243,83 @@ export const SCREENS: Screen[] = [
 	{ name: 'login-account-conflict', path: '/login?error=account_conflict', auth: false },
 	{ name: 'privacy', path: '/privacy', auth: false },
 	{ name: 'terms', path: '/terms', auth: false },
+	// Muse の参加（25ch 方式）。ログインの有無で同じに見えることを並べて確かめる。
+	{ name: 'muse-join', path: '/muse/join', auth: false },
+	{ name: 'muse-join-signed-in', path: '/muse/join', auth: true },
+	{
+		// 発行のあと。トークンは見本の文字列に置き換える（本物を発行せず、毎回同じ画像にする）。
+		name: 'muse-join-issued',
+		path: '/muse/join',
+		auth: false,
+		prepare: async (page) => {
+			await waitForHydration(page);
+			await succeedAction(page, '/muse/join', {
+				issued: true,
+				token: 'uma_muse_sample2345sample2345sample2345sample2345sample2345sa'
+			});
+			await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+			await page.getByRole('heading', { name: '参加トークンを発行しました' }).waitFor();
+		}
+	},
+	{
+		name: 'muse-join-issue-limit',
+		path: '/muse/join',
+		auth: false,
+		prepare: async (page) => {
+			await waitForHydration(page);
+			await failNextAction(page, '/muse/join', {
+				issueError: 'いまは発行が混み合っています。1時間ほどおいてからもう一度試してください。'
+			});
+			await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+			await page.getByRole('alert').waitFor();
+		}
+	},
+	{
+		name: 'muse-join-issue-limit-source',
+		path: '/muse/join',
+		auth: false,
+		prepare: async (page) => {
+			await waitForHydration(page);
+			await failNextAction(page, '/muse/join', {
+				issueError:
+					'この接続元からの発行は1時間に5回までです。発行済みのトークンがあればそれを使うか、1時間ほどおいてからもう一度試してください。'
+			});
+			await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+			await page.getByRole('alert').waitFor();
+		}
+	},
+	{
+		name: 'muse-join-revoked-issued',
+		path: '/muse/join',
+		auth: false,
+		prepare: async (page) => {
+			await waitForHydration(page);
+			const sample = 'uma_muse_sample2345sample2345sample2345sample2345sample2345sa';
+			await succeedAction(page, '/muse/join', { issued: true, token: sample }, 1);
+			await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+			await page.locator('#issued-token').waitFor();
+			await succeedAction(page, '/muse/join', { revoked: true });
+			await page.getByLabel('失効する参加トークン').fill(sample);
+			await page.getByLabel(/このトークンを失効し/).check();
+			await page.getByRole('button', { name: '失効する' }).click();
+			await page.getByText('手順1から新しいトークンを発行できます。').waitFor();
+		}
+	},
+	{
+		name: 'muse-join-revoked',
+		path: '/muse/join',
+		auth: false,
+		prepare: async (page) => {
+			await waitForHydration(page);
+			await page
+				.getByLabel('失効する参加トークン')
+				.fill('uma_muse_sample2345sample2345sample2345sample2345sample2345sa');
+			await succeedAction(page, '/muse/join', { revoked: true });
+			await page.getByLabel(/このトークンを失効し/).check();
+			await page.getByRole('button', { name: '失効する' }).click();
+			await page.getByRole('status').waitFor();
+		}
+	},
 	{ name: 'dashboard', path: '/', auth: true },
 	// 推しがまだいないとき（seed の admin には推しもメモも無い）。推しの出走予定の枠に案内が出る。
 	{ name: 'dashboard-no-favorites', path: '/', auth: true, as: 'admin' },
@@ -285,6 +363,13 @@ export const SCREENS: Screen[] = [
 	// 管理画面。これから2週間のレース（seed では今日の2レース）と、出走馬を取得するボタンが並ぶ。
 	// E2E では GitHub のトークンを渡していないので、ボタンは押せない状態で出る。
 	{ name: 'admin', path: '/settings/admin', auth: true, as: 'admin' },
+	{
+		name: 'admin-users-page2',
+		path: '/settings/admin?type=human&beforeAt=9999999999&beforeId=zzzzzzzzzzzzzzzzzzzzzzzzzz',
+		auth: true,
+		as: 'admin'
+	},
+	{ name: 'admin-users-muse', path: '/settings/admin?type=muse', auth: true, as: 'admin' },
 	{
 		// 取得を断られた状態。結果は押した行の下に出る（トークンが無いので、押せないボタンを外して送る）。
 		name: 'admin-fetch-refused',
@@ -1452,6 +1537,13 @@ export const SCREENS: Screen[] = [
 	{
 		name: 'race-summary-shared-og-outlook',
 		path: `/shared/races/${SHARED_OUTLOOK_ID}/og.png`,
+		auth: false
+	},
+	// Muse の共有（公開名30文字）。公開名の横の「Muse」の札と、画像の札（Issue #340 T5）。
+	{ name: 'race-summary-shared-muse', path: `/shared/races/${MUSE_SHARE.id}`, auth: false },
+	{
+		name: 'race-summary-shared-muse-og',
+		path: `/shared/races/${MUSE_SHARE.id}/og.png`,
 		auth: false
 	},
 	{ name: 'settings-shares', path: '/settings/shares', auth: true },

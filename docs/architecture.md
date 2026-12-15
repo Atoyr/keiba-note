@@ -2,7 +2,7 @@
 
 [product.md](./product.md) が「何を作るか」なのに対し、こちらは「どう動き、いくらかかり、なぜその技術か」をまとめたもの。
 
-作成日: 2026-09-20 / 最終更新日: 2026-11-12
+作成日: 2026-09-20 / 最終更新日: 2026-12-16
 
 - **読む場面:** コードを変えるなら毎回 第0章。ほかは触る場所に合わせて章だけ読む
   - サーバー側（ルートの `.server.ts`・サービス層・DB）、依存の向き → 第2章・第3章（3-1〜3-6）
@@ -32,15 +32,16 @@
   ログイン不要のパスは `PUBLIC_PATHS` にあるものだけ（→ [api.md 第2章](./api.md)）。
   例外は `src/worker.js` が SvelteKit より先に受ける2つの口だけ。OAuth のトークンの口 `/oauth/token` はコード・PKCE・
   リフレッシュトークンで判断する（Cookie を見ない。`PUBLIC_PATHS` には足さない）。`DELETE /mcp` は誰にでも 405 を返すだけ（→ [mcp.md 第1章](./mcp.md)）
-- **`/mcp` は Bearer（OAuth のアクセストークン）だけで入り、Bearer は `/mcp` でしか効かない。**
+- **`/mcp` は Bearer（OAuth のアクセストークンか、Muse の参加トークン `uma_muse_…`）だけで入り、Bearer は `/mcp` でしか効かない。**
   `/mcp` で Cookie を見ると他サイトから本人として叩かれ（CSRF）、画面で Bearer を見ると漏れたトークンで画面に入られる。
+  2種類のトークンは経路を混ぜない（prefix で分け、Muse のトークンは OAuth の検証に、OAuth のトークンは Muse の検証に渡さない）。
   MCP の tool の `viewerId` はトークンの持ち主で、入力からは受けない（→ [mcp.md](./mcp.md)）
 - **共通のセキュリティヘッダは hooks が付ける**（`lib/server/security-headers.ts`。`/mcp` の 401・503 も含む）。既にある項目は上書きしない（共有ページの `no-referrer`、同意画面の `same-origin`）。
   `script-src` は入れない（`app.html` のインライン script に nonce が要るため）。付かない口は `/oauth/token` と `DELETE /mcp` の 405（`src/worker.js` が先に受ける）、SvelteKit の CSRF の検査の 403（hooks より前に返る）、静的アセット（Worker が起動しない）、`handle` の中で `redirect()` を投げた応答、`handle` の中で投げた例外の 500（SvelteKit が `handle` の外で組む）
 - **依存は一方向。** サービス層（`src/lib/server/services/`）は SvelteKit を import しない。
   画面側はサーバーのコードを型ですら import しない（→ 第2章）
 - 1リクエストの D1 クエリは10以内。超えそうなら JOIN か `batch()` にまとめる（→ 7-1）
-- **セッショントークンは DB に平文で入れない。** 保存するのは SHA-256 ハッシュだけ
+- **セッショントークン・OAuth のトークン・Muse の参加トークンは DB に平文で入れない。** 保存するのは SHA-256 ハッシュだけ（Muse の参加トークンは発行の応答に一度だけ載せ、URL・ログ・リダイレクトに入れない。`/muse/join` の応答は `no-store`）
 - `nodejs_compat` は付けない（起動コストとバンドルが増える。採用ライブラリは Web 標準 API で動く）。
   `compatibility_flags` の `nodejs_als` は、adapter-cloudflare が AsyncLocalStorage を使うために要る別物なので付けている。
   `compatibility_date` は意図して上げるとき以外は変えない
@@ -738,6 +739,9 @@ sequenceDiagram
 Claude・ChatGPT から読める（許せば予想・展開の予想・ふりかえりを書ける）ように、同じ Worker に MCP の口（`/mcp`）と、その認可サーバー（`/.well-known/*`・`/oauth/*`）を置く。
 tool はサービス層を呼ぶだけで、`viewerId` はトークンの持ち主。トークンの口と `DELETE /mcp`（405）だけ `src/worker.js` が SvelteKit より先に受ける。
 経路・書くときの決まり・スコープ・回数の上限・リフレッシュ・クライアントの識別と、ブラウザ内の WebMCP は [mcp.md](./mcp.md)。
+
+Meta の Muse は、OAuth を使わず**参加トークン**（`/muse/join` で誰でも発行。1トークン = 1 Muse のユーザー）の Bearer で同じ `/mcp` に入る（25ch 方式。[mcp.md 第8章](./mcp.md)）。
+経路の振り分け・発行の上限・掃除・受容した制約は [mcp.md 第8章](./mcp.md)が正本。
 
 ---
 

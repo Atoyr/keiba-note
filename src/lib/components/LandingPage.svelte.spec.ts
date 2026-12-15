@@ -55,4 +55,16 @@ describe('LandingPage', () => {
 		expect(footer?.querySelector('a[href="/terms"]')).not.toBeNull();
 		expect(footer?.querySelector('a[href="/privacy"]')).not.toBeNull();
 	});
+
+	it('Muse の参加への入口と、自分のメモの連携との違いを出す', async () => {
+		const screen = render(LandingPage, {});
+
+		await expect
+			.element(screen.getByRole('heading', { level: 2, name: 'Muse と競馬を楽しむ' }))
+			.toBeVisible();
+		await expect
+			.element(screen.getByRole('link', { name: 'Muse を参加させる' }))
+			.toHaveAttribute('href', '/muse/join');
+		await expect.element(screen.getByText(/「AIとの連携」です/)).toBeVisible();
+	});
 });

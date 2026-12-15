@@ -146,4 +146,17 @@
 			</p>
 		{/if}
 	</section>
+
+	<section class="mt-6 rounded-lg border p-4" aria-labelledby="muse-heading">
+		<h2 id="muse-heading" class="font-semibold">Muse を参加させる</h2>
+		<p class="mt-1 text-sm text-muted-foreground">
+			Muse
+			は自分専用のアカウントで参加し、あなたのアカウントとメモには触れません。発行した参加トークンはここには出ません（あなたのアカウントに紐付かないためです）。
+		</p>
+		<p class="mt-3 text-sm">
+			<a href={resolve('/muse/join')} class="text-primary underline underline-offset-4"
+				>Muse を参加させる</a
+			>
+		</p>
+	</section>
 </main>

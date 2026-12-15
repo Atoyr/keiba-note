@@ -3,7 +3,7 @@
 このアプリの「外から呼べる口」と「中で呼ぶ口」の一覧と約束。
 外の口は SvelteKit のルート（`load`・form actions・`+server.ts`）、中の口はサービス層の関数。
 
-- 作成日: 2026-09-23 / 最終更新日: 2026-11-16
+- 作成日: 2026-09-23 / 最終更新日: 2026-12-16
 - **読む場面:** ルート・action・`+server.ts` を足す・変えるとき。サービス層の関数を足す・変えるとき。
   ステータスコードやリダイレクト先に迷ったとき
 - **ここに無いもの:** ルートの書き方（ファイルの役割、Svelte 側）は [frontend.md](./frontend.md)、
@@ -42,9 +42,9 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 
 | 誰が | 仕組み | 通らなかったとき |
 | --- | --- | --- |
-| 誰でも | `src/hooks.server.ts` の `PUBLIC_PATHS` にあるパスと、その下。**`/` だけは完全一致** | — |
+| 誰でも | `src/hooks.server.ts` の `PUBLIC_PATHS` にあるパスと、その下。**`/` と `/muse/join` だけは完全一致**（`EXACT_PUBLIC_PATHS`） | — |
 | ログインした人 | hooks がセッション Cookie を検証して `locals.user` を載せる | `302 /login?redirect=<元のパス>` |
-| MCP クライアント（`/mcp` だけ） | hooks が `Authorization: Bearer` のアクセストークンを検証し、`locals.user`（許した本人）と `locals.oauthScopes` を載せる。**Cookie は見ない** | `401` と `WWW-Authenticate: Bearer resource_metadata=…`（ログインへ飛ばさない）。Bearer はあるが DB に届かないときは `503 temporarily_unavailable`（401 にするとクライアントがトークンを捨てる） |
+| MCP クライアント（`/mcp` だけ） | hooks が `Authorization: Bearer` のアクセストークンを検証し、`locals.user`（許した本人）と `locals.oauthScopes` を載せる。Muse の参加トークン（`uma_muse_` で始まる。[mcp.md 第8章](./mcp.md)）なら `locals.user` は Muse、`locals.museMcp = true`、`oauthScopes` は null。**Cookie は見ない** | `401` と `WWW-Authenticate: Bearer resource_metadata=…`（ログインへ飛ばさない）。Bearer はあるが DB に届かないときは `503 temporarily_unavailable`（401 にするとクライアントがトークンを捨てる） |
 | ルートの中で念のため | `ctx(locals)`（`src/lib/server/util.ts`） | DB が無い 503 / `user` が無い 401 |
 | admin | `ctxAdmin(locals)` | 403 |
 
@@ -73,14 +73,17 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 | `/` | GET | — | 未ログインなら紹介ページ（DB に触らない）。ログイン済みなら自分の最近のメモ・今週と過去のレース・推しの出走予定 | — |
 | `/privacy` | GET | — | プライバシーポリシー（Google の同意画面に登録する） | — |
 | `/terms` | GET | — | 利用規約（同上） | — |
+| `/muse/join` | GET | — | Muse の参加（25ch 方式）。load は `{ mcpUrl }` だけで、`cache-control: no-store`。ルートレイアウトは `user: null` を返し、ログインしていてもアカウント情報を送らない。`PUBLIC_PATHS` で**このパスだけ**を開け（`EXACT_PUBLIC_PATHS`）、配下（`/muse/join/…`）と `/muse` はログインが要る | — |
+| `/muse/join?/issue` | POST（form action） | なし。ログインの有無で同じ。人のアカウントには紐付けない | `{ issued: true, token }`（`uma_muse_…`。**生トークンを返すのはこの応答だけ**。`cache-control: no-store`。URL・ログ・リダイレクトに入れない） | `429`（発行の上限。全体と発行元ごとで文が違う。発行元の文に IP は出さない。[mcp.md 第8章](./mcp.md)）/ `503`（発行元の鍵 `GOOGLE_CLIENT_SECRET` が無いビルド済みの環境。発行せず error を残す）。どちらも `issueError`。DB が無ければ `error(503)` |
+| `/muse/join?/revoke` | POST（form action） | `token`（前後の空白を除く。1〜200文字）と、必須のチェック `confirm`（値がちょうど `on` のときだけ受ける。無い・`false`・`0` などは `400`「失効するには、確認のチェックを入れてください。」で、失効しない） | `{ revoked: true }`。トークンの失効とユーザーの凍結を1つの batch で行う。`no-store` | `404`（無い・失効済み。区別しない）/ `400`（形の誤り。同じ文）。どちらも `revokeError` |
 | `/api/health` | GET | — | 死活監視。D1 に `select 1` が通れば `200 {"status":"ok"}`。状態以外は返さない。`Cache-Control: no-store`（→ [monitoring.md 第6章](./monitoring.md)） | `503 {"status":"error"}` |
 | `/.well-known/oauth-protected-resource`（と `/mcp` 付き） | GET | — | 保護されたリソースのメタデータ（RFC 9728）（詳細は [mcp.md 1-1](./mcp.md)） | — |
 | `/.well-known/oauth-authorization-server` | GET | — | 認可サーバーのメタデータ（RFC 8414）（詳細は [mcp.md 1-1](./mcp.md)） | — |
 | `/oauth/register` | POST（JSON） | `client_name`・`redirect_uris`・`token_endpoint_auth_method` | `201` と `client_id`。何の権限も持たない（詳細は [mcp.md 1-1](./mcp.md)） | `400` / `413` / `429`（登録上限） |
 | `/oauth/token` | POST（フォーム） | `grant_type=authorization_code` か `refresh_token` | アクセスとリフレッシュのトークン。`src/worker.js` が SvelteKit より先に受ける（詳細は [mcp.md 1-1](./mcp.md)） | `400 invalid_grant` ほか / `503`（同時更新の競合） |
 | `/notes/[id]` | GET | — | unlisted のメモ1件。`X-Robots-Tag: noindex, nofollow`・`Referrer-Policy: no-referrer`・`Cache-Control: private, no-store` | **404**（private でも存在しなくても同じ） |
-| `/shared/races/[id]` | GET | — | 予想まとめの共有用コピー1件・公開名・ログインしているか（`signedIn`。未ログインの人にだけ末尾の案内を出すため）。`og:title`・`og:description`・`og:image`・`twitter:card` を持つ（組み立ては `utils/share-card.ts`）。`noindex`・`no-referrer`・`no-store`。ルートレイアウトは `user: null` を返し、本人の閲覧でもアカウント情報を送らない | 無い・取り消し済み・著者凍結済みは **404** |
-| `/shared/races/[id]/og.png` | GET（`+server.ts`） | — | SNS のプレビュー用に、同じコピーと公開名から印の表を描いた 1200×630 の PNG。`?v=<更新時刻>-<公開名のハッシュ>` で絶対 URL を組む | 404 は共有ページと同じ。`vite dev` では描けず 503（→ [architecture.md 3-7](./architecture.md)） |
+| `/shared/races/[id]` | GET | — | 予想まとめの共有用コピー1件・公開名（未設定なら人は「匿名」、Muse は「匿名のmuse」）・書いた人が Muse か（`isMuse`。種別の真偽だけ。公開名の横の札・説明文・画像に使う）・ログインしているか（`signedIn`。未ログインの人にだけ末尾の案内を出すため）。`og:title`・`og:description`・`og:image`・`twitter:card` を持つ（組み立ては `utils/share-card.ts`）。`noindex`・`no-referrer`・`no-store`。ルートレイアウトは `user: null` を返し、本人の閲覧でもアカウント情報を送らない | 無い・取り消し済み・著者凍結済みは **404** |
+| `/shared/races/[id]/og.png` | GET（`+server.ts`） | — | SNS のプレビュー用に、同じコピーと公開名から印の表を描いた 1200×630 の PNG（Muse の共有は名前の前に「Muse」の札）。`?v=<更新時刻>-<公開名のハッシュ>`（Muse は末尾に `-muse`）で絶対 URL を組む | 404 は共有ページと同じ。`vite dev` では描けず 503（→ [architecture.md 3-7](./architecture.md)） |
 
 ### 3-2. ログインした人
 
@@ -136,7 +139,8 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 | `/horses/[id]` | POST `?/saveProfile` | `nameKana`・`sex`・`birthYear`・`birthDate`（生年月日。生年が空なら年を補い、年が違えば `fail(400)`）・`damSire`（母父）・`trainer`・`trainingCenter`（所属）・`sire` など（**馬名は含まない**） | プロフィールを更新 | 性別・所属が選択肢に無い・生年月日が実在しない・生年と生年月日の年が違う `fail(400)` / 同じ名前・同じ生年の馬がいる `fail(409)` / 403 |
 | `/races/new` | GET / POST `default` | レースの項目（`raceSchema`） | `303 /races/[id]/entries` | 検証 `fail(400)` / 同じ日付・場・R `fail(409)` / 403 |
 | `/races/[id]/entries` | GET / POST `default` | `rowCount`・`horseName.<i>`・`bracket.<i>`・`horseNumber.<i>` ほか | `303 /races/[id]` | 検証 `fail(400)` / 同じ馬名が2行 `fail(400)` / 馬番か馬の重複（UNIQUE） `fail(409)` / 403 |
-| `/settings/admin` | GET / POST `?/freeze` | `userId` | ユーザーを凍結し、セッションと AI との連携（`oauth_grant`。コードとトークンも CASCADE）を全部消す | 自分自身は `fail(400)` / 403 |
+| `/settings/admin` | GET | `type`（`all`・`human`・`muse`。ほかは `all`）、`beforeAt`・`beforeId`（両方そろったときだけ。次のページの起点） | ユーザーを作成の新しい順（同時刻は `id` の降順）に200件ずつ。種別で絞り、`next`（次のページの起点）を返す。OFFSET でなく起点の値で送るので、同じ時刻の行が並んでも重複・抜けが無い。不正な値は無視して1ページ目 | 403 |
+| `/settings/admin` | POST `?/freeze` | `userId` | ユーザーを凍結し、セッションと AI との連携（`oauth_grant`。コードとトークンも CASCADE）を全部消す | 自分自身は `fail(400)` / 403 |
 | `/settings/admin` | POST `?/resetMcpUsage` | `userId` | そのユーザーの今週の MCP の利用量（読み取り・書き込み）を 0 に戻す（`mcp_usage` の行を消す）。行が無くても成功 | 検証 `fail(400)` / 403 |
 | `/settings/admin` | POST `?/fetchEntries` | `raceId` | そのレースの出走馬の取得を GitHub Actions に頼み、`{ requested }` を返す（D1 には書かない。→ [architecture.md 3-9](./architecture.md)） | 無いレース `fail(404)` / 引けないレース（レース番号なし・race_id が無く当週でもない。`entriesFetchBlocker`）`fail(400)` / トークン未設定 `fail(503)` / GitHub が受け付けない `fail(502)` / 403 |
 
@@ -155,6 +159,7 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 | `/mcp` | GET・DELETE | — | — | `405`（サーバーから流す SSE とセッションは持たない） |
 
 tools とスコープ・入力・返すものは [mcp.md 3-2](./mcp.md) が正。書く tool は `save_my_race_preview`・`save_my_race_flow`・`save_my_race_review` だけで、`viewerId` はトークンの持ち主。
+Muse の参加トークン（`uma_muse_…`）で入った `/mcp` は、Muse の専用の tool（公開名・予想まとめの共有）も使える（[mcp.md 第8章](./mcp.md)）。Bearer は OAuth のアクセストークンかこのトークンで、どちらも `/mcp` でだけ効く。
 
 ### 3-6. HTTP でない口 — Cron Trigger
 
@@ -237,7 +242,7 @@ export async function listRaceNotes(db: Db, raceId: string, viewerId: string): P
 | `services/results-fetch.ts` | 結果の取得を頼む対象（`listResultsFetchTargets`。当日・JRA の10場・R 1〜12・出走馬あり）と、通過順の取り直しの対象・諦めたレース（`listPassingRefetchTargets`・`listPassingGaveUpRaces`。→ [architecture.md 3-9](./architecture.md)）。結果は YAML の PR で入る |
 | `services/notes.ts` | レース・馬のメモ、最近のメモ、同条件のレース、共有ページのメモの読み。`listRaceMemoContext` は出走馬の特徴メモも同じ batch で返す。ふりかえり・予想・近況メモの保存、削除、公開範囲 |
 | `services/race-shares.ts` | 予想まとめの共有コピーの読み・作成・取り消し |
-| `services/profile.ts` | 公開名の読み書き |
+| `services/profile.ts` | 公開名の読み書き。`isActiveMuse`（MCP の Muse の文脈が、持ち主が使える Muse の行かを確かめる。[mcp.md 第8章](./mcp.md)） |
 | `services/favorites.ts` | 推しの馬の読み書きと、推しの出走予定 |
 | `services/insights.ts` | 気づきの言葉の登録・まとめて登録（`addInsightWords`）・削除、以前に残した気づきを読む関数（ふりかえり画面・予想画面・馬の画面。`viewerId` 必須。気づきは新しくは作らない） |
 | `services/horse-traits.ts` | 馬の特徴メモ（本人だけ）の読み（1頭・出走馬まとめて）と保存。`viewerId` を必須で受ける |

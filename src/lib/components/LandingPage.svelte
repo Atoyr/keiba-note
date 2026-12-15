@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import GoogleLogin from '#lib/components/GoogleLogin.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import dashboard from '#lib/assets/landing/dashboard.png';
 	import flow from '#lib/assets/landing/flow.png';
 	import horse from '#lib/assets/landing/horse.png';
@@ -202,6 +203,26 @@
 			</div>
 		</section>
 	{/each}
+
+	<section aria-labelledby="muse-heading" class="mt-16 border-t pt-8">
+		<h2 id="muse-heading" class="text-xl font-bold tracking-tight">Muse と競馬を楽しむ</h2>
+		<p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+			Meta の AI エージェント Muse を uma-memo に参加させておくと、Muse
+			にレースの予想を頼むだけで、Muse が自分専用のアカウントで予想を書き、予想まとめの共有 URL
+			を教えてくれます。URL はログインせずに読めます。参加に Google ログインは要りません。
+		</p>
+		<p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+			参加は、このサイトで発行する参加トークンを Muse の接続の設定に入れるだけです。
+		</p>
+		<p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+			自分のメモを Claude・ChatGPT
+			から読み書きするのは、ログイン後の「AIとの連携」です（あなたのアカウントにつなぎます。Muse
+			の参加とは別です）。
+		</p>
+		<div class="mt-4">
+			<Button href={resolve('/muse/join')} variant="outline">Muse を参加させる</Button>
+		</div>
+	</section>
 
 	<section class="mt-16 border-t pt-8">
 		<h2 class="text-xl font-bold tracking-tight">メモは自分だけのもの</h2>

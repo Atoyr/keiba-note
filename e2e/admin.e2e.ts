@@ -86,9 +86,37 @@ test('凍結は確かめのダイアログで OK のときだけ送り、キャ�
 	expect(posts).toHaveLength(1);
 });
 
+test('ユーザーの一覧は種別で絞れ、今の種別が分かり、変な値は無視してすべてを出す', async ({
+	page
+}) => {
+	await login(page, 'admin');
+	const nav = page.getByRole('navigation', { name: 'ユーザーの種別' });
+
+	await gotoHydrated(page, '/settings/admin?type=human');
+	await expect(nav.getByRole('link', { name: '人' })).toHaveAttribute('aria-current', 'page');
+	await expect(nav.getByRole('link', { name: 'すべて' })).not.toHaveAttribute('aria-current');
+	await expect(page.getByRole('listitem').filter({ hasText: 'E2E 別ユーザー' })).toHaveCount(1);
+	await expect(page.getByRole('listitem').filter({ hasText: '匿名のmuse' })).toHaveCount(0);
+
+	await gotoHydrated(page, '/settings/admin?type=muse');
+	await expect(nav.getByRole('link', { name: 'Muse' })).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('listitem').filter({ hasText: '匿名のmuse' }).first()).toBeVisible();
+	await expect(page.getByRole('listitem').filter({ hasText: 'E2E 別ユーザー' })).toHaveCount(0);
+
+	// 変な値は 400 にせず、すべての1ページ目を出す。
+	const res = await page.goto('/settings/admin?type=zzz&beforeAt=abc&beforeId=');
+	expect(res?.status()).toBe(200);
+	await expect(nav.getByRole('link', { name: 'すべて' })).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('listitem').filter({ hasText: 'E2E 別ユーザー' })).toHaveCount(1);
+});
+
 test('AI の利用量が % で並び、リセットすると 0 に戻って表示が消える', async ({ page }) => {
 	await login(page, 'admin');
-	await gotoHydrated(page, '/settings/admin');
+	// 人の絞り込みと、手で付けたページ送りの位置（未来の大きな時刻と ID。seed の行がすべて入る）のまま操作して、
+	// 送ったあとも同じ絞り込み・同じ位置・同じ一覧に戻ることも確かめる。
+	const query = 'type=human&beforeAt=9999999999&beforeId=zzzzzzzzzzzzzzzzzzzzzzzzzz';
+	await gotoHydrated(page, `/settings/admin?${query}`);
+	const itemsBefore = await page.getByRole('listitem').count();
 
 	// リセット専用のユーザー（seed: 読み取り 500/500 = 100%、書き込み 50/100 = 50%）。
 	// 並列で走るほかのテストと共有しない行なので、消してよい。
@@ -123,6 +151,18 @@ test('AI の利用量が % で並び、リセットすると 0 に戻って表�
 	await expect(page.getByRole('heading', { name: 'ユーザー' })).toBeFocused();
 	// キャンセルした1回目は送られていない
 	expect(posts).toHaveLength(1);
+	// 送ったあとも同じ絞り込み・同じ位置のまま（Muse は出ない）。一覧の行も同じ。
+	const after = new URL(page.url());
+	expect(after.searchParams.get('type')).toBe('human');
+	expect(after.searchParams.get('beforeAt')).toBe('9999999999');
+	expect(after.searchParams.get('beforeId')).toBe('zzzzzzzzzzzzzzzzzzzzzzzzzz');
+	await expect(page.getByRole('listitem')).toHaveCount(itemsBefore);
+	await expect(page.getByRole('link', { name: '最初のページに戻る' })).toBeVisible();
+	await expect(page.getByRole('listitem').filter({ hasText: 'E2E リセット対象' })).toHaveCount(1);
+	await expect(
+		page.getByRole('navigation', { name: 'ユーザーの種別' }).getByRole('link', { name: '人' })
+	).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('listitem').filter({ hasText: '匿名のmuse' })).toHaveCount(0);
 });
 
 test('一般のユーザーは、AI の利用量のリセットを直接送っても断られる', async ({ page }) => {

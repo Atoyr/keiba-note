@@ -204,6 +204,41 @@
       "when": 1795563457052,
       "tag": "0028_bent_sabretooth",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1797345532725,
+      "tag": "0029_stormy_wrecker",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1797352891195,
+      "tag": "0030_shocking_molten_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1797374904471,
+      "tag": "0031_boring_madelyne_pryor",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1797374920444,
+      "tag": "0032_blue_scarecrow",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1797376485674,
+      "tag": "0033_parched_black_tom",
+      "breakpoints": true
     }
   ]
 }

@@ -23,16 +23,103 @@ describe('listUsersForAdmin', () => {
 	});
 
 	it('作成の新しい順に、素性の列だけ返す', async () => {
-		const rows = await listUsersForAdmin(db);
-		expect(rows.map((r) => r.id)).toEqual(['B', 'C', 'A']);
-		expect(Object.keys(rows[0]).sort()).toEqual(
-			['createdAt', 'deletedAt', 'displayName', 'email', 'id', 'role'].sort()
+		const { users, next } = await listUsersForAdmin(db);
+		expect(users.map((r) => r.id)).toEqual(['B', 'C', 'A']);
+		expect(next).toBeNull();
+		expect(Object.keys(users[0]).sort()).toEqual(
+			['accountType', 'createdAt', 'deletedAt', 'displayName', 'email', 'id', 'role'].sort()
 		);
 	});
 
-	it('上限が効く', async () => {
-		const rows = await listUsersForAdmin(db, 2);
-		expect(rows.map((r) => r.id)).toEqual(['B', 'C']);
+	it('上限が効き、続きがあれば next に最後の行の位置が入る', async () => {
+		const { users, next } = await listUsersForAdmin(db, { limit: 2 });
+		expect(users.map((r) => r.id)).toEqual(['B', 'C']);
+		expect(next).toEqual({ createdAt: 200, id: 'C' });
+		const rest = await listUsersForAdmin(db, { limit: 2, before: next });
+		expect(rest.users.map((r) => r.id)).toEqual(['A']);
+		expect(rest.next).toBeNull();
+	});
+});
+
+describe('listUsersForAdmin: Muse が増えても人に届く', () => {
+	const NEW = 10_000;
+	beforeEach(() => {
+		// 人は古い時刻、Muse は新しい時刻。Muse の 250 件は、同じ時刻を多数含む（境目が同時刻の中に来る）。
+		sqlite.exec('BEGIN');
+		const human = sqlite.prepare(
+			`INSERT INTO user (id, google_sub, email, display_name, created_at, account_type) VALUES (?, ?, ?, ?, ?, 'human')`
+		);
+		for (let i = 0; i < 30; i++) {
+			human.run(
+				`H${String(i).padStart(3, '0')}`,
+				`gh${i}`,
+				`h${i}@example.invalid`,
+				`人${i}`,
+				100 + (i % 5)
+			);
+		}
+		const muse = sqlite.prepare(
+			`INSERT INTO user (id, google_sub, email, display_name, created_at, account_type) VALUES (?, ?, ?, ?, ?, 'muse')`
+		);
+		for (let i = 0; i < 250; i++) {
+			muse.run(
+				`M${String(i).padStart(3, '0')}`,
+				`muse:${i}`,
+				`m${i}@users.invalid`,
+				'muse',
+				NEW + (i % 3)
+			);
+		}
+		sqlite.exec('COMMIT');
+	});
+
+	it('人の絞り込みは、Muse が200件を超えても古い人から出し、人だけ返す', async () => {
+		const { users } = await listUsersForAdmin(db, { type: 'human' });
+		expect(users).toHaveLength(30);
+		expect(users.every((u) => u.accountType === 'human')).toBe(true);
+		expect(users.some((u) => u.id === 'H000')).toBe(true);
+	});
+
+	it('Muse の絞り込みは Muse だけ返す', async () => {
+		const { users, next } = await listUsersForAdmin(db, { type: 'muse', limit: 1000 });
+		expect(users).toHaveLength(250);
+		expect(users.every((u) => u.accountType === 'muse')).toBe(true);
+		expect(next).toBeNull();
+	});
+
+	it('すべてを次へたどると、重複も抜けも無く全件に届き、古い人に届く', async () => {
+		const seen: string[] = [];
+		let before: { createdAt: number; id: string } | null = null;
+		let pages = 0;
+		do {
+			// 7 件ずつ。同時刻の行の途中で切れるページが何度も出る。
+			const page = await listUsersForAdmin(db, { limit: 7, before });
+			seen.push(...page.users.map((u) => u.id));
+			before = page.next;
+			pages++;
+		} while (before && pages < 1000);
+		const total = (sqlite.prepare('SELECT COUNT(*) AS n FROM user').get() as { n: number }).n;
+		expect(seen).toHaveLength(total);
+		expect(new Set(seen).size).toBe(total);
+		expect(seen).toContain('H000');
+		// 並びは作成の新しい順、同時刻は ID の降順。
+		const rows = sqlite.prepare('SELECT id FROM user ORDER BY created_at DESC, id DESC').all() as {
+			id: string;
+		}[];
+		expect(seen).toEqual(rows.map((r) => r.id));
+	});
+
+	it('既定の200件を超えても、next をたどって古い人を ID で凍結できる', async () => {
+		const first = await listUsersForAdmin(db);
+		expect(first.users).toHaveLength(200);
+		expect(first.next).not.toBeNull();
+		const second = await listUsersForAdmin(db, { before: first.next });
+		const target = second.users.find((u) => u.id === 'H000');
+		expect(target).toBeDefined();
+		await freezeUser(db, 'H000', NOW);
+		expect(sqlite.prepare(`SELECT deleted_at FROM user WHERE id = 'H000'`).get()).toEqual({
+			deleted_at: SEC
+		});
 	});
 });
 

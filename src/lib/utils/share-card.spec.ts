@@ -221,3 +221,39 @@ describe('raceSummaryCardSvg', () => {
 		expect(mixed).toContain('各馬のメモ 1 頭・候補 1 頭（印なし）');
 	});
 });
+
+describe('Muse の共有（Issue #340 T5）', () => {
+	const LONG = 'あ'.repeat(30);
+
+	it('版は Muse だけ末尾が変わり、人の版は今までの値のまま', () => {
+		const human = cardVersion(1790000000, '週末うまメモ');
+		expect(cardVersion(1790000000, '週末うまメモ', false)).toBe(human);
+		expect(cardVersion(1790000000, '週末うまメモ', true)).toBe(`${human}-muse`);
+	});
+
+	it('説明文は名前の直後に（Muse）。長い名前と長い見立てでも種別が残る', () => {
+		const rows = [row('◎', 1, 'ドウデュース')];
+		expect(cardDescription(summary({ rows }), '匿名のmuse', true)).toBe(
+			'匿名のmuse（Muse）の予想｜◎1 ドウデュース'
+		);
+		const long = cardDescription(summary({ body: 'い'.repeat(300) }), LONG, true);
+		expect([...long]).toHaveLength(120);
+		expect(long.startsWith(`${LONG}（Muse）の予想｜`)).toBe(true);
+		// 人は今までどおり。名前に Muse と書いても種別は付かない。
+		expect(cardDescription(summary({ rows }), 'Muse')).toBe('Muse の予想｜◎1 ドウデュース');
+	});
+
+	it('画像は名前の前に「Muse」の札を描き、長い名前は名前のほうを縮めて札を残す', () => {
+		const svg = raceSummaryCardSvg(summary({ rows: [row('◎', 1)] }), LONG, true);
+		const t = texts(svg);
+		const at = t.indexOf('Muse');
+		expect(at).toBeGreaterThan(-1);
+		expect(t[at + 1].endsWith('…')).toBe(true);
+		expect(t[at + 1].startsWith('あ')).toBe(true);
+		// 人の画像には札を描かない（今までと同じ SVG）。
+		const human = raceSummaryCardSvg(summary({ rows: [row('◎', 1)] }), 'Muse');
+		expect(texts(human)).toContain('Muse の予想');
+		expect(texts(human)).not.toContain('Muse');
+		expect(raceSummaryCardSvg(summary({ rows: [row('◎', 1)] }), 'Muse', false)).toBe(human);
+	});
+});

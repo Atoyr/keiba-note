@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { E2E_STATE } from '../e2e/seed.ts';
-import { previewSteps, previewStopTarget } from './preview-e2e.ts';
+import { E2E_GOOGLE_CLIENT_SECRET, previewSteps, previewStopTarget } from './preview-e2e.ts';
 
 describe('previewSteps', () => {
 	it('seed → build → wrangler dev の順で起動する', () => {
@@ -26,6 +26,7 @@ describe('previewSteps', () => {
 		expect(server).toContain('--var DISCORD_WEBHOOK_URL: ');
 		expect(server).toContain('--var GITHUB_DISPATCH_TOKEN: ');
 		expect(server).toContain('--var OAUTH_CIMD_ALLOW_LOOPBACK:1');
+		expect(server).toContain(`--var GOOGLE_CLIENT_SECRET:${E2E_GOOGLE_CLIENT_SECRET}`);
 	});
 });
 

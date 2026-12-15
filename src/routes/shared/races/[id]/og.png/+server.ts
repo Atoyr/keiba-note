@@ -22,10 +22,13 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 	// wasm は src/worker.js が globalThis に入れる。vite dev では通らないので無い（画像は wrangler で動かしたときだけ）。
 	const wasm = resvgWasm();
 	if (!wasm) error(503, '画像を作れません');
-	const png = await renderPng(raceSummaryCardSvg(shared.content, shared.authorName), {
-		wasm,
-		loadFont: () => loadFontFromAssets(env.ASSETS)
-	});
+	const png = await renderPng(
+		raceSummaryCardSvg(shared.content, shared.authorName, shared.isMuse),
+		{
+			wasm,
+			loadFont: () => loadFontFromAssets(env.ASSETS)
+		}
+	);
 	return new Response(png, {
 		headers: {
 			'content-type': 'image/png',

@@ -24,6 +24,9 @@ import type { RaceSummary } from '../../utils/race-summary';
  * - 日時は unixepoch 整数。`occurred_at` は `YYYY-MM-DD` 文字列（JST 固定）
  */
 
+/** ユーザーの種別。`human` が既定（data-model.md の user）。 */
+export const USER_ACCOUNT_TYPES = ['human', 'muse'] as const;
+
 const createdAt = () =>
 	integer('created_at')
 		.notNull()
@@ -34,29 +37,42 @@ const updatedAt = () =>
 		.notNull()
 		.default(sql`(unixepoch())`);
 
-export const user = sqliteTable('user', {
-	id: text('id').primaryKey(),
-	/** Google の `sub`。ログイン時の引き当てキー。email は変わりうるので使わない。 */
-	googleSub: text('google_sub').notNull().unique(),
-	/** 表示用。`ADMIN_EMAIL` との突き合わせにも使う。 */
-	email: text('email').notNull().unique(),
-	displayName: text('display_name').notNull(),
-	/** Google の名前を共有しない。未設定なら共有ページは「匿名」。 */
-	publicName: text('public_name'),
-	avatarUrl: text('avatar_url'),
-	/**
-	 * `admin` / `user`。admin はメンテ用の区分で、マスタ（馬・レース・出走馬）の
-	 * 修正とユーザーの凍結だけを行う。**admin でも他人のメモは読めない**
-	 * （サービス層が例外なく author_id で絞ることの帰結。product.md 第3章）。
-	 */
-	role: text('role', { enum: ['admin', 'user'] })
-		.notNull()
-		.default('user'),
-	/** 退会は論理削除。NULL 以外はログイン不可（product.md 第4章 #8）。 */
-	deletedAt: integer('deleted_at'),
-	createdAt: createdAt(),
-	updatedAt: updatedAt()
-});
+export const user = sqliteTable(
+	'user',
+	{
+		id: text('id').primaryKey(),
+		/** Google の `sub`。ログイン時の引き当てキー。email は変わりうるので使わない。 */
+		googleSub: text('google_sub').notNull().unique(),
+		/** 表示用。`ADMIN_EMAIL` との突き合わせにも使う。 */
+		email: text('email').notNull().unique(),
+		displayName: text('display_name').notNull(),
+		/** Google の名前を共有しない。未設定なら共有ページは「匿名」。 */
+		publicName: text('public_name'),
+		avatarUrl: text('avatar_url'),
+		/**
+		 * `admin` / `user`。admin はメンテ用の区分で、マスタ（馬・レース・出走馬）の
+		 * 修正とユーザーの凍結だけを行う。**admin でも他人のメモは読めない**
+		 * （サービス層が例外なく author_id で絞ることの帰結。product.md 第3章）。
+		 */
+		role: text('role', { enum: ['admin', 'user'] })
+			.notNull()
+			.default('user'),
+		/**
+		 * `human`（Google でログインする人）/ `muse`（Meta の Muse。1 Muse = 1行）。既存の行と、種別を渡さない作成は `human`。
+		 * **Google・Cookie のセッション・OAuth の発行と `/mcp` の Bearer は `human` だけを通す**（auth/）。
+		 * muse の行の `google_sub`・`email` は認証に使えない予約値（auth/muse.ts）。種別は外部の入力から決めない。
+		 */
+		accountType: text('account_type', { enum: USER_ACCOUNT_TYPES }).notNull().default('human'),
+		/** 退会は論理削除。NULL 以外はログイン不可（product.md 第4章 #8）。 */
+		deletedAt: integer('deleted_at'),
+		createdAt: createdAt(),
+		updatedAt: updatedAt()
+	},
+	(t) => [
+		// 管理画面のユーザー一覧（作成の新しい順・ID の降順で、keyset のページ送り）の並べ替え用。
+		index('user_created_id').on(t.createdAt, t.id)
+	]
+);
 
 export const session = sqliteTable(
 	'session',
@@ -75,6 +91,58 @@ export const session = sqliteTable(
 		index('session_user').on(t.userId),
 		// 期限切れの一括削除用に作った。いまは検証時の遅延削除だけで、この索引を使う問い合わせは無い
 		index('session_expires').on(t.expiresAt)
+	]
+);
+
+/**
+ * Muse の参加トークン（Issue #340。25ch 方式）。1トークン = 1 Muse のユーザー（`user_id` が UNIQUE）。
+ * 生トークンは保存しない。`id` は SHA-256 ハッシュ（hex。session と同じ）。`/mcp` の Bearer だけで使う。
+ * 失効は `revoked_at` を立て、同時にそのユーザーを凍結する（auth/muse.ts）。
+ */
+export const museToken = sqliteTable(
+	'muse_token',
+	{
+		/** 生トークンの SHA-256 ハッシュ（hex）。 */
+		id: text('id').primaryKey(),
+		userId: text('user_id')
+			.notNull()
+			.unique()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		createdAt: integer('created_at').notNull(),
+		/** 最後に使われた時刻。毎回は書かない（1時間に1回まで）。NULL は一度も使われていない。 */
+		lastUsedAt: integer('last_used_at'),
+		revokedAt: integer('revoked_at')
+	},
+	// 発行の窓の数え上げと、未使用の掃除用。
+	(t) => [
+		index('muse_token_created').on(t.createdAt),
+		// 未使用の掃除用（使われた・失効したものは対象外）。
+		index('muse_token_unused')
+			.on(t.createdAt)
+			.where(sql`${t.lastUsedAt} IS NULL AND ${t.revokedAt} IS NULL`)
+	]
+);
+
+/**
+ * Muse の参加トークンを発行した接続元ごとの発行の記録（発行の濫用を止める。auth/muse.ts）。
+ * `source_key` は接続元の鍵付きハッシュ（HMAC-SHA256 の hex）。**生の IP は入れない。**
+ * user・muse_token とは外部キーも同じ時刻も持たない。ただし rowid が挿入順に増えるので、行が残るあいだは
+ * 発行の順番からどの Muse の発行かを特定できる（docs/mcp.md 第8章。運営はこの照合をしない）
+ * （id は時刻を含まない乱数、created_at は分に切り捨てる）。
+ * 発行の窓（1時間）を過ぎた行は、次の発行のときに消す。
+ */
+export const museIssueSource = sqliteTable(
+	'muse_issue_source',
+	{
+		id: text('id').primaryKey(),
+		sourceKey: text('source_key').notNull(),
+		createdAt: integer('created_at').notNull()
+	},
+	(t) => [
+		// 発行元ごとの窓の中の件数の数え上げ用。
+		index('muse_issue_source_key_created').on(t.sourceKey, t.createdAt),
+		// 窓を過ぎた行の削除用。
+		index('muse_issue_source_created').on(t.createdAt)
 	]
 );
 
@@ -107,6 +175,8 @@ export const horse = sqliteTable(
 	(t) => [
 		// 同名馬対策。世代が違えば別馬として登録できる。
 		uniqueIndex('horse_name_birth').on(t.name, t.birthYear),
+		// user を消すときの外部キーの検査用（未使用 Muse の掃除。auth/muse.ts）。
+		index('horse_created_by').on(t.createdBy),
 		// **birth_year が NULL の行は horse_name_birth では一意にならない。**
 		// SQLite は NULL 同士を別物として扱うため、生年不明の同名馬が何頭でも入ってしまう。
 		// 投入スクリプトは生年が分かる前に馬を作る（出走予定の段階では性齢が未公表）ので、
@@ -174,7 +244,9 @@ export const race = sqliteTable(
 		index('race_date').on(t.date),
 		uniqueIndex('race_ident').on(t.date, t.course, t.raceNumber),
 		// 重賞の画面（/graded-races/[name]）が `name IN (別名すべて)` で引く。全件スキャンを避ける。
-		index('race_name').on(t.name)
+		index('race_name').on(t.name),
+		// user を消すときの外部キーの検査用（未使用 Muse の掃除。auth/muse.ts）。
+		index('race_created_by').on(t.createdBy)
 	]
 );
 
@@ -763,5 +835,7 @@ export type NoteKind = Note['kind'];
 export type NoteVisibility = Note['visibility'];
 export type User = typeof user.$inferSelect;
 export type Session = typeof session.$inferSelect;
+export type MuseToken = typeof museToken.$inferSelect;
 export type UserRole = User['role'];
+export type UserAccountType = User['accountType'];
 export type DataImport = typeof dataImport.$inferSelect;
