@@ -86,9 +86,34 @@ test('凍結は確かめのダイアログで OK のときだけ送り、キャ�
 	expect(posts).toHaveLength(1);
 });
 
+test('ユーザーの一覧は種別で絞れ、今の種別が分かり、変な値は無視してすべてを出す', async ({
+	page
+}) => {
+	await login(page, 'admin');
+	const nav = page.getByRole('navigation', { name: 'ユーザーの種別' });
+
+	await gotoHydrated(page, '/settings/admin?type=human');
+	await expect(nav.getByRole('link', { name: '人' })).toHaveAttribute('aria-current', 'page');
+	await expect(nav.getByRole('link', { name: 'すべて' })).not.toHaveAttribute('aria-current');
+	await expect(page.getByRole('listitem').filter({ hasText: 'E2E 別ユーザー' })).toHaveCount(1);
+	await expect(page.getByRole('listitem').filter({ hasText: '匿名のmuse' })).toHaveCount(0);
+
+	await gotoHydrated(page, '/settings/admin?type=muse');
+	await expect(nav.getByRole('link', { name: 'Muse' })).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('listitem').filter({ hasText: '匿名のmuse' }).first()).toBeVisible();
+	await expect(page.getByRole('listitem').filter({ hasText: 'E2E 別ユーザー' })).toHaveCount(0);
+
+	// 変な値は 400 にせず、すべての1ページ目を出す。
+	const res = await page.goto('/settings/admin?type=zzz&beforeAt=abc&beforeId=');
+	expect(res?.status()).toBe(200);
+	await expect(nav.getByRole('link', { name: 'すべて' })).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('listitem').filter({ hasText: 'E2E 別ユーザー' })).toHaveCount(1);
+});
+
 test('AI の利用量が % で並び、リセットすると 0 に戻って表示が消える', async ({ page }) => {
 	await login(page, 'admin');
-	await gotoHydrated(page, '/settings/admin');
+	// 人の絞り込みのまま操作して、送ったあとも同じ絞り込みに戻ることも確かめる。
+	await gotoHydrated(page, '/settings/admin?type=human');
 
 	// リセット専用のユーザー（seed: 読み取り 500/500 = 100%、書き込み 50/100 = 50%）。
 	// 並列で走るほかのテストと共有しない行なので、消してよい。
@@ -123,6 +148,12 @@ test('AI の利用量が % で並び、リセットすると 0 に戻って表�
 	await expect(page.getByRole('heading', { name: 'ユーザー' })).toBeFocused();
 	// キャンセルした1回目は送られていない
 	expect(posts).toHaveLength(1);
+	// 送ったあとも人の絞り込みのまま（Muse は出ない）。
+	await expect(page).toHaveURL(/type=human/);
+	await expect(
+		page.getByRole('navigation', { name: 'ユーザーの種別' }).getByRole('link', { name: '人' })
+	).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('listitem').filter({ hasText: '匿名のmuse' })).toHaveCount(0);
 });
 
 test('一般のユーザーは、AI の利用量のリセットを直接送っても断られる', async ({ page }) => {

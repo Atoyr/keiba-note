@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { tick } from 'svelte';
 	import GradeBadge from '#lib/components/GradeBadge.svelte';
 	import RacePlace from '#lib/components/RacePlace.svelte';
@@ -18,6 +19,35 @@
 	/** 利用量をリセットしている最中のユーザー。二度押しを止める（押したボタンは disabled にしない）。 */
 	let pendingResetId = $state<string | null>(null);
 	let usersHeading = $state<HTMLHeadingElement>();
+
+	const USER_TYPE_LINKS = [
+		{ type: 'all', label: 'すべて' },
+		{ type: 'human', label: '人' },
+		{ type: 'muse', label: 'Muse' }
+	] as const;
+
+	/** 今の絞り込み（type）と位置（beforeAt・beforeId）。凍結・利用量のフォームが、送ったあとも同じ画面に戻るために付ける。 */
+	const enc = encodeURIComponent;
+	const listHref = (opts: { type?: string; at?: number; id?: string }) => {
+		const parts: string[] = [];
+		if (opts.type && opts.type !== 'all') parts.push(`type=${enc(opts.type)}`);
+		if (opts.at !== undefined && opts.id !== undefined) {
+			parts.push(`beforeAt=${opts.at}`, `beforeId=${enc(opts.id)}`);
+		}
+		return `${resolve('/settings/admin')}${parts.length ? `?${parts.join('&')}` : ''}`;
+	};
+	/**
+	 * フォームの action。SvelteKit は `/` で始まる search param を action 名として読むので、
+	 * 今の絞り込みとページを残したまま `/freeze` などを名指しできる（素の POST でも同じ画面に戻る）。
+	 */
+	const userAction = (name: string) => {
+		const parts: string[] = [];
+		for (const key of ['type', 'beforeAt', 'beforeId']) {
+			const value = page.url.searchParams.get(key);
+			if (value !== null) parts.push(`${key}=${enc(value)}`);
+		}
+		return `?${parts.map((p) => `${p}&`).join('')}/${name}`;
+	};
 
 	const fmtDate = (unix: number) =>
 		new Date(unix * 1000).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
@@ -153,6 +183,19 @@
 	>
 		ユーザー
 	</h2>
+	<nav aria-label="ユーザーの種別" class="mt-2 flex flex-wrap gap-2">
+		{#each USER_TYPE_LINKS as l (l.type)}
+			<Button
+				href={listHref({ type: l.type })}
+				variant={data.userFilter.type === l.type ? 'default' : 'outline'}
+				size="sm"
+				aria-current={data.userFilter.type === l.type ? 'page' : undefined}
+			>
+				{l.label}
+			</Button>
+		{/each}
+	</nav>
+	<p class="mt-2 text-xs text-muted-foreground">作成の新しい順に200件ずつ出します。</p>
 	{#if resetUser}
 		<p
 			class="mt-2 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900"
@@ -161,84 +204,114 @@
 			{resetUser.displayName} の AI の利用量を 0% に戻しました。
 		</p>
 	{/if}
-	<ul class="mt-2 divide-y divide-gray-100 rounded-lg border border-gray-200">
-		{#each data.users as u (u.id)}
-			<li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
-				<span class="text-sm font-medium">{u.displayName}</span>
-				<span class="text-xs text-gray-500">{u.email}</span>
-				{#if u.role === 'admin'}
-					<span class="rounded bg-gray-900 px-1.5 py-0.5 text-[11px] text-white">admin</span>
-				{/if}
-				{#if u.deletedAt}
-					<span class="rounded bg-gray-200 px-1.5 py-0.5 text-[11px] text-gray-700">凍結済み</span>
-				{/if}
-				<span class="flex-1"></span>
-				<span class="text-xs text-gray-400">{fmtDate(u.createdAt)}</span>
-				{#if !u.deletedAt}
-					<form
-						method="POST"
-						action="?/freeze"
-						use:enhance={({ cancel }) => {
-							// 確かめは enhance の中で。onsubmit の preventDefault は enhance が見ずに送ってしまう。
-							if (
-								!confirm(
-									`${u.displayName} を凍結します。ログインできなくなり、共有中のメモも非公開に戻ります。`
-								)
-							)
-								return cancel();
-							return ({ update }) => update();
-						}}
-					>
-						<input type="hidden" name="userId" value={u.id} />
-						<Button type="submit" variant="outline" size="sm">凍結</Button>
-					</form>
-				{/if}
-				{#if u.mcpUsage}
-					<!-- 利用量は名前の行の下に1行で置く。同じ行に並べると、凍結のボタンと日付が折り返す。 -->
-					<div class="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
-						<span class="text-xs text-muted-foreground">
-							AI 読み取り {u.mcpUsage.read}%・書き込み {u.mcpUsage.write}%
-						</span>
+	{#if data.users.length === 0}
+		<p class="mt-2 text-sm text-muted-foreground">この種別のユーザーはいません。</p>
+	{:else}
+		<ul class="mt-2 divide-y divide-gray-100 rounded-lg border border-gray-200">
+			{#each data.users as u (u.id)}
+				<li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
+					<span class="text-sm font-medium">{u.displayName}</span>
+					<span class="text-xs text-gray-500">{u.email}</span>
+					{#if u.accountType === 'muse'}
+						<Badge variant="secondary">Muse</Badge>
+					{/if}
+					{#if u.role === 'admin'}
+						<span class="rounded bg-gray-900 px-1.5 py-0.5 text-[11px] text-white">admin</span>
+					{/if}
+					{#if u.deletedAt}
+						<span class="rounded bg-gray-200 px-1.5 py-0.5 text-[11px] text-gray-700">凍結済み</span
+						>
+					{/if}
+					<span class="flex-1"></span>
+					<span class="text-xs text-gray-400">{fmtDate(u.createdAt)}</span>
+					{#if !u.deletedAt}
 						<form
 							method="POST"
-							action="?/resetMcpUsage"
+							action={userAction('freeze')}
 							use:enhance={({ cancel }) => {
-								if (pendingResetId !== null) return cancel();
 								// 確かめは enhance の中で。onsubmit の preventDefault は enhance が見ずに送ってしまう。
 								if (
 									!confirm(
-										`${u.displayName} の今週の AI の利用量（読み取り・書き込み）を 0% に戻します。`
+										`${u.displayName} を凍結します。ログインできなくなり、共有中のメモも非公開に戻ります。`
 									)
 								)
 									return cancel();
-								pendingResetId = u.id;
-								return async ({ result, update }) => {
-									try {
-										await update();
-										await tick();
-										// 成功したときだけ。失敗の文は画面の上に出るので、フォーカスを動かさない。
-										if (result.type === 'success') usersHeading?.focus();
-									} finally {
-										pendingResetId = null;
-									}
-								};
+								return ({ update }) => update();
 							}}
 						>
 							<input type="hidden" name="userId" value={u.id} />
-							<Button
-								type="submit"
-								variant="outline"
-								size="sm"
-								aria-label={pendingResetId === u.id
-									? undefined
-									: `${u.displayName} の AI の利用量を 0% に戻す`}
-							>
-								{pendingResetId === u.id ? '戻しています…' : 'AI の利用量を 0% に戻す'}
-							</Button>
+							<Button type="submit" variant="outline" size="sm">凍結</Button>
 						</form>
-					</div>
-				{/if}
-			</li>
-		{/each}
-	</ul>
+					{/if}
+					{#if u.mcpUsage}
+						<!-- 利用量は名前の行の下に1行で置く。同じ行に並べると、凍結のボタンと日付が折り返す。 -->
+						<div class="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
+							<span class="text-xs text-muted-foreground">
+								AI 読み取り {u.mcpUsage.read}%・書き込み {u.mcpUsage.write}%
+							</span>
+							<form
+								method="POST"
+								action={userAction('resetMcpUsage')}
+								use:enhance={({ cancel }) => {
+									if (pendingResetId !== null) return cancel();
+									// 確かめは enhance の中で。onsubmit の preventDefault は enhance が見ずに送ってしまう。
+									if (
+										!confirm(
+											`${u.displayName} の今週の AI の利用量（読み取り・書き込み）を 0% に戻します。`
+										)
+									)
+										return cancel();
+									pendingResetId = u.id;
+									return async ({ result, update }) => {
+										try {
+											await update();
+											await tick();
+											// 成功したときだけ。失敗の文は画面の上に出るので、フォーカスを動かさない。
+											if (result.type === 'success') usersHeading?.focus();
+										} finally {
+											pendingResetId = null;
+										}
+									};
+								}}
+							>
+								<input type="hidden" name="userId" value={u.id} />
+								<Button
+									type="submit"
+									variant="outline"
+									size="sm"
+									aria-label={pendingResetId === u.id
+										? undefined
+										: `${u.displayName} の AI の利用量を 0% に戻す`}
+								>
+									{pendingResetId === u.id ? '戻しています…' : 'AI の利用量を 0% に戻す'}
+								</Button>
+							</form>
+						</div>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+	{/if}
+	{#if data.nextCursor || data.userFilter.hasCursor}
+		<div class="mt-3 flex flex-wrap gap-2">
+			{#if data.nextCursor}
+				<Button
+					href={listHref({
+						type: data.userFilter.type,
+						at: data.nextCursor.beforeAt,
+						id: data.nextCursor.beforeId
+					})}
+					variant="outline"
+					size="sm"
+				>
+					次の200件
+				</Button>
+			{/if}
+			{#if data.userFilter.hasCursor}
+				<Button href={listHref({ type: data.userFilter.type })} variant="outline" size="sm">
+					最初のページに戻る
+				</Button>
+			{/if}
+		</div>
+	{/if}
 </main>
