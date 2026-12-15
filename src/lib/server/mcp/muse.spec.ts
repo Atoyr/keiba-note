@@ -174,6 +174,9 @@ describe('人の連携は変わらない', () => {
 			instructions: string;
 		};
 		expect(muse.instructions).toContain('share_my_race_summary');
+		expect(muse.instructions).toContain('保存し直しても消しても');
+		expect(muse.instructions).toContain('公開名は、いつも今の名前');
+		expect(muse.instructions).toContain('上限に達していてもできます');
 	});
 });
 
@@ -288,7 +291,7 @@ describe('予想まとめの共有', () => {
 		);
 	});
 
-	it('共有すると絶対 URL を返す。保存し直しても共有ページは変わらず、共有し直すと同じ URL で新しくなる', async () => {
+	it('共有すると絶対 URL を返す。予想を保存し直しても消しても共有ページは変わらず、共有し直すと同じ URL で新しくなる', async () => {
 		const ctx = await museCtx();
 		await savePreview(ctx, '最初の見立て');
 		const first = data(await callAs(ctx, 'share_my_race_summary', { raceId: 'R' }));
@@ -298,6 +301,14 @@ describe('予想まとめの共有', () => {
 
 		await savePreview(ctx, '直した見立て');
 		expect((await getSharedRaceSummary(db, shareId))?.content.body).toBe('最初の見立て');
+		// 予想を消しても、共有のコピーは残る。
+		await callAs(ctx, 'save_my_race_preview', {
+			raceId: 'R',
+			raceNote: { body: '' },
+			entries: [{ entryId: 'E', body: '', mark: null, tags: [] }]
+		});
+		expect((await getSharedRaceSummary(db, shareId))?.content.body).toBe('最初の見立て');
+		await savePreview(ctx, '直した見立て');
 
 		const again = data(await callAs(ctx, 'share_my_race_summary', { raceId: 'R' }));
 		expect(again.url).toBe(first.url);

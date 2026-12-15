@@ -289,6 +289,23 @@ export const SCREENS: Screen[] = [
 		}
 	},
 	{
+		name: 'muse-join-revoked-issued',
+		path: '/muse/join',
+		auth: false,
+		prepare: async (page) => {
+			await waitForHydration(page);
+			const sample = 'uma_muse_sample2345sample2345sample2345sample2345sample2345sa';
+			await succeedAction(page, '/muse/join', { issued: true, token: sample }, 1);
+			await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+			await page.locator('#issued-token').waitFor();
+			await succeedAction(page, '/muse/join', { revoked: true });
+			await page.getByLabel('失効する参加トークン').fill(sample);
+			await page.getByLabel(/このトークンを失効し/).check();
+			await page.getByRole('button', { name: '失効する' }).click();
+			await page.getByText('手順1から新しいトークンを発行できます。').waitFor();
+		}
+	},
+	{
 		name: 'muse-join-revoked',
 		path: '/muse/join',
 		auth: false,
@@ -346,6 +363,12 @@ export const SCREENS: Screen[] = [
 	// 管理画面。これから2週間のレース（seed では今日の2レース）と、出走馬を取得するボタンが並ぶ。
 	// E2E では GitHub のトークンを渡していないので、ボタンは押せない状態で出る。
 	{ name: 'admin', path: '/settings/admin', auth: true, as: 'admin' },
+	{
+		name: 'admin-users-page2',
+		path: '/settings/admin?type=human&beforeAt=9999999999&beforeId=zzzzzzzzzzzzzzzzzzzzzzzzzz',
+		auth: true,
+		as: 'admin'
+	},
 	{ name: 'admin-users-muse', path: '/settings/admin?type=muse', auth: true, as: 'admin' },
 	{
 		// 取得を断られた状態。結果は押した行の下に出る（トークンが無いので、押せないボタンを外して送る）。

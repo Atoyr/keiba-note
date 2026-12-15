@@ -28,22 +28,30 @@ import {
  * 全体の30回にも収まるよう、1つのテストの発行は少なくする（並列で走る）。
  */
 
-/** テストごとの接続元（文書用のアドレス）。同じ接続元は1時間に5回まで発行できる。 */
+/** テストごとの接続元の番号（文書用のアドレスの末尾）。同じ接続元は1時間に5回まで発行できる。 */
 const SOURCE = {
-	main: '198.51.100.1',
-	bearer: '198.51.100.2',
-	noStore: '198.51.100.3',
-	double: '198.51.100.4',
-	keyboard: '198.51.100.5',
-	copyOk: '198.51.100.6',
-	copyDenied: '198.51.100.7',
-	noJs: '2001:db8::7',
-	revokeSame: '198.51.100.8',
-	revokeOther: '198.51.100.9',
-	revokeFail: '198.51.100.10',
-	limit: '198.51.100.11',
-	limitOther: '198.51.100.12'
+	main: 1,
+	bearer: 2,
+	noStore: 3,
+	double: 4,
+	keyboard: 5,
+	copyOk: 6,
+	copyDenied: 7,
+	noJs: 8,
+	revokeSame: 9,
+	revokeOther: 10,
+	revokeFail: 11,
+	limit: 12,
+	limitOther: 13
 } as const;
+/**
+ * 接続元のアドレス。やり直し（retry）のたびに別のアドレスにする
+ * （1回目の発行が窓に残っていて、やり直しが5回の上限に当たらないように）。noJs だけ IPv6。
+ */
+const source = (key: keyof typeof SOURCE): string => {
+	const n = SOURCE[key] + 20 * test.info().retry;
+	return key === 'noJs' ? `2001:db8::${n}` : `198.51.100.${n}`;
+};
 const SOURCE_HEADER = 'cf-connecting-ip';
 
 const TOKEN_PATTERN = /uma_muse_[a-z2-7]{20,}/;
@@ -121,7 +129,7 @@ test('画面で発行したトークンで /mcp に入り、予想を書いて�
 	playwright,
 	baseURL
 }) => {
-	const token = await issueOnPage(page, SOURCE.main);
+	const token = await issueOnPage(page, source('main'));
 
 	// 発行の応答の直後の画面。一度きりの強い注意と、手元に控える案内。
 	await expect(page.getByText('この表示は一度きりです')).toBeVisible();
@@ -191,7 +199,7 @@ test('画面で発行したトークンで /mcp に入り、予想を書いて�
 	await reconnect.dispose();
 
 	// 2つ目のトークンの Muse は別。1つ目の共有は見えず、名前は初期値。
-	const second = await issueByRequest(request, baseURL!, SOURCE.main);
+	const second = await issueByRequest(request, baseURL!, source('main'));
 	expect(second).not.toBe(token);
 	expect(await callTool(request, second, 'get_my_profile')).toMatchObject({
 		publicName: '匿名のmuse'
@@ -223,7 +231,7 @@ test('トークンは /mcp の Bearer だけで効く。Cookie にも画面の A
 	request,
 	baseURL
 }) => {
-	const token = await issueByRequest(request, baseURL!, SOURCE.bearer);
+	const token = await issueByRequest(request, baseURL!, source('bearer'));
 
 	// Cookie のセッションとして入れても、画面はログインへ回される。
 	const withCookie = await request.get('/settings/profile', {
@@ -253,7 +261,7 @@ test('トークンは /mcp の Bearer だけで効く。Cookie にも画面の A
 });
 
 test('発行の応答は no-store で、トークンを URL に載せない', async ({ page }) => {
-	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: SOURCE.noStore });
+	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: source('noStore') });
 	const doc = await page.request.get('/muse/join');
 	expect(doc.headers()['cache-control']).toContain('no-store');
 	await gotoHydrated(page, '/muse/join');
@@ -270,7 +278,7 @@ test('発行の応答は no-store で、トークンを URL に載せない', as
 
 test('二重に押しても1回しか発行しない。送信中は文言が変わる', async ({ page }) => {
 	let posts = 0;
-	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: SOURCE.double });
+	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: source('double') });
 	await page.route(
 		(url) => url.pathname === '/muse/join',
 		async (route) => {
@@ -294,7 +302,7 @@ test('二重に押しても1回しか発行しない。送信中は文言が変�
 });
 
 test('キーボードだけで発行でき、発行後は見出しにフォーカスが移る', async ({ page }) => {
-	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: SOURCE.keyboard });
+	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: source('keyboard') });
 	await gotoHydrated(page, '/muse/join');
 	const button = page.getByRole('button', { name: '参加トークンを発行する' });
 	await button.focus();
@@ -317,7 +325,7 @@ test('発行が混み合っているときは、直し方つきの文を画面�
 test('発行直後の同じトークンを失効すると、手順1の鍵を消して発行し直せる状態に戻す', async ({
 	page
 }) => {
-	const token = await issueOnPage(page, SOURCE.revokeSame);
+	const token = await issueOnPage(page, source('revokeSame'));
 	await expect(page.locator('#issued-token')).toBeVisible();
 
 	await page.getByLabel('失効する参加トークン').fill(`  ${token}  `);
@@ -331,11 +339,13 @@ test('発行直後の同じトークンを失効すると、手順1の鍵を消�
 	// 発行し直せる。
 	await page.getByRole('button', { name: '参加トークンを発行する' }).click();
 	await expect(page.locator('#issued-token')).toBeVisible();
+	// 発行し直した横に、古い失効の文を残さない。
+	await expect(page.getByRole('status')).toHaveCount(0);
 });
 
 test('別のトークンの失効では、手順1の鍵を消さない', async ({ page, request, baseURL }) => {
-	const issued = await issueOnPage(page, SOURCE.revokeOther);
-	const other = await issueByRequest(request, baseURL!, SOURCE.revokeOther);
+	const issued = await issueOnPage(page, source('revokeOther'));
+	const other = await issueByRequest(request, baseURL!, source('revokeOther'));
 	expect(other).not.toBe(issued);
 
 	await page.getByLabel('失効する参加トークン').fill(other);
@@ -349,7 +359,7 @@ test('別のトークンの失効では、手順1の鍵を消さない', async (
 });
 
 test('失効が失敗したときは、手順1の鍵を消さない', async ({ page }) => {
-	const issued = await issueOnPage(page, SOURCE.revokeFail);
+	const issued = await issueOnPage(page, source('revokeFail'));
 	await failNextAction(page, '/muse/join', {
 		revokeError: 'このトークンは見つからないか、すでに失効しています。'
 	});
@@ -366,18 +376,18 @@ test('同じ接続元から6回目の発行は断られ、別の接続元なら�
 	request,
 	baseURL
 }) => {
-	for (let i = 0; i < 5; i++) await issueByRequest(request, baseURL!, SOURCE.limit);
+	for (let i = 0; i < 5; i++) await issueByRequest(request, baseURL!, source('limit'));
 
-	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: SOURCE.limit });
+	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: source('limit') });
 	await gotoHydrated(page, '/muse/join');
 	await page.getByRole('button', { name: '参加トークンを発行する' }).click();
 	const alert = page.getByRole('alert');
 	await expect(alert).toContainText('この接続元からの発行は1時間に5回までです');
 	// 接続元のアドレスは画面に出さない。
-	await expect(alert).not.toContainText(SOURCE.limit);
+	await expect(alert).not.toContainText(source('limit'));
 	await expect(page.locator('#issued-token')).toHaveCount(0);
 	// 押し直せる。
-	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: SOURCE.limitOther });
+	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: source('limitOther') });
 	await page.getByRole('button', { name: '参加トークンを発行する' }).click();
 	await expect(page.locator('#issued-token')).toBeVisible();
 });
@@ -385,7 +395,7 @@ test('同じ接続元から6回目の発行は断られ、別の接続元なら�
 test.describe('コピー', () => {
 	test('許可があれば、トークンと指示文をコピーでき、トーストで知らせる', async ({ page }) => {
 		await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-		const token = await issueOnPage(page, SOURCE.copyOk);
+		const token = await issueOnPage(page, source('copyOk'));
 		await page.getByRole('button', { name: 'トークンをコピー' }).click();
 		await expect(page.getByText('参加トークンをコピーしました')).toBeVisible();
 		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(token);
@@ -407,7 +417,7 @@ test.describe('コピー', () => {
 				value: { writeText: () => Promise.reject(new DOMException('denied', 'NotAllowedError')) }
 			});
 		});
-		const token = await issueOnPage(page, SOURCE.copyDenied);
+		const token = await issueOnPage(page, source('copyDenied'));
 		await page.getByRole('button', { name: 'トークンをコピー' }).click();
 		await expect(page.getByRole('alert')).toContainText('コピーできませんでした');
 		expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe(token);
@@ -521,7 +531,7 @@ test('JS が無くても素の POST で発行でき、トークンを欄に出�
 	const context = await browser.newContext({
 		javaScriptEnabled: false,
 		baseURL,
-		extraHTTPHeaders: { [SOURCE_HEADER]: SOURCE.noJs }
+		extraHTTPHeaders: { [SOURCE_HEADER]: source('noJs') }
 	});
 	const page = await context.newPage();
 	await page.goto('/muse/join');

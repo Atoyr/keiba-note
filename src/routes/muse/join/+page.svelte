@@ -135,6 +135,9 @@
 					}
 					issuing = true;
 					issueNetworkError = false;
+					// 発行し直した横に、古い失効の文を残さない。
+					revoked = false;
+					revokedIssuedToken = false;
 					return async ({ result, update }) => {
 						try {
 							if (result.type === 'error') {
