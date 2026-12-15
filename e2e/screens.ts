@@ -275,6 +275,20 @@ export const SCREENS: Screen[] = [
 		}
 	},
 	{
+		name: 'muse-join-issue-limit-source',
+		path: '/muse/join',
+		auth: false,
+		prepare: async (page) => {
+			await waitForHydration(page);
+			await failNextAction(page, '/muse/join', {
+				issueError:
+					'この接続元からの発行は1時間に5回までです。発行済みのトークンがあればそれを使うか、1時間ほどおいてからもう一度試してください。'
+			});
+			await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+			await page.getByRole('alert').waitFor();
+		}
+	},
+	{
 		name: 'muse-join-revoked',
 		path: '/muse/join',
 		auth: false,
@@ -332,6 +346,7 @@ export const SCREENS: Screen[] = [
 	// 管理画面。これから2週間のレース（seed では今日の2レース）と、出走馬を取得するボタンが並ぶ。
 	// E2E では GitHub のトークンを渡していないので、ボタンは押せない状態で出る。
 	{ name: 'admin', path: '/settings/admin', auth: true, as: 'admin' },
+	{ name: 'admin-users-muse', path: '/settings/admin?type=muse', auth: true, as: 'admin' },
 	{
 		// 取得を断られた状態。結果は押した行の下に出る（トークンが無いので、押せないボタンを外して送る）。
 		name: 'admin-fetch-refused',

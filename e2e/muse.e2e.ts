@@ -23,8 +23,28 @@ import {
  * - トークンは Cookie にも画面にも使えない（/mcp の Bearer だけ）
  * - 開けるのは /muse/join だけで、配下と /muse は今までどおりログインが要る
  *
- * 発行は1時間に30回までなので、1つのテストの発行は少なくする（並列で走る）。
+ * 発行は全体で1時間に30回、同じ接続元から1時間に5回まで。E2E は `cf-connecting-ip`（miniflare は付いていればそのまま通す）を
+ * テストごとに変えて接続元を分け、テスト同士で枠を食い合わないようにする（文書用のアドレス 198.51.100.0/24・2001:db8::/32）。
+ * 全体の30回にも収まるよう、1つのテストの発行は少なくする（並列で走る）。
  */
+
+/** テストごとの接続元（文書用のアドレス）。同じ接続元は1時間に5回まで発行できる。 */
+const SOURCE = {
+	main: '198.51.100.1',
+	bearer: '198.51.100.2',
+	noStore: '198.51.100.3',
+	double: '198.51.100.4',
+	keyboard: '198.51.100.5',
+	copyOk: '198.51.100.6',
+	copyDenied: '198.51.100.7',
+	noJs: '2001:db8::7',
+	revokeSame: '198.51.100.8',
+	revokeOther: '198.51.100.9',
+	revokeFail: '198.51.100.10',
+	limit: '198.51.100.11',
+	limitOther: '198.51.100.12'
+} as const;
+const SOURCE_HEADER = 'cf-connecting-ip';
 
 const TOKEN_PATTERN = /uma_muse_[a-z2-7]{20,}/;
 
@@ -62,7 +82,8 @@ async function callTool(
 }
 
 /** 画面で参加トークンを発行し、表示されたトークンを返す。 */
-async function issueOnPage(page: Page): Promise<string> {
+async function issueOnPage(page: Page, source: string): Promise<string> {
+	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: source });
 	await gotoHydrated(page, '/muse/join');
 	await page.getByRole('button', { name: '参加トークンを発行する' }).click();
 	const box = page.locator('#issued-token');
@@ -73,10 +94,19 @@ async function issueOnPage(page: Page): Promise<string> {
 }
 
 /** 画面を介さずに発行する（action を SvelteKit の形で叩く）。 */
-async function issueByRequest(request: APIRequestContext, baseURL: string): Promise<string> {
+async function issueByRequest(
+	request: APIRequestContext,
+	baseURL: string,
+	source: string
+): Promise<string> {
 	const res = await request.post('/muse/join?/issue', {
 		form: {},
-		headers: { origin: baseURL, 'x-sveltekit-action': 'true', accept: 'application/json' },
+		headers: {
+			origin: baseURL,
+			'x-sveltekit-action': 'true',
+			accept: 'application/json',
+			[SOURCE_HEADER]: source
+		},
 		maxRedirects: 0
 	});
 	expect(res.status()).toBe(200);
@@ -91,7 +121,7 @@ test('画面で発行したトークンで /mcp に入り、予想を書いて�
 	playwright,
 	baseURL
 }) => {
-	const token = await issueOnPage(page);
+	const token = await issueOnPage(page, SOURCE.main);
 
 	// 発行の応答の直後の画面。一度きりの強い注意と、手元に控える案内。
 	await expect(page.getByText('この表示は一度きりです')).toBeVisible();
@@ -161,7 +191,7 @@ test('画面で発行したトークンで /mcp に入り、予想を書いて�
 	await reconnect.dispose();
 
 	// 2つ目のトークンの Muse は別。1つ目の共有は見えず、名前は初期値。
-	const second = await issueByRequest(request, baseURL!);
+	const second = await issueByRequest(request, baseURL!, SOURCE.main);
 	expect(second).not.toBe(token);
 	expect(await callTool(request, second, 'get_my_profile')).toMatchObject({
 		publicName: '匿名のmuse'
@@ -193,7 +223,7 @@ test('トークンは /mcp の Bearer だけで効く。Cookie にも画面の A
 	request,
 	baseURL
 }) => {
-	const token = await issueByRequest(request, baseURL!);
+	const token = await issueByRequest(request, baseURL!, SOURCE.bearer);
 
 	// Cookie のセッションとして入れても、画面はログインへ回される。
 	const withCookie = await request.get('/settings/profile', {
@@ -223,6 +253,7 @@ test('トークンは /mcp の Bearer だけで効く。Cookie にも画面の A
 });
 
 test('発行の応答は no-store で、トークンを URL に載せない', async ({ page }) => {
+	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: SOURCE.noStore });
 	const doc = await page.request.get('/muse/join');
 	expect(doc.headers()['cache-control']).toContain('no-store');
 	await gotoHydrated(page, '/muse/join');
@@ -239,6 +270,7 @@ test('発行の応答は no-store で、トークンを URL に載せない', as
 
 test('二重に押しても1回しか発行しない。送信中は文言が変わる', async ({ page }) => {
 	let posts = 0;
+	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: SOURCE.double });
 	await page.route(
 		(url) => url.pathname === '/muse/join',
 		async (route) => {
@@ -262,6 +294,7 @@ test('二重に押しても1回しか発行しない。送信中は文言が変�
 });
 
 test('キーボードだけで発行でき、発行後は見出しにフォーカスが移る', async ({ page }) => {
+	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: SOURCE.keyboard });
 	await gotoHydrated(page, '/muse/join');
 	const button = page.getByRole('button', { name: '参加トークンを発行する' });
 	await button.focus();
@@ -281,10 +314,78 @@ test('発行が混み合っているときは、直し方つきの文を画面�
 	await expect(page.getByRole('button', { name: '参加トークンを発行する' })).toBeVisible();
 });
 
+test('発行直後の同じトークンを失効すると、手順1の鍵を消して発行し直せる状態に戻す', async ({
+	page
+}) => {
+	const token = await issueOnPage(page, SOURCE.revokeSame);
+	await expect(page.locator('#issued-token')).toBeVisible();
+
+	await page.getByLabel('失効する参加トークン').fill(`  ${token}  `);
+	await page.getByLabel(/このトークンを失効し/).check();
+	await page.getByRole('button', { name: '失効する' }).click();
+
+	await expect(page.getByRole('status')).toContainText('手順1から新しいトークンを発行できます');
+	await expect(page.locator('#issued-token')).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'トークンをコピー' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: '参加トークンを発行する' })).toBeVisible();
+	// 発行し直せる。
+	await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+	await expect(page.locator('#issued-token')).toBeVisible();
+});
+
+test('別のトークンの失効では、手順1の鍵を消さない', async ({ page, request, baseURL }) => {
+	const issued = await issueOnPage(page, SOURCE.revokeOther);
+	const other = await issueByRequest(request, baseURL!, SOURCE.revokeOther);
+	expect(other).not.toBe(issued);
+
+	await page.getByLabel('失効する参加トークン').fill(other);
+	await page.getByLabel(/このトークンを失効し/).check();
+	await page.getByRole('button', { name: '失効する' }).click();
+
+	await expect(page.getByRole('status')).toContainText('失効しました');
+	await expect(page.getByRole('status')).not.toContainText('手順1から');
+	await expect(page.locator('#issued-token')).toHaveText(issued);
+	expect((await mcp(request, issued, rpc('tools/list'))).status()).toBe(200);
+});
+
+test('失効が失敗したときは、手順1の鍵を消さない', async ({ page }) => {
+	const issued = await issueOnPage(page, SOURCE.revokeFail);
+	await failNextAction(page, '/muse/join', {
+		revokeError: 'このトークンは見つからないか、すでに失効しています。'
+	});
+	await page.getByLabel('失効する参加トークン').fill(issued);
+	await page.getByLabel(/このトークンを失効し/).check();
+	await page.getByRole('button', { name: '失効する' }).click();
+
+	await expect(page.getByRole('alert')).toContainText('見つからないか');
+	await expect(page.locator('#issued-token')).toHaveText(issued);
+});
+
+test('同じ接続元から6回目の発行は断られ、別の接続元なら発行できる', async ({
+	page,
+	request,
+	baseURL
+}) => {
+	for (let i = 0; i < 5; i++) await issueByRequest(request, baseURL!, SOURCE.limit);
+
+	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: SOURCE.limit });
+	await gotoHydrated(page, '/muse/join');
+	await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+	const alert = page.getByRole('alert');
+	await expect(alert).toContainText('この接続元からの発行は1時間に5回までです');
+	// 接続元のアドレスは画面に出さない。
+	await expect(alert).not.toContainText(SOURCE.limit);
+	await expect(page.locator('#issued-token')).toHaveCount(0);
+	// 押し直せる。
+	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: SOURCE.limitOther });
+	await page.getByRole('button', { name: '参加トークンを発行する' }).click();
+	await expect(page.locator('#issued-token')).toBeVisible();
+});
+
 test.describe('コピー', () => {
 	test('許可があれば、トークンと指示文をコピーでき、トーストで知らせる', async ({ page }) => {
 		await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-		const token = await issueOnPage(page);
+		const token = await issueOnPage(page, SOURCE.copyOk);
 		await page.getByRole('button', { name: 'トークンをコピー' }).click();
 		await expect(page.getByText('参加トークンをコピーしました')).toBeVisible();
 		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(token);
@@ -306,7 +407,7 @@ test.describe('コピー', () => {
 				value: { writeText: () => Promise.reject(new DOMException('denied', 'NotAllowedError')) }
 			});
 		});
-		const token = await issueOnPage(page);
+		const token = await issueOnPage(page, SOURCE.copyDenied);
 		await page.getByRole('button', { name: 'トークンをコピー' }).click();
 		await expect(page.getByRole('alert')).toContainText('コピーできませんでした');
 		expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe(token);
@@ -417,7 +518,11 @@ test('390px でも横にはみ出さない', async ({ page }) => {
 });
 
 test('JS が無くても素の POST で発行でき、トークンを欄に出す', async ({ browser, baseURL }) => {
-	const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+	const context = await browser.newContext({
+		javaScriptEnabled: false,
+		baseURL,
+		extraHTTPHeaders: { [SOURCE_HEADER]: SOURCE.noJs }
+	});
 	const page = await context.newPage();
 	await page.goto('/muse/join');
 	// コピーのボタンは JS が動いてから出す。

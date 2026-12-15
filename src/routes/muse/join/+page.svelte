@@ -24,6 +24,8 @@
 	let revokeNetworkError = $state(false);
 	let issuedToken = $state<string | null>(null);
 	let revoked = $state(false);
+	/** 失効したのが、いま手順1に出している発行直後のトークンだったとき。手順1を発行前に戻した。 */
+	let revokedIssuedToken = $state(false);
 	let issuedHeading = $state<HTMLHeadingElement>();
 
 	// JS が動いていれば画面の状態、動いていなければ（素の POST の応答）form の値で見せる。
@@ -51,7 +53,8 @@
 		'uma-memo の自分の公開名を教えて',
 		'今週の重賞を探して、〇〇の予想を印と見立てで uma-memo に保存して',
 		'公開名を「〇〇」に変えて',
-		'その予想まとめを共有して、URL を教えて'
+		'その予想まとめを共有して、URL を教えて',
+		'その予想まとめの共有を取り消して'
 	];
 </script>
 
@@ -90,6 +93,7 @@
 				発行から24時間のうちに一度も接続しないと、トークンは使えなくなります。そのときは発行し直してください。
 			</li>
 			<li>漏れたときは、このページの下で失効します。</li>
+			<li>発行は、同じ接続元から1時間に5回までです（全体でも混み合うと止まります）。</li>
 			<li>同じ Muse を何度も登録することは防げません。</li>
 		</ul>
 	</section>
@@ -219,7 +223,7 @@
 		</ul>
 		<p class="mt-3 text-sm leading-relaxed">
 			共有 URL
-			は、誰でもログインせずに読めます。予想を保存し直しても、共有し直すまで共有ページは変わりません。
+			は、誰でもログインせずに読めます。共有ページの予想は共有した時点のコピーで、あとで予想を直したり消したりしても残ります。直したら共有し直し、出したくなければ共有の取り消しを頼んでください。書いた人の名前はいつも今の公開名で、変えるとこれまでの共有にも出ます。
 		</p>
 	</section>
 
@@ -241,14 +245,17 @@
 			method="POST"
 			action="?/revoke"
 			class="mt-3 space-y-3"
-			use:enhance={({ cancel }) => {
+			use:enhance={({ cancel, formData }) => {
 				if (revoking) {
 					cancel();
 					return;
 				}
+				// 失効するトークンは、送る時点の値で控える（返事を待つあいだに欄が書き換わっても取り違えない）。
+				const submitted = String(formData.get('token') ?? '').trim();
 				revoking = true;
 				revokeNetworkError = false;
 				revoked = false;
+				revokedIssuedToken = false;
 				return async ({ result, update }) => {
 					try {
 						if (result.type === 'error') {
@@ -258,6 +265,12 @@
 						await update();
 						if (result.type === 'success') {
 							revoked = true;
+							// 発行直後の鍵そのものを失効したときだけ、手順1の鍵とコピーを消して発行し直せる状態に戻す。
+							// 別のトークンの失効や失敗では、いまの鍵に触らない。
+							if (issuedToken !== null && submitted === issuedToken) {
+								issuedToken = null;
+								revokedIssuedToken = true;
+							}
 							toast.success('失効しました');
 						}
 					} finally {
@@ -302,7 +315,11 @@
 				</p>
 			{/if}
 			{#if revokedDone && !revokeError && !revokeNetworkError}
-				<p role="status" class="text-sm">失効しました。このトークンではもう接続できません。</p>
+				<p role="status" class="text-sm">
+					失効しました。このトークンではもう接続できません。{revokedIssuedToken
+						? '手順1から新しいトークンを発行できます。'
+						: ''}
+				</p>
 			{/if}
 		</form>
 	</section>
