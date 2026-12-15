@@ -29,7 +29,7 @@ const call = (locals: Record<string, unknown>, method = 'tools/list') =>
 
 beforeEach(async () => {
 	({ db, sqlite } = createTestDb());
-	museId = (await issueMuseToken(db)).userId;
+	museId = (await issueMuseToken(db, { sourceKey: 't' })).userId;
 	current.user = { id: museId };
 });
 

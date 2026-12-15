@@ -3,6 +3,12 @@ import { constants } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { E2E_STATE } from '../e2e/seed.ts';
 
+/**
+ * E2E 専用の GOOGLE_CLIENT_SECRET。本番の秘密ではない。Google のログインには使われない（GOOGLE_CLIENT_ID は空のまま）。
+ * Muse の参加トークンの発行元の鍵（HMAC）に要る。ビルド済みの環境では、鍵が無いと発行を断る（auth/muse.ts）。
+ */
+export const E2E_GOOGLE_CLIENT_SECRET = 'e2e-only-google-client-secret-not-a-real-secret';
+
 /** E2E と単独プレビューで共通の、seed → build → サーバー起動の順番。 */
 export function previewSteps(port = 4173): { command: string; args: string[] }[] {
 	return [
@@ -23,7 +29,9 @@ export function previewSteps(port = 4173): { command: string; args: string[] }[]
 				'--var',
 				'GITHUB_DISPATCH_TOKEN:',
 				'--var',
-				'OAUTH_CIMD_ALLOW_LOOPBACK:1'
+				'OAUTH_CIMD_ALLOW_LOOPBACK:1',
+				'--var',
+				`GOOGLE_CLIENT_SECRET:${E2E_GOOGLE_CLIENT_SECRET}`
 			]
 		}
 	];
@@ -43,6 +51,7 @@ export function previewStopTarget(platform: NodeJS.Platform, pid: number) {
 // wrangler dev は .dev.vars を読むので、手元に Discord の Webhook を置いていても
 // E2E から通知が飛ばないよう空で上書きする（--var が .dev.vars より勝つ）。
 // GitHub のトークンも同じ。手元に置いていても、E2E から Actions を起動しない。
+// GOOGLE_CLIENT_SECRET も E2E 用の値で与える（Muse の発行元の鍵。無いと発行できない）。
 // OAUTH_CIMD_ALLOW_LOOPBACK は E2E だけ。テストが立てた http://localhost の Client ID Metadata Document を読ませる。
 async function main(): Promise<void> {
 	for (const { command, args } of previewSteps(Number(process.env.E2E_PORT ?? 4173))) {

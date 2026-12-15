@@ -1,8 +1,8 @@
-import { encodeBase32LowerCaseNoPadding } from '@oslojs/encoding';
+import { encodeBase32LowerCaseNoPadding, encodeHexLowerCase } from '@oslojs/encoding';
 import { and, eq, gt, inArray, isNotNull, isNull, lte, notExists, or, sql } from 'drizzle-orm';
 import { ulid } from 'ulidx';
 import type { Db } from '#lib/server/db/index.ts';
-import { museToken, note, user, type User } from '#lib/server/db/schema.ts';
+import { museIssueSource, museToken, note, user, type User } from '#lib/server/db/schema.ts';
 import { hashSessionToken, type SessionUser } from './session';
 
 /**
@@ -78,12 +78,22 @@ export const MUSE_TOKEN_PREFIX = 'uma_muse_';
 /** 発行の濫用を止める窓と上限。窓の中に作られたトークンの数がこれに届いたら、新しい発行を断る。 */
 export const MUSE_ISSUE_WINDOW_SEC = 60 * 60;
 export const MUSE_ISSUE_LIMIT = 30;
+/** 発行元（接続元）ごとの上限。同じ窓の中で、1つの接続元がこの数に届いたら断る。 */
+export const MUSE_ISSUE_SOURCE_LIMIT = 5;
 /** 一度も使われず失効もしていない Muse を、発行から何秒で掃除するか。 */
 export const MUSE_UNUSED_TTL_SEC = 24 * 60 * 60;
 /** `last_used_at` を書き直す間隔。呼び出しのたびには書かない。 */
 export const MUSE_LAST_USED_INTERVAL_SEC = 60 * 60;
 
-export class MuseIssueLimitError extends Error {}
+/** 断った理由。`source` は接続元ごとの上限、`global` は全体の上限。 */
+export class MuseIssueLimitError extends Error {
+	constructor(
+		message: string,
+		readonly reason: 'source' | 'global'
+	) {
+		super(message);
+	}
+}
 
 const sec = (now: Date) => Math.floor(now.getTime() / 1000);
 
@@ -94,18 +104,102 @@ function generateMuseToken(): string {
 	return `${MUSE_TOKEN_PREFIX}${encodeBase32LowerCaseNoPadding(buf)}`;
 }
 
+// --- 発行元 -------------------------------------------------------------------
+
+/** 接続元が取れない・形が変なときにまとめる発行元の名前。 */
+const UNKNOWN_SOURCE = 'unknown';
+/** 秘密が無い手元の開発（vite dev）だけで使う固定の鍵。公開の値なので、ビルド済みの環境では使わない。 */
+const DEV_SOURCE_SECRET = 'uma-memo-dev-muse-issue-source';
+
+/** 発行元の鍵（GOOGLE_CLIENT_SECRET）が無く、固定の開発用の鍵も許されない。発行を断る。 */
+export class MuseIssueConfigError extends Error {}
+
+/**
+ * 接続元のアドレスを、発行元として数える単位にそろえる。
+ * IPv4 はそのまま、IPv6 は /64（先頭4グループ。1回線に配られる単位。末尾を変えて回避されないように）。
+ * IPv4 射影（::ffff:a.b.c.d）は IPv4 として扱う。取れない・形が変なものは `unknown` の1つにまとめる。
+ */
+export function normalizeMuseIssueSource(address: string | null | undefined): string {
+	const raw = address?.trim();
+	if (!raw) return UNKNOWN_SOURCE;
+	const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(raw);
+	if (v4) {
+		const parts = v4.slice(1).map(Number);
+		return parts.every((n) => n <= 255) ? `v4:${parts.join('.')}` : UNKNOWN_SOURCE;
+	}
+	if (!/^[0-9a-fA-F:.]+$/.test(raw) || !raw.includes(':')) return UNKNOWN_SOURCE;
+	let host: string;
+	try {
+		// URL の解析で IPv6 の書き方（省略・大文字小文字・埋め込みの IPv4）をそろえる。
+		host = new URL(`http://[${raw}]/`).hostname.slice(1, -1);
+	} catch {
+		return UNKNOWN_SOURCE;
+	}
+	let groups: string[];
+	if (host.includes('::')) {
+		const [head, tail] = host.split('::');
+		const h = head ? head.split(':') : [];
+		const t = tail ? tail.split(':') : [];
+		groups = [...h, ...Array<string>(8 - h.length - t.length).fill('0'), ...t];
+	} else {
+		groups = host.split(':');
+	}
+	if (groups.length !== 8 || !groups.every((g) => /^[0-9a-f]{1,4}$/.test(g))) return UNKNOWN_SOURCE;
+	const nums = groups.map((g) => parseInt(g, 16));
+	if (nums.slice(0, 5).every((n) => n === 0) && nums[5] === 0xffff) {
+		return `v4:${nums[6] >> 8}.${nums[6] & 255}.${nums[7] >> 8}.${nums[7] & 255}`;
+	}
+	return `v6:${nums
+		.slice(0, 4)
+		.map((n) => n.toString(16).padStart(4, '0'))
+		.join(':')}`;
+}
+
+/**
+ * 発行元の鍵。正規化した接続元の HMAC-SHA256（hex）。**生の IP は DB にもログにも入れない**ので、入れるのはこの値だけ。
+ * 鍵は既存の秘密（GOOGLE_CLIENT_SECRET）を使い、用途は本文の接頭辞で分ける。
+ * 秘密が空のとき、固定の開発用の鍵に逃がしてよいのは `allowDevSecret`（vite dev）のときだけ。
+ * そうでなければ `MuseIssueConfigError`（公開の固定鍵では、IP のハッシュから元の IP を総当たりで割り出せてしまう）。
+ */
+export async function museIssueSourceKey(
+	address: string | null | undefined,
+	secret: string | undefined,
+	opts: { allowDevSecret: boolean } = { allowDevSecret: false }
+): Promise<string> {
+	if (!secret && !opts.allowDevSecret) {
+		throw new MuseIssueConfigError('発行元の鍵（GOOGLE_CLIENT_SECRET）が無い');
+	}
+	const enc = new TextEncoder();
+	const key = await crypto.subtle.importKey(
+		'raw',
+		enc.encode(secret || DEV_SOURCE_SECRET),
+		{ name: 'HMAC', hash: 'SHA-256' },
+		false,
+		['sign']
+	);
+	const sig = await crypto.subtle.sign(
+		'HMAC',
+		key,
+		enc.encode(`muse-issue-source:v1:${normalizeMuseIssueSource(address)}`)
+	);
+	return encodeHexLowerCase(new Uint8Array(sig));
+}
+
 /**
  * Muse のアカウントと参加トークンを1組作る。**生トークンを返すのはこのときだけ**（DB にはハッシュしか入れない）。
  *
  * 1つの `batch` で、(1) 発行から24時間たち、一度も使われず、失効もしておらず、メモを持たない Muse を最大100件掃除し、
- * (2) 直近の発行が上限未満のときだけ user を入れ、(3) その user があるときだけ token を入れる。
- * user だけが残ることはない。同時に発行されても INSERT の条件で上限を超えない。
+ * (2) 窓を過ぎた発行元の記録を消し、
+ * (3) 全体の直近の発行が上限未満で、かつこの発行元の直近の発行も上限未満のときだけ user を入れ、
+ * (4) その user があるときだけ token と発行元の記録を入れる。
+ * user だけが残ることはない。同時に発行されても INSERT の条件で上限を超えない（batch は1つのトランザクション）。
  */
 export async function issueMuseToken(
 	db: Db,
-	now = new Date()
+	opts: { sourceKey: string; now?: Date }
 ): Promise<{ token: string; userId: string }> {
-	const t = sec(now);
+	const { sourceKey } = opts;
+	const t = sec(opts.now ?? new Date());
 	const userId = ulid();
 	const token = generateMuseToken();
 
@@ -129,15 +223,27 @@ export async function issueMuseToken(
 		.from(museToken)
 		.where(gt(museToken.createdAt, t - MUSE_ISSUE_WINDOW_SEC))
 		.limit(MUSE_ISSUE_LIMIT);
+	const recentFromSource = db
+		.select({ id: museIssueSource.id })
+		.from(museIssueSource)
+		.where(
+			and(
+				eq(museIssueSource.sourceKey, sourceKey),
+				gt(museIssueSource.createdAt, t - MUSE_ISSUE_WINDOW_SEC)
+			)
+		)
+		.limit(MUSE_ISSUE_SOURCE_LIMIT);
 
-	const [, insertedUser, insertedToken] = await db.batch([
+	const [, , insertedUser, insertedToken] = await db.batch([
 		db.delete(user).where(and(eq(user.accountType, 'muse'), inArray(user.id, expired))),
+		db.delete(museIssueSource).where(lte(museIssueSource.createdAt, t - MUSE_ISSUE_WINDOW_SEC)),
 		db
 			.insert(user)
 			.select(
 				// 列は schema.ts の user の並び（id・google_sub・email・display_name・public_name・avatar_url・role・account_type・deleted_at・created_at・updated_at）。
 				sql`SELECT ${userId}, ${museGoogleSub(userId)}, ${museEmail(userId)}, ${MUSE_DEFAULT_NAME}, ${MUSE_DEFAULT_NAME}, NULL, 'user', 'muse', NULL, ${t}, ${t}
-			WHERE (SELECT count(*) FROM (${recent})) < ${MUSE_ISSUE_LIMIT}`
+			WHERE (SELECT count(*) FROM (${recent})) < ${MUSE_ISSUE_LIMIT}
+			AND (SELECT count(*) FROM (${recentFromSource})) < ${MUSE_ISSUE_SOURCE_LIMIT}`
 			)
 			.returning({ id: user.id }),
 		db
@@ -147,10 +253,28 @@ export async function issueMuseToken(
 				sql`SELECT ${hashSessionToken(token)}, ${userId}, ${t}, NULL, NULL
 			WHERE EXISTS (SELECT 1 FROM ${user} WHERE ${user.id} = ${userId})`
 			)
-			.returning({ id: museToken.id })
+			.returning({ id: museToken.id }),
+		db.insert(museIssueSource).select(
+			// 列は schema.ts の muse_issue_source の並び（id・source_key・created_at）。
+			sql`SELECT ${ulid()}, ${sourceKey}, ${t}
+			WHERE EXISTS (SELECT 1 FROM ${user} WHERE ${user.id} = ${userId})`
+		)
 	]);
 	if (insertedUser.length === 0 || insertedToken.length === 0) {
-		throw new MuseIssueLimitError('参加トークンの発行の上限です');
+		// 理由は、この発行元がすでに上限に届いているかで分ける（両方なら発行元を先に伝える）。
+		const [{ n }] = await db
+			.select({ n: sql<number>`count(*)` })
+			.from(museIssueSource)
+			.where(
+				and(
+					eq(museIssueSource.sourceKey, sourceKey),
+					gt(museIssueSource.createdAt, t - MUSE_ISSUE_WINDOW_SEC)
+				)
+			);
+		throw new MuseIssueLimitError(
+			'参加トークンの発行の上限です',
+			n >= MUSE_ISSUE_SOURCE_LIMIT ? 'source' : 'global'
+		);
 	}
 	return { token, userId };
 }

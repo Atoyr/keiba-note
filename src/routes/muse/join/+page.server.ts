@@ -1,6 +1,13 @@
 import { error, fail } from '@sveltejs/kit';
+import { dev } from '$app/env';
 import * as v from 'valibot';
-import { issueMuseToken, MuseIssueLimitError, revokeMuseToken } from '#lib/server/auth/muse.ts';
+import {
+	issueMuseToken,
+	MuseIssueConfigError,
+	MuseIssueLimitError,
+	museIssueSourceKey,
+	revokeMuseToken
+} from '#lib/server/auth/muse.ts';
 import { MCP_PATH } from '#lib/server/auth/oauth-metadata.ts';
 import { createDb } from '#lib/server/db/index.ts';
 import { publicOriginOf } from '#lib/server/public-origin.ts';
@@ -14,6 +21,12 @@ import type { Actions, PageServerLoad } from './$types';
 
 const REVOKE_NOT_FOUND =
 	'このトークンは見つからないか、すでに失効しています。発行したときに表示されたトークンを、前後の空白なしで貼ってください。';
+
+const ISSUE_BUSY = 'いまは発行が混み合っています。1時間ほどおいてからもう一度試してください。';
+const ISSUE_SOURCE_LIMIT =
+	'この接続元からの発行は1時間に5回までです。発行済みのトークンがあればそれを使うか、1時間ほどおいてからもう一度試してください。';
+
+const ISSUE_UNAVAILABLE = 'いまは発行できません。時間をおいてもう一度試してください。';
 
 const REVOKE_UNCONFIRMED = '失効するには、確認のチェックを入れてください。';
 
@@ -37,16 +50,40 @@ export const load: PageServerLoad = ({ url, request, setHeaders }) => {
 };
 
 export const actions: Actions = {
-	issue: async ({ locals, setHeaders }) => {
+	issue: async ({ locals, setHeaders, getClientAddress }) => {
 		setHeaders(NO_STORE);
 		const db = openDb(locals);
+		// 発行元は Cloudflare が付ける接続元（getClientAddress）だけを見る。ほかの header は読まない。
+		// 生の IP は鍵付きハッシュにして渡す。IP もハッシュも、ログ・monitor には出さない。
+		let address: string | null;
 		try {
-			const { token } = await issueMuseToken(db);
+			address = getClientAddress();
+		} catch {
+			address = null;
+		}
+		let sourceKey: string;
+		try {
+			// 固定の開発用の鍵は vite dev だけ。ビルド済みで鍵が無ければ、発行せずに断る。
+			sourceKey = await museIssueSourceKey(address, appEnv().GOOGLE_CLIENT_SECRET, {
+				allowDevSecret: dev
+			});
+		} catch (e) {
+			if (!(e instanceof MuseIssueConfigError)) throw e;
+			// IP・ハッシュは載せない。
+			locals.monitor.log({
+				level: 'error',
+				event: 'muse.issue.misconfigured',
+				message: '参加トークンの発行元の鍵（GOOGLE_CLIENT_SECRET）が無い'
+			});
+			return fail(503, { issueError: ISSUE_UNAVAILABLE });
+		}
+		try {
+			const { token } = await issueMuseToken(db, { sourceKey });
 			return { issued: true as const, token };
 		} catch (e) {
 			if (e instanceof MuseIssueLimitError) {
 				return fail(429, {
-					issueError: 'いまは発行が混み合っています。1時間ほどおいてからもう一度試してください。'
+					issueError: e.reason === 'source' ? ISSUE_SOURCE_LIMIT : ISSUE_BUSY
 				});
 			}
 			throw e;
@@ -55,7 +92,7 @@ export const actions: Actions = {
 	revoke: async ({ request, locals, setHeaders }) => {
 		setHeaders(NO_STORE);
 		const form = await request.formData();
-		if (!form.get('confirm')) return fail(400, { revokeError: REVOKE_UNCONFIRMED });
+		if (form.get('confirm') !== 'on') return fail(400, { revokeError: REVOKE_UNCONFIRMED });
 		const parsed = v.safeParse(revokeInput, { token: form.get('token') });
 		if (!parsed.success) return fail(400, { revokeError: REVOKE_NOT_FOUND });
 		const db = openDb(locals);
