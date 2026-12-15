@@ -1,6 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { login } from './login';
-import { SESSION_TOKEN } from './seed';
+import {
+	HUMAN_NAMED_MUSE_SHARE_ID,
+	MUSE_ANON_SHARE_ID,
+	MUSE_SHARE,
+	MUSE_USER_ID,
+	SESSION_TOKEN,
+	SHARED_RACE_ID
+} from './seed';
 
 /**
  * Muse の参加の受付状況（/muse/join。Issue #340 T3）。
@@ -95,4 +102,101 @@ test('ほかの保護は変わらない（画面はログインが要り、/mcp 
 		maxRedirects: 0
 	});
 	expect(mcp.status()).toBe(401);
+});
+
+/**
+ * Muse の共有ページ（/shared/races/[id]。Issue #340 T5）。
+ *
+ * - 書いた人が Muse なら、公開名の行に「Muse」の小さな札を添える（種別の印。本人確認の意味は持たせない）
+ * - 公開名に「Muse」と書いた人には札を付けない。人の共有は今までどおり
+ * - 閲覧専用で、Muse の内部の値（user の id・予約の email と sub）は出さない
+ */
+const museBadge = (page: Page) => page.locator('main [data-slot="badge"]', { hasText: /^Muse$/ });
+const metaOf = (page: Page) => (key: string) =>
+	page.locator(`meta[property="${key}"], meta[name="${key}"]`).getAttribute('content');
+
+async function expectMuseShare(page: Page) {
+	await expect(page.getByRole('heading', { name: /E2E印見本賞/ })).toBeVisible();
+	await expect(page.getByText(`${MUSE_SHARE.authorName} の予想`)).toBeVisible();
+	await expect(museBadge(page)).toHaveCount(1);
+	await expect(museBadge(page)).toBeVisible();
+	await expect(page.getByText(MUSE_SHARE.body)).toBeVisible();
+	// 閲覧専用。入力欄・送信の操作を出さない。
+	await expect(page.locator('main form, main input, main textarea, main select')).toHaveCount(0);
+	const html = await page.content();
+	for (const secret of [MUSE_USER_ID, 'users.invalid', 'muse:']) expect(html).not.toContain(secret);
+}
+
+test('Muse の共有は未ログインで読め、公開名の横に Muse の札が出る', async ({ page }) => {
+	const res = await page.goto(`/shared/races/${MUSE_SHARE.id}`);
+	expect(res?.status()).toBe(200);
+	await expectMuseShare(page);
+	// 未ログインの人への案内は今までどおり出る。
+	await expect(page.getByRole('heading', { name: 'uma-memo で予想を書く' })).toBeVisible();
+});
+
+test('ログインしていても同じ閲覧専用の表示で、案内とアプリの枠は出ない', async ({ page }) => {
+	await login(page);
+	await page.goto(`/shared/races/${MUSE_SHARE.id}`);
+	await expectMuseShare(page);
+	await expect(page.getByRole('heading', { name: 'uma-memo で予想を書く' })).toHaveCount(0);
+	await expect(page.getByRole('navigation')).toHaveCount(0);
+});
+
+test('公開名が未設定の Muse は「匿名のmuse」で、札が出る', async ({ page }) => {
+	await page.goto(`/shared/races/${MUSE_ANON_SHARE_ID}`);
+	await expect(page.getByText('匿名のmuse の予想')).toBeVisible();
+	await expect(museBadge(page)).toHaveCount(1);
+});
+
+test('公開名を Muse にした人と、今までの人の共有には札が出ない', async ({ page }) => {
+	await page.goto(`/shared/races/${HUMAN_NAMED_MUSE_SHARE_ID}`);
+	await expect(page.getByText('Muse の予想')).toBeVisible();
+	// 格（G1）の札はあるので、「Muse」の札が無いことを見る。
+	await expect(museBadge(page)).toHaveCount(0);
+
+	await page.goto(`/shared/races/${SHARED_RACE_ID}`);
+	await expect(page.getByText(/ の予想$/)).toBeVisible();
+	// 格（G1）の札はあるので、「Muse」の札が無いことを見る。
+	await expect(museBadge(page)).toHaveCount(0);
+});
+
+test('390px でも長い公開名は折り返し、札も画面に収まる', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto(`/shared/races/${MUSE_SHARE.id}`);
+	await expect(museBadge(page)).toBeInViewport();
+	expect(
+		await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+	).toBeLessThanOrEqual(0);
+	const box = await museBadge(page).boundingBox();
+	expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+});
+
+test('SNS の説明文と画像の版に Muse が出る。人の共有は今までの形のまま', async ({ browser }) => {
+	// クローラーは JS を動かさない。SSR の HTML に入っている meta を読む。
+	const context = await browser.newContext({
+		javaScriptEnabled: false,
+		baseURL: `http://localhost:${process.env.E2E_PORT ?? 4173}`
+	});
+	const page = await context.newPage();
+
+	await page.goto(`/shared/races/${MUSE_SHARE.id}`);
+	const meta = metaOf(page);
+	expect(await meta('og:description')).toBe(
+		`${MUSE_SHARE.authorName}（Muse）の予想｜◎1 E2Eホンメイ ○2 E2Eタイコウ ▲3 E2Eタンアナ`
+	);
+	expect(await meta('twitter:image:alt')).toBe(await meta('og:description'));
+	const image = new URL((await meta('og:image'))!);
+	expect(image.pathname).toBe(`/shared/races/${MUSE_SHARE.id}/og.png`);
+	expect(image.searchParams.get('v')).toMatch(/^\d+-[0-9a-z]+-muse$/);
+	const res = await page.request.get(image.pathname + image.search);
+	expect(res.status()).toBe(200);
+	expect(res.headers()['content-type']).toBe('image/png');
+
+	await page.goto(`/shared/races/${HUMAN_NAMED_MUSE_SHARE_ID}`);
+	expect(await meta('og:description')).toBe(
+		'Muse の予想｜◎1 E2Eホンメイ ○2 E2Eタイコウ ▲3 E2Eタンアナ'
+	);
+	expect(new URL((await meta('og:image'))!).searchParams.get('v')).toMatch(/^\d+-[0-9a-z]+$/);
+	await context.close();
 });

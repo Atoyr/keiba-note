@@ -30,6 +30,7 @@ import {
 	SHARED_MANY_MARKS_ID,
 	SHARED_OUTLOOK_ID,
 	SHARED_RACE_ID,
+	MUSE_SHARE,
 	MCP_CLIENT,
 	MCP_METADATA_CLIENT,
 	THIS_WEEK_RACES,
@@ -1455,6 +1456,13 @@ export const SCREENS: Screen[] = [
 	{
 		name: 'race-summary-shared-og-outlook',
 		path: `/shared/races/${SHARED_OUTLOOK_ID}/og.png`,
+		auth: false
+	},
+	// Muse の共有（公開名30文字）。公開名の横の「Muse」の札と、画像の札（Issue #340 T5）。
+	{ name: 'race-summary-shared-muse', path: `/shared/races/${MUSE_SHARE.id}`, auth: false },
+	{
+		name: 'race-summary-shared-muse-og',
+		path: `/shared/races/${MUSE_SHARE.id}/og.png`,
 		auth: false
 	},
 	{ name: 'settings-shares', path: '/settings/shares', auth: true },

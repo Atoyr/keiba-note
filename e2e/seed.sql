@@ -1228,3 +1228,14 @@ VALUES (
 	'01JE2EHORSESTATUSNOJS0000',
 	1, 1, 'E2E騎手', '除外'
 );
+
+-- Muse の共有ページ（Issue #340 T5）。架空の Muse の専用アカウント2つと、公開名を「Muse」にした人。
+-- google_sub・email は Muse の予約値（auth/muse.ts）。どれも E2E ユーザーの共有一覧・件数に入らない別ユーザー。
+INSERT INTO user (id, google_sub, email, display_name, public_name, role, account_type) VALUES
+  ('01JE2EMUSEUSER000000000000', 'muse:01JE2EMUSEUSER000000000000', 'muse-01JE2EMUSEUSER000000000000@users.invalid', '匿名のmuse', 'ながいなまえのミューズ予想家が三十文字ちょうどで折り返しを試', 'user', 'muse'),
+  ('01JE2EMUSEANON000000000000', 'muse:01JE2EMUSEANON000000000000', 'muse-01JE2EMUSEANON000000000000@users.invalid', '匿名のmuse', NULL, 'user', 'muse'),
+  ('01JE2EHUMANMUSE00000000000', 'e2e-human-muse-google-sub', 'human-muse@example.invalid', 'E2E Muse を名乗る人', 'Muse', 'user', 'human');
+INSERT INTO race_share (id,author_id,race_id,content) VALUES
+  ('01JE2ESHAREDMUSE0000000000','01JE2EMUSEUSER000000000000','01JE2ERACEMARKS00000000000','{"race":{"name":"E2E印見本賞","meeting":"東京11R","spec":"2026-06-07 · 芝1600m / 左","grade":"G1"},"body":"Muse の見立て。内枠の先行馬を重く見る。","rows":[{"horseName":"E2Eホンメイ","horseNumber":1,"bracket":1,"body":"Muse の本命。","mark":"◎","tags":[]},{"horseName":"E2Eタイコウ","horseNumber":2,"bracket":2,"body":"","mark":"○","tags":[]},{"horseName":"E2Eタンアナ","horseNumber":3,"bracket":3,"body":"","mark":"▲","tags":[]}]}'),
+  ('01JE2ESHAREDMUSEANON000000','01JE2EMUSEANON000000000000','01JE2ERACEMARKS00000000000','{"race":{"name":"E2E印見本賞","meeting":"東京11R","spec":"2026-06-07 · 芝1600m / 左","grade":"G1"},"body":"名前を決めていない Muse の見立て。","rows":[{"horseName":"E2Eホンメイ","horseNumber":1,"bracket":1,"body":"","mark":"◎","tags":[]},{"horseName":"E2Eタイコウ","horseNumber":2,"bracket":2,"body":"","mark":"○","tags":[]},{"horseName":"E2Eタンアナ","horseNumber":3,"bracket":3,"body":"","mark":"▲","tags":[]}]}'),
+  ('01JE2ESHAREDHUMANMUSE00000','01JE2EHUMANMUSE00000000000','01JE2ERACEMARKS00000000000','{"race":{"name":"E2E印見本賞","meeting":"東京11R","spec":"2026-06-07 · 芝1600m / 左","grade":"G1"},"body":"公開名を Muse にした人の見立て。","rows":[{"horseName":"E2Eホンメイ","horseNumber":1,"bracket":1,"body":"","mark":"◎","tags":[]},{"horseName":"E2Eタイコウ","horseNumber":2,"bracket":2,"body":"","mark":"○","tags":[]},{"horseName":"E2Eタンアナ","horseNumber":3,"bracket":3,"body":"","mark":"▲","tags":[]}]}');

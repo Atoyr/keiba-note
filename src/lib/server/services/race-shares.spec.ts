@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createTestDb } from '#lib/server/db/test-d1.ts';
+import { createMuseUser } from '#lib/server/auth/muse.ts';
 import { getSharedNote } from './notes';
 import { getPublicName, setPublicName } from './profile';
 import {
@@ -167,5 +168,27 @@ describe('予想まとめの共有', () => {
 		state.sqlite.exec("UPDATE user SET deleted_at=1 WHERE id='a'");
 		expect(await getSharedRaceSummary(state.db, share!.id)).toBeNull();
 		expect(await getSharedNote(state.db, 'shared')).toBeNull();
+	});
+	it('Muse の共有だけ isMuse が立ち、未設定の名前は「匿名のmuse」。公開名に Muse と書いた人には立たない', async () => {
+		const muse = await createMuseUser(state.db);
+		state.sqlite
+			.prepare(
+				`INSERT INTO note (id,author_id,kind,race_id,body,occurred_at) VALUES ('mo',?,'race_preview','r','Museの見立て','2099-01-01')`
+			)
+			.run(muse.id);
+		state.sqlite.exec(`UPDATE user SET public_name = NULL WHERE account_type = 'muse'`);
+		const museShare = await publishRaceSummary(state.db, 'r', muse.id);
+		const shared = await getSharedRaceSummary(state.db, museShare!.id);
+		expect(shared).toMatchObject({ authorName: '匿名のmuse', isMuse: true });
+		// 返すのは共有コピー・更新時刻・公開名・種別の真偽だけ。
+		expect(Object.keys(shared!).sort()).toEqual(['authorName', 'content', 'isMuse', 'updatedAt']);
+		expect(JSON.stringify(shared)).not.toMatch(new RegExp(`${muse.id}|users\\.invalid|muse:`));
+
+		await setPublicName(state.db, 'a', 'Muse');
+		const human = await getSharedRaceSummary(
+			state.db,
+			(await publishRaceSummary(state.db, 'r', 'a'))!.id
+		);
+		expect(human).toMatchObject({ authorName: 'Muse', isMuse: false });
 	});
 });

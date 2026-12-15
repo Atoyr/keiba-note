@@ -147,6 +147,19 @@ export const SHARED_RACE_ID = '01JE2ESHAREDRACE0000000000';
 /** 共有の画像のキャプチャ用（別ユーザーの共有）。印が11頭以上 / 印が無く見立てだけ。 */
 export const SHARED_MANY_MARKS_ID = '01JE2ESHAREDMANYMARKS00000';
 export const SHARED_OUTLOOK_ID = '01JE2ESHAREDOUTLOOK0000000';
+/**
+ * Muse の共有ページ（Issue #340 T5）。架空の Muse の専用アカウントの共有（公開名30文字）・公開名が未設定の Muse の共有・
+ * 公開名を「Muse」にした人の共有。
+ */
+export const MUSE_SHARE = {
+	id: '01JE2ESHAREDMUSE0000000000',
+	authorName: 'ながいなまえのミューズ予想家が三十文字ちょうどで折り返しを試',
+	body: 'Muse の見立て。内枠の先行馬を重く見る。'
+};
+export const MUSE_ANON_SHARE_ID = '01JE2ESHAREDMUSEANON000000';
+export const HUMAN_NAMED_MUSE_SHARE_ID = '01JE2ESHAREDHUMANMUSE00000';
+/** Muse の行の内部の値。共有ページに出てはいけない。 */
+export const MUSE_USER_ID = '01JE2EMUSEUSER000000000000';
 export const SUMMARY_RACE_ID = '01JE2ERACESUMMARY000000000';
 /** 候補のチェック（✓）をまとめに出す見本。◎・✓（本文あり）・✓（本文も札も無し）の3頭。 */
 export const CANDIDATE_RACE_ID = '01JE2ERACECANDIDATE0000000';

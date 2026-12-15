@@ -76,9 +76,10 @@ export function cardTitle(summary: RaceSummary): string {
  * og:description。印の並びを1行に。印が1つも無ければレースの見立ての頭を出す。
  * 長さは LINE や Discord が畳む前に読める程度（120字）で切る。
  */
-export function cardDescription(summary: RaceSummary, authorName: string): string {
+export function cardDescription(summary: RaceSummary, authorName: string, isMuse = false): string {
 	const marked = markedRows(summary);
-	const lead = `${authorName} の予想`;
+	// Muse の種別は名前の直後に付ける。公開名は30文字までなので、120字で切っても種別は残る。
+	const lead = isMuse ? `${authorName}（Muse）の予想` : `${authorName} の予想`;
 	const body = marked.length
 		? marked.map(markedLabel).join(' ')
 		: summary.body.replace(/\s+/g, ' ').trim();
@@ -89,15 +90,16 @@ export function cardDescription(summary: RaceSummary, authorName: string): strin
  * og:image の URL に付ける版（`?v=`）。画像に描くものが変わったら URL も変わるようにして、
  * SNS に前の画像を使い回させない。共有内容の更新（`updatedAt`）に加えて、公開名も入れる。
  * 公開名を消して匿名にしたのに、前の名前の画像が残り続けないように。
+ * Muse の共有は末尾に `-muse` を付ける（種別の印を描くので別の画像）。人の版は今までと同じ値。
  */
-export function cardVersion(updatedAt: number, authorName: string): string {
+export function cardVersion(updatedAt: number, authorName: string, isMuse = false): string {
 	// FNV-1a（32ビット）。暗号である必要はなく、名前が変われば別の値になればよい。
 	let hash = 0x811c9dc5;
 	for (const c of authorName) {
 		hash ^= c.codePointAt(0)!;
 		hash = Math.imul(hash, 0x01000193) >>> 0;
 	}
-	return `${updatedAt}-${hash.toString(36)}`;
+	return `${updatedAt}-${hash.toString(36)}${isMuse ? '-muse' : ''}`;
 }
 
 function truncateChars(s: string, max: number): string {
@@ -283,8 +285,24 @@ function outlookBlock(summary: RaceSummary): string {
 	].join('');
 }
 
+/** 画像の下の「〇〇 の予想」。Muse なら名前の前に小さな「Muse」の札を置き、名前のほうを … で縮める（札は必ず残す）。 */
+function authorLine(authorName: string, isMuse: boolean, y: number, maxWidth: number): string {
+	if (!isMuse) return text(PAD, y, fitText(`${authorName} の予想`, 30, maxWidth), 30, INK);
+	const label = 'Muse';
+	const w = textWidth(label, 22) + 24;
+	return [
+		rect(PAD, y - 20, w, 40, '#ffffff', MUTED, 20),
+		text(PAD + w / 2, y, label, 22, INK, 'middle'),
+		text(PAD + w + 12, y, fitText(`${authorName} の予想`, 30, maxWidth - w - 12), 30, INK)
+	].join('');
+}
+
 /** 共有の画像（1200×630）。SNS のカードの推奨の大きさ（1.91:1）。 */
-export function raceSummaryCardSvg(summary: RaceSummary, authorName: string): string {
+export function raceSummaryCardSvg(
+	summary: RaceSummary,
+	authorName: string,
+	isMuse = false
+): string {
 	const { race } = summary;
 	const rows = markedRows(summary);
 	const inner = CARD_WIDTH - PAD * 2;
@@ -327,7 +345,7 @@ export function raceSummaryCardSvg(summary: RaceSummary, authorName: string): st
 		...specLine,
 		rows.length ? markTable(rows) : outlookBlock(summary),
 		`<rect x="${PAD}" y="${CARD_HEIGHT - 88}" width="${inner}" height="2" fill="${LINE}"/>`,
-		text(PAD, footerY, fitText(`${authorName} の予想`, 30, inner - brandWidth - 32), 30, INK),
+		authorLine(authorName, isMuse, footerY, inner - brandWidth - 32),
 		text(CARD_WIDTH - PAD, footerY, brand, 30, PRIMARY, 'end'),
 		'</svg>'
 	].join('');

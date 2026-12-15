@@ -80,8 +80,8 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 | `/oauth/register` | POST（JSON） | `client_name`・`redirect_uris`・`token_endpoint_auth_method` | `201` と `client_id`。何の権限も持たない（詳細は [mcp.md 1-1](./mcp.md)） | `400` / `413` / `429`（登録上限） |
 | `/oauth/token` | POST（フォーム） | `grant_type=authorization_code` か `refresh_token` | アクセスとリフレッシュのトークン。`src/worker.js` が SvelteKit より先に受ける（詳細は [mcp.md 1-1](./mcp.md)） | `400 invalid_grant` ほか / `503`（同時更新の競合） |
 | `/notes/[id]` | GET | — | unlisted のメモ1件。`X-Robots-Tag: noindex, nofollow`・`Referrer-Policy: no-referrer`・`Cache-Control: private, no-store` | **404**（private でも存在しなくても同じ） |
-| `/shared/races/[id]` | GET | — | 予想まとめの共有用コピー1件・公開名・ログインしているか（`signedIn`。未ログインの人にだけ末尾の案内を出すため）。`og:title`・`og:description`・`og:image`・`twitter:card` を持つ（組み立ては `utils/share-card.ts`）。`noindex`・`no-referrer`・`no-store`。ルートレイアウトは `user: null` を返し、本人の閲覧でもアカウント情報を送らない | 無い・取り消し済み・著者凍結済みは **404** |
-| `/shared/races/[id]/og.png` | GET（`+server.ts`） | — | SNS のプレビュー用に、同じコピーと公開名から印の表を描いた 1200×630 の PNG。`?v=<更新時刻>-<公開名のハッシュ>` で絶対 URL を組む | 404 は共有ページと同じ。`vite dev` では描けず 503（→ [architecture.md 3-7](./architecture.md)） |
+| `/shared/races/[id]` | GET | — | 予想まとめの共有用コピー1件・公開名（未設定なら人は「匿名」、Muse は「匿名のmuse」）・書いた人が Muse か（`isMuse`。種別の真偽だけ。公開名の横の札・説明文・画像に使う）・ログインしているか（`signedIn`。未ログインの人にだけ末尾の案内を出すため）。`og:title`・`og:description`・`og:image`・`twitter:card` を持つ（組み立ては `utils/share-card.ts`）。`noindex`・`no-referrer`・`no-store`。ルートレイアウトは `user: null` を返し、本人の閲覧でもアカウント情報を送らない | 無い・取り消し済み・著者凍結済みは **404** |
+| `/shared/races/[id]/og.png` | GET（`+server.ts`） | — | SNS のプレビュー用に、同じコピーと公開名から印の表を描いた 1200×630 の PNG（Muse の共有は名前の前に「Muse」の札）。`?v=<更新時刻>-<公開名のハッシュ>`（Muse は末尾に `-muse`）で絶対 URL を組む | 404 は共有ページと同じ。`vite dev` では描けず 503（→ [architecture.md 3-7](./architecture.md)） |
 
 ### 3-2. ログインした人
 
