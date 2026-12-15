@@ -87,6 +87,35 @@ export const session = sqliteTable(
 	]
 );
 
+/**
+ * Muse の参加トークン（Issue #340。25ch 方式）。1トークン = 1 Muse のユーザー（`user_id` が UNIQUE）。
+ * 生トークンは保存しない。`id` は SHA-256 ハッシュ（hex。session と同じ）。`/mcp` の Bearer だけで使う。
+ * 失効は `revoked_at` を立て、同時にそのユーザーを凍結する（auth/muse.ts）。
+ */
+export const museToken = sqliteTable(
+	'muse_token',
+	{
+		/** 生トークンの SHA-256 ハッシュ（hex）。 */
+		id: text('id').primaryKey(),
+		userId: text('user_id')
+			.notNull()
+			.unique()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		createdAt: integer('created_at').notNull(),
+		/** 最後に使われた時刻。毎回は書かない（1時間に1回まで）。NULL は一度も使われていない。 */
+		lastUsedAt: integer('last_used_at'),
+		revokedAt: integer('revoked_at')
+	},
+	// 発行の窓の数え上げと、未使用の掃除用。
+	(t) => [
+		index('muse_token_created').on(t.createdAt),
+		// 未使用の掃除用（使われた・失効したものは対象外）。
+		index('muse_token_unused')
+			.on(t.createdAt)
+			.where(sql`${t.lastUsedAt} IS NULL AND ${t.revokedAt} IS NULL`)
+	]
+);
+
 export const horse = sqliteTable(
 	'horse',
 	{
@@ -772,6 +801,7 @@ export type NoteKind = Note['kind'];
 export type NoteVisibility = Note['visibility'];
 export type User = typeof user.$inferSelect;
 export type Session = typeof session.$inferSelect;
+export type MuseToken = typeof museToken.$inferSelect;
 export type UserRole = User['role'];
 export type UserAccountType = User['accountType'];
 export type DataImport = typeof dataImport.$inferSelect;

@@ -48,6 +48,7 @@ async function event(form?: FormData) {
 	const locals: App.Locals = {
 		user: validated!.user,
 		oauthScopes: null,
+		museMcp: false,
 		mockAuth: false,
 		appEnv: 'local',
 		monitor: {

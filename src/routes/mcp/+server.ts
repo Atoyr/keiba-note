@@ -1,12 +1,15 @@
 import { error, json } from '@sveltejs/kit';
 import { MCP_BODY_LIMIT, readLimitedText } from '#lib/server/auth/limited-body.ts';
 import { bearerChallenge } from '#lib/server/auth/oauth-metadata.ts';
+import { createMuseMcpContext, MUSE_SCOPES } from '#lib/server/mcp/context.ts';
 import { handleMcpMessage, PROTOCOL_VERSIONS } from '#lib/server/mcp/protocol.ts';
+import { OAUTH_SCOPES } from '#lib/schemas/oauth.ts';
+import { publicOriginOf } from '#lib/server/public-origin.ts';
 import { ctx } from '#lib/server/util.ts';
 import type { RequestHandler } from './$types';
 
 /**
- * MCP の口（Streamable HTTP・ステートレス）。認証は hooks.server.ts が Bearer で済ませてある。
+ * MCP の口（Streamable HTTP・ステートレス）。認証は hooks.server.ts が Bearer（OAuth のアクセストークンか Muse の参加トークン）で済ませてある。
  * ここは HTTP の出入りだけで、中身は `lib/server/mcp/protocol.ts`。
  */
 export const POST: RequestHandler = async ({ request, locals, url }) => {
@@ -24,9 +27,19 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 	}
 
 	const { db, user } = ctx(locals);
-	// hooks を通った /mcp なら必ずある。無ければ Cookie で来た要求で、ここに来るのは誤り。
+	// hooks を通った /mcp なら、OAuth のスコープ（人の連携）か、Muse の参加トークンのどちらかがある。
+	// どちらも無ければ Cookie で来た要求で、ここに来るのは誤り。
 	const scopes = locals.oauthScopes;
-	if (!scopes) error(401, 'アクセストークンが必要です');
+	if (!scopes && !locals.museMcp) error(401, 'アクセストークンが必要です');
+	// Muse は専用の文脈で動く。持ち主は参加トークンから決まり、入力では選べない。
+	const museCtx = locals.museMcp
+		? await createMuseMcpContext(db, {
+				userId: user.id,
+				scopes: [...OAUTH_SCOPES, ...MUSE_SCOPES],
+				publicOrigin: publicOriginOf(url)
+			})
+		: null;
+	if (locals.museMcp && !museCtx) error(401, 'アクセストークンが必要です');
 
 	// 予想やふりかえりを書く tool はレースのメモと出走馬ぶんの本文を運ぶので、OAuth の口（8 KiB）より大きく取る。
 	// それでも読みながら数えて止める（limited-body.ts）。
@@ -55,7 +68,10 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 		);
 	}
 
-	const reply = await handleMcpMessage(message, { db, viewerId: user.id, scopes });
+	const reply = await handleMcpMessage(
+		message,
+		museCtx ?? { db, viewerId: user.id, scopes: scopes ?? [] }
+	);
 	const headers = { 'Cache-Control': 'no-store' };
 	switch (reply.kind) {
 		case 'accepted':

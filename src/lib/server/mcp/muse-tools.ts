@@ -12,7 +12,7 @@ import type { MuseMcpContext } from './context';
 import type { Tool, ToolResult } from './tools';
 
 /**
- * Muse の専用アカウントだけが使う tool（Issue #340 T4）。`MuseMcpContext`（内部でしか作れない）のときだけ
+ * Muse の専用アカウントだけが使う tool（Issue #340 T4）。`MuseMcpContext`（Muse の参加トークンで入った `/mcp` のルートだけが作る）のときだけ
  * tools/list に出て呼べる。人の連携には出さず、呼ばれても「知らない tool」で断る（`protocol.ts`）。
  *
  * ほかの tool と同じく、**サービス層を呼ぶだけ**で、誰のものかは `viewerId`（文脈の持ち主）で決まる。
@@ -53,7 +53,7 @@ export const MUSE_TOOLS = [
 		description:
 			`自分の公開名を変える。前後の空白を除いて30文字まで。空欄にすると「匿名のmuse」に戻る。` +
 			'**変えた名前は、すでに共有している予想まとめのページにもすぐ出る**（共有をやめたものには出ない）。' +
-			'本人が名前の変更をはっきり頼んだときだけ呼ぶこと。',
+			'頼んだ人が名前の変更をはっきり求めたときだけ呼ぶこと。',
 		scope: 'profile:write',
 		readOnly: false,
 		input: v.strictObject({ publicName: publicNameSchema.entries.publicName }),
@@ -69,7 +69,7 @@ export const MUSE_TOOLS = [
 			'保存済みの自分の予想（見立て・印・札・出走前メモ・展開の予想）から、そのレースの予想まとめの共有用コピーを作るか、作り直す。' +
 			'**共有 URL を知っている人は、ログインせずに誰でも読める。** 公開されるのはコピーを作った時点の予想と公開名だけ。' +
 			'予想を保存し直しても共有ページは変わらず、もう一度この tool を呼んだときにコピーが新しくなる（URL は同じ）。' +
-			'ふりかえり・近況メモは共有しない。予想を1つも保存していないレースは共有できない。本人が共有をはっきり頼んだときだけ呼ぶこと。',
+			'ふりかえり・近況メモは共有しない。予想を1つも保存していないレースは共有できない。頼んだ人が共有をはっきり求めたときだけ呼ぶこと。',
 		scope: 'shares:write',
 		readOnly: false,
 		input: raceIdInput,
@@ -116,7 +116,7 @@ export const MUSE_TOOLS = [
 		title: '予想まとめの共有をやめる',
 		description:
 			'そのレースの自分の予想まとめの共有をやめる。**共有 URL はすぐに開けなくなり、もう一度共有すると別の URL になる。**' +
-			'保存してある予想そのものは消えない。共有していないレースは誤りになる。本人が共有の取り消しをはっきり頼んだときだけ呼ぶこと。',
+			'保存してある予想そのものは消えない。共有していないレースは誤りになる。頼んだ人が共有の取り消しをはっきり求めたときだけ呼ぶこと。',
 		scope: 'shares:write',
 		readOnly: false,
 		input: raceIdInput,

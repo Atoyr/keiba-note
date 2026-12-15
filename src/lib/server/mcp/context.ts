@@ -6,11 +6,9 @@ import { isActiveMuse } from '#lib/server/services/profile.ts';
  * MCP の呼び出しの文脈（誰として・どの権限で）。
  *
  * - `McpContext` — 人の連携。`/mcp` のルートが Bearer（OAuth）の持ち主とトークンのスコープから作る
- * - `MuseMcpContext` — Muse の専用アカウント（Issue #340 T4）。**`createMuseMcpContext` でしか作れない。**
+ * - `MuseMcpContext` — Muse の専用アカウント（Issue #340）。**`createMuseMcpContext` でしか作れない。**
+ *   `/mcp` のルートが、Muse の参加トークン（hooks.server.ts が確かめた持ち主）から作る。
  *   持ち主・専用の権限・共有 URL の公開オリジンはサーバーの内部で決め、MCP の引数やメタデータからは取らない
- *
- * Muse の本人性をサーバーで確かめる方法が決まっていないので、いまは **HTTP・OAuth のどの口も Muse の文脈を作らない**
- * （docs/mcp.md 第8章）。作るのはテストだけ。
  */
 
 export type McpContext = { db: Db; viewerId: string; scopes: readonly OAuthScope[] };

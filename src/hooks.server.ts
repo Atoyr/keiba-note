@@ -2,6 +2,7 @@ import { dev } from '$app/env';
 import { json, redirect, type RequestEvent } from '@sveltejs/kit';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { createDb } from '#lib/server/db/index.ts';
+import { MUSE_TOKEN_PREFIX, validateMuseToken } from '#lib/server/auth/muse.ts';
 import { validateAccessToken } from '#lib/server/auth/oauth.ts';
 import { bearerChallenge, MCP_PATH } from '#lib/server/auth/oauth-metadata.ts';
 import { describeError } from '#lib/server/monitoring/log.ts';
@@ -44,7 +45,7 @@ const PUBLIC_PATHS = [
 	'/shared/races/',
 	'/privacy',
 	'/terms',
-	// Muse の参加の受付状況（静的な案内だけ）。このパスだけを開ける（EXACT_PUBLIC_PATHS）。
+	// Muse の参加（参加トークンの発行・失効。人のアカウントには紐付けない）。このパスだけを開ける（EXACT_PUBLIC_PATHS）。
 	'/muse/join',
 	'/api/health',
 	// `/.well-known/` ごとは開けない。下に足したルートが黙って公開になる。
@@ -55,7 +56,7 @@ const PUBLIC_PATHS = [
 
 /**
  * `PUBLIC_PATHS` のうち、そのパスだけを開けるもの（配下は開けない）。
- * `/muse/join` の下に足したルート（参加の口など）が黙って公開にならないように。
+ * `/muse/join` の下に足したルートが黙って公開にならないように。
  */
 const EXACT_PUBLIC_PATHS: ReadonlySet<string> = new Set(['/', '/muse/join']);
 
@@ -120,6 +121,7 @@ function withSecurityHeaders(res: Response, url: URL): Response {
 const authenticateAndResolve: Handle = async ({ event, resolve }) => {
 	event.locals.user = null;
 	event.locals.oauthScopes = null;
+	event.locals.museMcp = false;
 	event.locals.mockAuth = false;
 	event.locals.appEnv = environmentName();
 	event.locals.monitor = createRequestMonitor(event);
@@ -128,6 +130,7 @@ const authenticateAndResolve: Handle = async ({ event, resolve }) => {
 	const db = env.DB ? createDb(env, event.locals.monitor.onQuery) : null;
 
 	// --- MCP（/mcp）は Bearer だけ ---------------------------------------------
+	// Bearer は OAuth のアクセストークンか、Muse の参加トークン（`uma_muse_` で始まる）。互いの経路には混ぜない。
 	// Cookie のセッションもモック認証も見ない。逆に、ほかのパスは Authorization を見ない
 	// （このファイルで Bearer を読むのはここだけ）。経路を混ぜると、ブラウザの Cookie で
 	// 他サイトから /mcp を叩かれる（CSRF）か、漏れたトークンで画面に入られる。
@@ -141,8 +144,10 @@ const authenticateAndResolve: Handle = async ({ event, resolve }) => {
 				{ status: 503, headers: { 'Cache-Control': 'no-store' } }
 			);
 		}
-		const auth = bearer && db ? await validateAccessToken(db, bearer) : null;
-		if (!auth) {
+		const isMuse = bearer?.startsWith(MUSE_TOKEN_PREFIX) === true;
+		const museUser = isMuse && bearer && db ? await validateMuseToken(db, bearer) : null;
+		const auth = !isMuse && bearer && db ? await validateAccessToken(db, bearer) : null;
+		if (!auth && !museUser) {
 			return json(
 				{ error: 'invalid_token', error_description: 'アクセストークンが必要です' },
 				{
@@ -157,8 +162,16 @@ const authenticateAndResolve: Handle = async ({ event, resolve }) => {
 				}
 			);
 		}
-		event.locals.user = auth.user;
-		event.locals.oauthScopes = auth.scopes;
+		if (museUser) {
+			// Muse の参加トークン。権限は OAuth のスコープではなく、ルートが Muse の文脈で決める。
+			event.locals.user = museUser;
+			event.locals.museMcp = true;
+			return resolve(event);
+		}
+		if (auth) {
+			event.locals.user = auth.user;
+			event.locals.oauthScopes = auth.scopes;
+		}
 		return resolve(event);
 	}
 	// -------------------------------------------------------------------------
