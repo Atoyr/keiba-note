@@ -3,7 +3,7 @@
 このアプリの「外から呼べる口」と「中で呼ぶ口」の一覧と約束。
 外の口は SvelteKit のルート（`load`・form actions・`+server.ts`）、中の口はサービス層の関数。
 
-- 作成日: 2026-09-23 / 最終更新日: 2026-11-16
+- 作成日: 2026-09-23 / 最終更新日: 2026-12-15
 - **読む場面:** ルート・action・`+server.ts` を足す・変えるとき。サービス層の関数を足す・変えるとき。
   ステータスコードやリダイレクト先に迷ったとき
 - **ここに無いもの:** ルートの書き方（ファイルの役割、Svelte 側）は [frontend.md](./frontend.md)、
@@ -42,7 +42,7 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 
 | 誰が | 仕組み | 通らなかったとき |
 | --- | --- | --- |
-| 誰でも | `src/hooks.server.ts` の `PUBLIC_PATHS` にあるパスと、その下。**`/` だけは完全一致** | — |
+| 誰でも | `src/hooks.server.ts` の `PUBLIC_PATHS` にあるパスと、その下。**`/` と `/muse/join` だけは完全一致**（`EXACT_PUBLIC_PATHS`） | — |
 | ログインした人 | hooks がセッション Cookie を検証して `locals.user` を載せる | `302 /login?redirect=<元のパス>` |
 | MCP クライアント（`/mcp` だけ） | hooks が `Authorization: Bearer` のアクセストークンを検証し、`locals.user`（許した本人）と `locals.oauthScopes` を載せる。**Cookie は見ない** | `401` と `WWW-Authenticate: Bearer resource_metadata=…`（ログインへ飛ばさない）。Bearer はあるが DB に届かないときは `503 temporarily_unavailable`（401 にするとクライアントがトークンを捨てる） |
 | ルートの中で念のため | `ctx(locals)`（`src/lib/server/util.ts`） | DB が無い 503 / `user` が無い 401 |
@@ -73,6 +73,7 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 | `/` | GET | — | 未ログインなら紹介ページ（DB に触らない）。ログイン済みなら自分の最近のメモ・今週と過去のレース・推しの出走予定 | — |
 | `/privacy` | GET | — | プライバシーポリシー（Google の同意画面に登録する） | — |
 | `/terms` | GET | — | 利用規約（同上） | — |
+| `/muse/join` | GET | — | Muse の参加の受付状況（受付前の静的な案内。DB に触らない）。ルートレイアウトは `user: null` を返し、ログインしていてもアカウント情報を送らない。`PUBLIC_PATHS` で**このパスだけ**を開け、配下（`/muse/join/…`）と `/muse` はログインが要る | POST は action が無いので 4xx（セッション・トークンは出ない） |
 | `/api/health` | GET | — | 死活監視。D1 に `select 1` が通れば `200 {"status":"ok"}`。状態以外は返さない。`Cache-Control: no-store`（→ [monitoring.md 第6章](./monitoring.md)） | `503 {"status":"error"}` |
 | `/.well-known/oauth-protected-resource`（と `/mcp` 付き） | GET | — | 保護されたリソースのメタデータ（RFC 9728）（詳細は [mcp.md 1-1](./mcp.md)） | — |
 | `/.well-known/oauth-authorization-server` | GET | — | 認可サーバーのメタデータ（RFC 8414）（詳細は [mcp.md 1-1](./mcp.md)） | — |

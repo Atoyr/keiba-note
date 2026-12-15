@@ -44,6 +44,8 @@ const PUBLIC_PATHS = [
 	'/shared/races/',
 	'/privacy',
 	'/terms',
+	// Muse の参加の受付状況（静的な案内だけ）。このパスだけを開ける（EXACT_PUBLIC_PATHS）。
+	'/muse/join',
 	'/api/health',
 	// `/.well-known/` ごとは開けない。下に足したルートが黙って公開になる。
 	'/.well-known/oauth-protected-resource',
@@ -51,9 +53,15 @@ const PUBLIC_PATHS = [
 	'/oauth/register'
 ];
 
+/**
+ * `PUBLIC_PATHS` のうち、そのパスだけを開けるもの（配下は開けない）。
+ * `/muse/join` の下に足したルート（参加の口など）が黙って公開にならないように。
+ */
+const EXACT_PUBLIC_PATHS: ReadonlySet<string> = new Set(['/', '/muse/join']);
+
 function isPublic(pathname: string): boolean {
 	return PUBLIC_PATHS.some((p) => {
-		if (p === '/') return pathname === '/';
+		if (EXACT_PUBLIC_PATHS.has(p)) return pathname === p;
 		return pathname === p || pathname.startsWith(p.endsWith('/') ? p : `${p}/`);
 	});
 }

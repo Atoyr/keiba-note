@@ -42,9 +42,12 @@
 	 * （pages.md）。渡す前に自分で踏んで見え方を確かめられるのが狙いで、
 	 * ログインしている人にだけヘッダーが出ると、その確認が成り立たない。
 	 * 共有ページからアプリ内へ導線を出さない、という決めごととも揃う。
+	 * Muse の参加の案内（/muse/join）も、ログインの有無で同じ静的な案内にするため枠を出さない。
 	 */
 	const bare = $derived(
-		page.url.pathname.startsWith('/notes/') || page.url.pathname.startsWith('/shared/races/')
+		page.url.pathname.startsWith('/notes/') ||
+			page.url.pathname.startsWith('/shared/races/') ||
+			page.url.pathname === '/muse/join'
 	);
 
 	/** 下の帯があるときは、トーストをその上に出す（帯は 48px + 枠）。 */

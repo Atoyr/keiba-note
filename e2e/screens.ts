@@ -242,6 +242,9 @@ export const SCREENS: Screen[] = [
 	{ name: 'login-account-conflict', path: '/login?error=account_conflict', auth: false },
 	{ name: 'privacy', path: '/privacy', auth: false },
 	{ name: 'terms', path: '/terms', auth: false },
+	// Muse の参加の受付状況（受付前の静的な案内）。ログインの有無で同じに見えることを並べて確かめる。
+	{ name: 'muse-join', path: '/muse/join', auth: false },
+	{ name: 'muse-join-signed-in', path: '/muse/join', auth: true },
 	{ name: 'dashboard', path: '/', auth: true },
 	// 推しがまだいないとき（seed の admin には推しもメモも無い）。推しの出走予定の枠に案内が出る。
 	{ name: 'dashboard-no-favorites', path: '/', auth: true, as: 'admin' },
