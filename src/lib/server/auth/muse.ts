@@ -1,5 +1,5 @@
 import { encodeBase32LowerCaseNoPadding } from '@oslojs/encoding';
-import { and, eq, gt, inArray, isNull, lte, notExists, or, sql } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, isNull, lte, notExists, or, sql } from 'drizzle-orm';
 import { ulid } from 'ulidx';
 import type { Db } from '#lib/server/db/index.ts';
 import { museToken, note, user, type User } from '#lib/server/db/schema.ts';
@@ -157,7 +157,7 @@ export async function issueMuseToken(
 
 /**
  * `/mcp` の Bearer（参加トークン）を確かめる。hooks.server.ts だけが呼ぶ。
- * prefix が違えば DB に行かず null。失効・凍結・人の行・管理者の行も null。
+ * prefix が違えば DB に行かず null。失効・凍結・人の行・管理者の行、一度も使われずに発行から24時間たったものも null。
  * `last_used_at` は初めてか1時間以上たっているときだけ書く（1〜2クエリ）。
  */
 export async function validateMuseToken(
@@ -183,6 +183,8 @@ export async function validateMuseToken(
 			and(
 				eq(museToken.id, id),
 				isNull(museToken.revokedAt),
+				// 一度も使われないまま発行から24時間たったトークンは、掃除を待たずにここで弾く（掃除の条件と同じ境目）。
+				or(isNotNull(museToken.lastUsedAt), gt(museToken.createdAt, t - MUSE_UNUSED_TTL_SEC)),
 				eq(user.accountType, 'muse'),
 				eq(user.role, 'user'),
 				isNull(user.deletedAt)

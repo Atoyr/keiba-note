@@ -211,6 +211,19 @@ describe('validateMuseToken', () => {
 		});
 	});
 
+	it('一度も使わずに発行から24時間たったトークンは null。それまでに使っていれば24時間後も通る', async () => {
+		const { db } = createTestDb();
+		const unused = await issueMuseToken(db, T0);
+		const used = await issueMuseToken(db, T0);
+		expect(await validateMuseToken(db, used.token, later(10))).not.toBeNull();
+		expect(
+			await validateMuseToken(db, unused.token, later(MUSE_UNUSED_TTL_SEC - 1))
+		).not.toBeNull();
+		const fresh = await issueMuseToken(db, T0);
+		expect(await validateMuseToken(db, fresh.token, later(MUSE_UNUSED_TTL_SEC))).toBeNull();
+		expect(await validateMuseToken(db, used.token, later(MUSE_UNUSED_TTL_SEC + 10))).not.toBeNull();
+	});
+
 	it('prefix が違う・知らない・失効・凍結・人の行は null', async () => {
 		const { db, sqlite } = createTestDb();
 		const a = await issueMuseToken(db, T0);
