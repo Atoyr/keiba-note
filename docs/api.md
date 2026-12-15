@@ -3,7 +3,7 @@
 このアプリの「外から呼べる口」と「中で呼ぶ口」の一覧と約束。
 外の口は SvelteKit のルート（`load`・form actions・`+server.ts`）、中の口はサービス層の関数。
 
-- 作成日: 2026-09-23 / 最終更新日: 2026-12-15
+- 作成日: 2026-09-23 / 最終更新日: 2026-12-16
 - **読む場面:** ルート・action・`+server.ts` を足す・変えるとき。サービス層の関数を足す・変えるとき。
   ステータスコードやリダイレクト先に迷ったとき
 - **ここに無いもの:** ルートの書き方（ファイルの役割、Svelte 側）は [frontend.md](./frontend.md)、
@@ -156,6 +156,7 @@ form action と同じサービス関数（`savePreviewNotes`・`saveRaceReview`�
 | `/mcp` | GET・DELETE | — | — | `405`（サーバーから流す SSE とセッションは持たない） |
 
 tools とスコープ・入力・返すものは [mcp.md 3-2](./mcp.md) が正。書く tool は `save_my_race_preview`・`save_my_race_flow`・`save_my_race_review` だけで、`viewerId` はトークンの持ち主。
+Muse の専用アカウントの tool（公開名・予想まとめの共有）はサーバーの内部の文脈だけで動き、`/mcp` からは使えない（[mcp.md 第8章](./mcp.md)）。
 
 ### 3-6. HTTP でない口 — Cron Trigger
 
@@ -238,7 +239,7 @@ export async function listRaceNotes(db: Db, raceId: string, viewerId: string): P
 | `services/results-fetch.ts` | 結果の取得を頼む対象（`listResultsFetchTargets`。当日・JRA の10場・R 1〜12・出走馬あり）と、通過順の取り直しの対象・諦めたレース（`listPassingRefetchTargets`・`listPassingGaveUpRaces`。→ [architecture.md 3-9](./architecture.md)）。結果は YAML の PR で入る |
 | `services/notes.ts` | レース・馬のメモ、最近のメモ、同条件のレース、共有ページのメモの読み。`listRaceMemoContext` は出走馬の特徴メモも同じ batch で返す。ふりかえり・予想・近況メモの保存、削除、公開範囲 |
 | `services/race-shares.ts` | 予想まとめの共有コピーの読み・作成・取り消し |
-| `services/profile.ts` | 公開名の読み書き |
+| `services/profile.ts` | 公開名の読み書き。`isActiveMuse`（MCP の Muse の文脈が、持ち主が使える Muse の行かを確かめる。[mcp.md 第8章](./mcp.md)） |
 | `services/favorites.ts` | 推しの馬の読み書きと、推しの出走予定 |
 | `services/insights.ts` | 気づきの言葉の登録・まとめて登録（`addInsightWords`）・削除、以前に残した気づきを読む関数（ふりかえり画面・予想画面・馬の画面。`viewerId` 必須。気づきは新しくは作らない） |
 | `services/horse-traits.ts` | 馬の特徴メモ（本人だけ）の読み（1頭・出走馬まとめて）と保存。`viewerId` を必須で受ける |

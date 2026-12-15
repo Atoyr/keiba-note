@@ -3,7 +3,7 @@
 Claude・ChatGPT（スマホのアプリを含む）が、本人の許した範囲だけを読み書きするための口。
 サーバーの MCP（`/mcp`）とその認可サーバー（OAuth 2.1）と、ブラウザの中で動く WebMCP をまとめる。
 
-作成日: 2026-10-12 / 最終更新日: 2026-12-15
+作成日: 2026-10-12 / 最終更新日: 2026-12-16
 
 - **読む場面:** MCP の tool・スコープ・回数の上限を足す・変えるとき。OAuth の口（`/.well-known/*`・`/oauth/*`）、
   同意画面（`/oauth/authorize`）、連携の一覧（`/settings/connections`）を触るとき。予想画面の WebMCP を触るとき（第7章）
@@ -14,7 +14,7 @@ Claude・ChatGPT（スマホのアプリを含む）が、本人の許した範�
   E2E の環境は [testing.md](./testing.md)、ログと通知は [monitoring.md](./monitoring.md)
 
 **書けるのは本人の予想（見立て・印・札・出走前メモ・展開の予想）と、開催日以降（当日を含む）のレースのふりかえり（レースのメモ・各馬のメモと札）だけ。**
-近況メモを書く tool と、共有する・消す tool とスコープは無い。
+近況メモを書く tool と、共有する・消す tool とスコープは無い（Muse の専用アカウントの内部の文脈だけは公開名と共有の tool を持つが、外からは使えない。第8章）。
 
 ---
 
@@ -344,3 +344,36 @@ type PredictionDraft = {
 **送信はせず、ユーザーが既存の一括保存ボタンを押したときだけ既存 action / `savePreviewNotes()` を呼ぶ。**
 ボタンの文言は出走馬がいれば「出走前メモを保存」、出馬表前は「レースの見立てを保存」。
 JSON Schema に表せない正規化と ID の所属検証は受信時に行い、最終保存時も既存 action が DB を正として検証する。
+
+---
+
+## 8. Muse の専用アカウント（内部だけ。外からは使えない）
+
+**読む場面:** Muse（Meta の AI エージェント。Issue #340）の tool・権限・文脈を触るとき。アカウントの種別は [data-model.md の user](./data-model.md#user)、受付状況の画面は [pages.md 第9章](./pages.md)。
+
+**いまは外から使えない。** Muse の本人性（人が Muse の認証情報を取り出して直接書いていないか）をサーバーで確かめる方法が決まっていないので、
+`/mcp`・OAuth・ほかの HTTP の口は Muse の文脈を作らない。OAuth のスコープ・メタデータ・同意画面も変えていない（5-3 のとおり、Muse の行には OAuth を通さない）。
+下の tool は、サーバーの内部で `createMuseMcpContext` が作った文脈を `handleMcpMessage` に渡したときだけ動く（いまはテストだけ）。参加の口を作るときは、本人性の確かめ方と一緒にこの章と第1章を直す。
+
+### 8-1. 文脈（`mcp/context.ts`）
+
+- `createMuseMcpContext(db, { userId, scopes, publicOrigin })` だけが Muse の文脈を作る。持ち主の行が種別 `muse`・一般権限・凍結していないときだけ（`services/profile.ts` の `isActiveMuse`。1クエリ）。人・凍結・存在しない ID は null
+- 持ち主・権限・公開オリジン（共有 URL を組む `https://…` のオリジン）はサーバーの内部で決める。**MCP の引数やメタデータからは取らない。** 入力は `strictObject` で、`userId`・`origin` のような項目を足すと誤り
+- 作った文脈は凍結したオブジェクトで、作ったものを `WeakSet` で覚える。同じ形のオブジェクトを外で組んでも Muse の文脈にならず、Muse の tool は出ない
+- `handleMcpMessage` は Muse の文脈の要求ごとに持ち主を確かめ直す（作ったあとの凍結を見逃さない）。だめなら JSON-RPC の誤り `-32001`（理由は出さない）で、回数も数えない
+- 権限は、既存の tool には今までのスコープ名（`races:read`・`notes:read`・`notes:write`・`reviews:write`）、Muse の tool には内部だけの `profile:read`・`profile:write`・`shares:read`・`shares:write`（`MUSE_SCOPES`）。`OAUTH_SCOPES` には足さない
+- 人の連携（`McpContext`）の tools/list と tools/call は今までと同じ。Muse の tool の名前で呼ばれても「知らない tool」で断る
+- initialize の案内は Muse の文脈だけ別（共有と公開名の tool を挙げる）。回数の上限（第4章）は Muse ごとに同じ枠で数える
+
+### 8-2. tools（`mcp/muse-tools.ts`）
+
+| tool | 権限 | 入力 | 返すもの |
+| --- | --- | --- | --- |
+| `get_my_profile` | `profile:read` | なし | `publicName`（未設定なら「匿名のmuse」）と `accountType: 'muse'` だけ |
+| `update_my_public_name` | `profile:write` | `publicName`（前後の空白を除いて30文字まで。画面の `publicNameSchema` と同じ） | 変えた名前。空欄は「匿名のmuse」に戻す。共有中の予想まとめにもすぐ出る |
+| `share_my_race_summary` | `shares:write` | `raceId` | `raceId` と共有 URL（`<公開オリジン>/shared/races/<id>`）。保存済みの本人の予想からコピーを作る・作り直す（`publishRaceSummary`）。作り直しても URL は同じ。予想が無ければ・レースが無ければ書かずに誤り |
+| `list_my_race_shares` | `shares:read` | なし | 本人の共有中のものだけ。`raceId`・レース名・開催・URL（予想の本文は返さない） |
+| `revoke_my_race_share` | `shares:write` | `raceId` | 取り消した結果。URL はすぐ開けなくなる。共有していなければ誤り。予想そのものは消えない |
+
+- 予想を保存し直しても共有ページは変わらない（共有用のコピーなので）。もう一度 `share_my_race_summary` を呼んだときに新しくなる。description に書いている
+- 公開名の変更・共有・取り消しは公開される内容を変えるので、description で「頼んだ人がはっきり求めたときだけ」と書く（3-6 と同じく強制はできない）
