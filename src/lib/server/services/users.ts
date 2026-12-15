@@ -17,7 +17,7 @@ export type UserListCursor = { createdAt: number; id: string };
  *
  * 作成の新しい順に、同時刻は ID の降順で一意に並べ、`before`（直前のページの最後の行）より後ろを `limit` 件返す
  * （keyset。OFFSET は使わない）。`next` は続きがあるときだけ入る。種別（`type`）で絞れる。
- * 索引は足さない（管理画面だけの問い合わせで user 表の走査は許容する。未使用の Muse は24時間で掃除される）。
+ * 並べ替えと keyset は `user_created_id`（created_at, id）の索引で引く（Muse が増えても全件を並べ直さない）。
  */
 export async function listUsersForAdmin(
 	db: Db,

@@ -232,6 +232,13 @@
       "when": 1797374920444,
       "tag": "0032_blue_scarecrow",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1797376485674,
+      "tag": "0033_parched_black_tom",
+      "breakpoints": true
     }
   ]
 }

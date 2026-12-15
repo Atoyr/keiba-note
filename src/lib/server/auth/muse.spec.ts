@@ -187,6 +187,35 @@ describe('issueMuseToken', () => {
 		expect(count(sqlite, 'muse_issue_source')).toBe(1);
 	});
 
+	it('発行元の行は、時刻を含まない乱数の ID で、created_at は分に切り捨てる（user の秒と結べない）', async () => {
+		const { db, sqlite } = createTestDb();
+		const now = later(37); // 分の途中（秒をずらす）
+		const { userId } = await issue(db, now, 'A');
+		const row = sqlite.prepare('SELECT id, created_at FROM muse_issue_source').get() as {
+			id: string;
+			created_at: number;
+		};
+		const userRow = sqlite.prepare('SELECT created_at FROM user WHERE id = ?').get(userId) as {
+			created_at: number;
+		};
+		expect(row.id).toMatch(/^[0-9a-f]{32}$/);
+		expect(row.id).not.toMatch(/^[0-9A-Z]{26}$/);
+		expect(row.created_at % 60).toBe(0);
+		expect(userRow.created_at).toBe(T0.getTime() / 1000 + 37);
+		expect(row.created_at).not.toBe(userRow.created_at);
+		expect(row.created_at).toBe(T0.getTime() / 1000);
+	});
+
+	it('窓の境目（丸めあり）: 分の途中の発行は、切り捨てた分だけ早く窓から外れる', async () => {
+		const { db } = createTestDb();
+		// 記録は T0 に丸まる。T0 + 窓 - 1 までは数え、T0 + 窓 で数えない。
+		for (let i = 0; i < MUSE_ISSUE_SOURCE_LIMIT; i++) await issue(db, later(59), 'A');
+		await expect(issue(db, later(MUSE_ISSUE_WINDOW_SEC - 1), 'A')).rejects.toBeInstanceOf(
+			MuseIssueLimitError
+		);
+		await expect(issue(db, later(MUSE_ISSUE_WINDOW_SEC), 'A')).resolves.toBeTruthy();
+	});
+
 	it('全体の上限は発行元が違っても止まり、理由は global', async () => {
 		const { db } = createTestDb();
 		for (let i = 0; i < MUSE_ISSUE_LIMIT; i++) await issue(db, T0);

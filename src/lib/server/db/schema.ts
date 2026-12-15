@@ -37,35 +37,42 @@ const updatedAt = () =>
 		.notNull()
 		.default(sql`(unixepoch())`);
 
-export const user = sqliteTable('user', {
-	id: text('id').primaryKey(),
-	/** Google の `sub`。ログイン時の引き当てキー。email は変わりうるので使わない。 */
-	googleSub: text('google_sub').notNull().unique(),
-	/** 表示用。`ADMIN_EMAIL` との突き合わせにも使う。 */
-	email: text('email').notNull().unique(),
-	displayName: text('display_name').notNull(),
-	/** Google の名前を共有しない。未設定なら共有ページは「匿名」。 */
-	publicName: text('public_name'),
-	avatarUrl: text('avatar_url'),
-	/**
-	 * `admin` / `user`。admin はメンテ用の区分で、マスタ（馬・レース・出走馬）の
-	 * 修正とユーザーの凍結だけを行う。**admin でも他人のメモは読めない**
-	 * （サービス層が例外なく author_id で絞ることの帰結。product.md 第3章）。
-	 */
-	role: text('role', { enum: ['admin', 'user'] })
-		.notNull()
-		.default('user'),
-	/**
-	 * `human`（Google でログインする人）/ `muse`（Meta の Muse。1 Muse = 1行）。既存の行と、種別を渡さない作成は `human`。
-	 * **Google・Cookie のセッション・OAuth の発行と `/mcp` の Bearer は `human` だけを通す**（auth/）。
-	 * muse の行の `google_sub`・`email` は認証に使えない予約値（auth/muse.ts）。種別は外部の入力から決めない。
-	 */
-	accountType: text('account_type', { enum: USER_ACCOUNT_TYPES }).notNull().default('human'),
-	/** 退会は論理削除。NULL 以外はログイン不可（product.md 第4章 #8）。 */
-	deletedAt: integer('deleted_at'),
-	createdAt: createdAt(),
-	updatedAt: updatedAt()
-});
+export const user = sqliteTable(
+	'user',
+	{
+		id: text('id').primaryKey(),
+		/** Google の `sub`。ログイン時の引き当てキー。email は変わりうるので使わない。 */
+		googleSub: text('google_sub').notNull().unique(),
+		/** 表示用。`ADMIN_EMAIL` との突き合わせにも使う。 */
+		email: text('email').notNull().unique(),
+		displayName: text('display_name').notNull(),
+		/** Google の名前を共有しない。未設定なら共有ページは「匿名」。 */
+		publicName: text('public_name'),
+		avatarUrl: text('avatar_url'),
+		/**
+		 * `admin` / `user`。admin はメンテ用の区分で、マスタ（馬・レース・出走馬）の
+		 * 修正とユーザーの凍結だけを行う。**admin でも他人のメモは読めない**
+		 * （サービス層が例外なく author_id で絞ることの帰結。product.md 第3章）。
+		 */
+		role: text('role', { enum: ['admin', 'user'] })
+			.notNull()
+			.default('user'),
+		/**
+		 * `human`（Google でログインする人）/ `muse`（Meta の Muse。1 Muse = 1行）。既存の行と、種別を渡さない作成は `human`。
+		 * **Google・Cookie のセッション・OAuth の発行と `/mcp` の Bearer は `human` だけを通す**（auth/）。
+		 * muse の行の `google_sub`・`email` は認証に使えない予約値（auth/muse.ts）。種別は外部の入力から決めない。
+		 */
+		accountType: text('account_type', { enum: USER_ACCOUNT_TYPES }).notNull().default('human'),
+		/** 退会は論理削除。NULL 以外はログイン不可（product.md 第4章 #8）。 */
+		deletedAt: integer('deleted_at'),
+		createdAt: createdAt(),
+		updatedAt: updatedAt()
+	},
+	(t) => [
+		// 管理画面のユーザー一覧（作成の新しい順・ID の降順で、keyset のページ送り）の並べ替え用。
+		index('user_created_id').on(t.createdAt, t.id)
+	]
+);
 
 export const session = sqliteTable(
 	'session',
@@ -119,7 +126,8 @@ export const museToken = sqliteTable(
 /**
  * Muse の参加トークンを発行した接続元ごとの発行の記録（発行の濫用を止める。auth/muse.ts）。
  * `source_key` は接続元の鍵付きハッシュ（HMAC-SHA256 の hex）。**生の IP は入れない。**
- * どの Muse をどこから発行したかを結ばないよう、user・muse_token とは外部キーでつながない。
+ * どの Muse をどこから発行したかを結べないよう、user・muse_token とは外部キーも同じ時刻も持たない
+ * （id は時刻を含まない乱数、created_at は分に切り捨てる）。
  * 発行の窓（1時間）を過ぎた行は、次の発行のときに消す。
  */
 export const museIssueSource = sqliteTable(
