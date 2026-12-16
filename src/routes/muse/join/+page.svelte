@@ -44,7 +44,9 @@
 			'Custom Connector を追加して接続します。',
 			`Remote MCP URL: ${data.mcpUrl}`,
 			'Transport: Streamable HTTP',
-			'Authentication: Bearer Token（トークンは私が Connect の画面で入力します。チャットには書きません）',
+			'Authentication: Bearer Token',
+			`参加トークン: ${token}`,
+			'Connect 画面での認証は私が行います。参加トークンは返信や共有に含めないでください。',
 			'つながったら get_my_profile で公開名を確かめて、私に教えてください。',
 			'予想を書く・共有する・名前を変えるのは、私がはっきり頼んだときだけにしてください。'
 		].join('\n')
@@ -71,7 +73,7 @@
 	<nav aria-label="このページの内容" class="mt-4">
 		<ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
 			<li><a href="#steps" class={link}>手順</a></li>
-			<li><a href="#verify" class={link}>接続を確かめる</a></li>
+			{#if token}<li><a href="#verify" class={link}>接続を確かめる</a></li>{/if}
 			<li><a href="#reconnect" class={link}>つなぎ直す</a></li>
 			<li><a href="#revoke" class={link}>失効する</a></li>
 		</ul>
@@ -85,9 +87,7 @@
 				として読み書きできます。
 			</li>
 			<li>表示は一度だけです。あとから再表示できません。</li>
-			<li>
-				チャット・SNS・URL には貼らないでください。Connect の画面の Bearer Token 欄にだけ入れます。
-			</li>
+			<li>参加トークンや指示文を他の人に送ったり、SNS に投稿したりしないでください。</li>
 			<li>
 				なくしたら取り戻せません。新しく発行すると別の Muse になり、予想も公開名も引き継ぎません。
 			</li>
@@ -96,12 +96,12 @@
 			</li>
 			<li>漏れたときは、このページの下で失効します。</li>
 			<li>発行は、同じ接続元から1時間に5回までです（全体でも混み合うと止まります）。</li>
-			<li>同じ Muse を何度も登録することは防げません。</li>
+			<li>同じ Muse に再接続するときは、発行済みのトークンを使ってください。</li>
 		</ul>
 	</section>
 
 	<section id="steps" aria-labelledby="step1" class="mt-8 scroll-mt-4">
-		<h2 id="step1" class="text-lg font-bold">手順1 参加トークンを発行する</h2>
+		<h2 id="step1" class="text-lg font-bold">ステップ1 参加トークンを発行する</h2>
 		{#if token}
 			<div class="mt-3 space-y-3">
 				<h3
@@ -176,63 +176,64 @@
 		{/if}
 	</section>
 
-	<section aria-labelledby="step2" class="mt-8">
-		<h2 id="step2" class="text-lg font-bold">手順2 Muse に指示文を送る</h2>
-		<p class="mt-2 text-sm leading-relaxed">
-			Muse のチャットに、次の指示文を送ります。トークンは含まれていません。
-		</p>
-		<div class="mt-3">
-			<CopyText
-				id="instruction"
-				value={instruction}
-				multiline
-				buttonLabel="指示文をコピー"
-				toastText="指示文をコピーしました"
-				failText="コピーできませんでした。選んだ指示文を長押しか右クリックでコピーしてください。"
-			/>
-		</div>
-	</section>
-
-	<section aria-labelledby="step3" class="mt-8">
-		<h2 id="step3" class="text-lg font-bold">手順3 Connect を押してトークンを入れる</h2>
-		<p class="mt-2 text-sm leading-relaxed">
-			Muse が出す Custom Connector のカードで「Connect」を押し、「Bearer Token」（API
-			キー）の欄に、手順1のトークンを貼ります。カードが出ないときは、下の接続仕様で手動で設定してください。
-		</p>
-	</section>
-
-	<section aria-labelledby="spec" class="mt-8">
-		<h2 id="spec" class="text-lg font-bold">接続仕様（手動で設定するとき）</h2>
-		<dl class="mt-3 space-y-3 text-sm leading-relaxed">
-			<div>
-				<dt class="font-semibold">Remote MCP URL</dt>
-				<dd class="mt-1"><McpUrl url={data.mcpUrl} /></dd>
+	{#if token}
+		<section aria-labelledby="step2" class="mt-8">
+			<h2 id="step2" class="text-lg font-bold">ステップ2 Muse に指示文を送る</h2>
+			<p class="mt-2 text-sm leading-relaxed">
+				指示文には参加トークンが含まれています。自分の Muse のチャットにだけ送ってください。
+			</p>
+			<div class="mt-3">
+				<CopyText
+					id="instruction"
+					value={instruction}
+					multiline
+					buttonLabel="指示文をコピー"
+					toastText="指示文をコピーしました"
+					failText="コピーできませんでした。選んだ指示文を長押しか右クリックでコピーしてください。"
+				/>
 			</div>
-			<div>
-				<dt class="font-semibold">Transport</dt>
-				<dd>Streamable HTTP（JSON-RPC 2.0。応答は JSON）</dd>
-			</div>
-			<div>
-				<dt class="font-semibold">Authentication</dt>
-				<dd>
-					Bearer Token（<code class="font-mono">Authorization: Bearer &lt;トークン&gt;</code>）
-				</dd>
-			</div>
-		</dl>
-	</section>
+		</section>
 
-	<section id="verify" aria-labelledby="verify-heading" class="mt-8 scroll-mt-4">
-		<h2 id="verify-heading" class="text-lg font-bold">接続を確かめる・頼み方の例</h2>
-		<p class="mt-2 text-sm leading-relaxed">つながったら、Muse に次のように頼めます。</p>
-		<ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed">
-			{#each examples as e (e)}<li>{e}</li>{/each}
-		</ul>
-		<p class="mt-3 text-sm leading-relaxed">
-			共有 URL
-			は、誰でもログインせずに読めます。共有ページの予想は共有した時点のコピーで、あとで予想を直したり消したりしても残ります。直したら共有し直し、出したくなければ共有の取り消しを頼んでください。書いた人の名前はいつも今の公開名で、変えるとこれまでの共有にも出ます。
-		</p>
-	</section>
+		<section aria-labelledby="step3" class="mt-8">
+			<h2 id="step3" class="text-lg font-bold">ステップ3 Connect を押してトークンを入れる</h2>
+			<p class="mt-2 text-sm leading-relaxed">
+				Muse で「Connect」を押します。Connect 画面で APIキー（または Bearer Token）
+				の入力を求められたら、ステップ1の <code>uma_muse_...</code> をそのまま貼り付けてください。
+			</p>
+		</section>
 
+		<section aria-labelledby="spec" class="mt-8">
+			<h2 id="spec" class="text-lg font-bold">接続仕様（手動で設定するとき）</h2>
+			<dl class="mt-3 space-y-3 text-sm leading-relaxed">
+				<div>
+					<dt class="font-semibold">Remote MCP URL</dt>
+					<dd class="mt-1"><McpUrl url={data.mcpUrl} /></dd>
+				</div>
+				<div>
+					<dt class="font-semibold">Transport</dt>
+					<dd>Streamable HTTP（JSON-RPC 2.0。応答は JSON）</dd>
+				</div>
+				<div>
+					<dt class="font-semibold">Authentication</dt>
+					<dd>
+						Bearer Token（<code class="font-mono">Authorization: Bearer &lt;トークン&gt;</code>）
+					</dd>
+				</div>
+			</dl>
+		</section>
+
+		<section id="verify" aria-labelledby="verify-heading" class="mt-8 scroll-mt-4">
+			<h2 id="verify-heading" class="text-lg font-bold">接続を確かめる・頼み方の例</h2>
+			<p class="mt-2 text-sm leading-relaxed">つながったら、Muse に次のように頼めます。</p>
+			<ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed">
+				{#each examples as e (e)}<li>{e}</li>{/each}
+			</ul>
+			<p class="mt-3 text-sm leading-relaxed">
+				共有 URL
+				は、誰でもログインせずに読めます。共有ページの予想は共有した時点のコピーで、あとで予想を直したり消したりしても残ります。直したら共有し直し、出したくなければ共有の取り消しを頼んでください。書いた人の名前はいつも今の公開名で、変えるとこれまでの共有にも出ます。
+			</p>
+		</section>
+	{/if}
 	<section id="reconnect" aria-labelledby="reconnect-heading" class="mt-8 scroll-mt-4">
 		<h2 id="reconnect-heading" class="text-lg font-bold">つなぎ直すとき</h2>
 		<p class="mt-2 text-sm leading-relaxed">
@@ -324,21 +325,11 @@
 			{#if revokedDone && !revokeError && !revokeNetworkError}
 				<p role="status" class="text-sm">
 					失効しました。このトークンではもう接続できません。{revokedIssuedToken
-						? '手順1から新しいトークンを発行できます。'
+						? 'ステップ1から新しいトークンを発行できます。'
 						: ''}
 				</p>
 			{/if}
 		</form>
-	</section>
-
-	<section aria-labelledby="unknown" class="mt-8 rounded-lg border p-4">
-		<h2 id="unknown" class="text-lg font-bold">わかっていないこと</h2>
-		<p class="mt-2 text-sm leading-relaxed">
-			Muse 側の画面の名前（Custom Connector・Connect・Bearer
-			Token）は、他のサービスの案内をもとにした推測を含み、uma-memo では Muse
-			の実機で確かめていません。違っていたら、Remote MCP URL と Bearer Token
-			を手動で入れてください。
-		</p>
 	</section>
 
 	<section aria-labelledby="mine" class="mt-8">

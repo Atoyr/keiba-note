@@ -42,7 +42,8 @@ const SOURCE = {
 	revokeOther: 10,
 	revokeFail: 11,
 	limit: 12,
-	limitOther: 13
+	limitOther: 13,
+	narrow: 14
 } as const;
 /**
  * 接続元のアドレス。やり直し（retry）のたびに別のアドレスにする
@@ -332,8 +333,8 @@ test('発行直後の同じトークンを失効すると、手順1の鍵を消�
 	await page.getByLabel(/このトークンを失効し/).check();
 	await page.getByRole('button', { name: '失効する' }).click();
 
-	await expect(page.getByRole('status')).toContainText('手順1から新しいトークンを発行できます');
-	await expect(page.locator('#issued-token')).toHaveCount(0);
+	await expect(page.getByRole('status')).toContainText('ステップ1から新しいトークンを発行できます');
+	await expect(page.locator('#issued-token, #instruction, #step3')).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'トークンをコピー' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: '参加トークンを発行する' })).toBeVisible();
 	// 発行が通信の誤りで返っても、古い失効の文を残さない（素の form に失効の結果が残っていても）。
@@ -362,7 +363,7 @@ test('別のトークンの失効では、手順1の鍵を消さない', async (
 	await page.getByRole('button', { name: '失効する' }).click();
 
 	await expect(page.getByRole('status')).toContainText('失効しました');
-	await expect(page.getByRole('status')).not.toContainText('手順1から');
+	await expect(page.getByRole('status')).not.toContainText('ステップ1から');
 	await expect(page.locator('#issued-token')).toHaveText(issued);
 	expect((await mcp(request, issued, rpc('tools/list'))).status()).toBe(200);
 });
@@ -394,7 +395,7 @@ test('同じ接続元から6回目の発行は断られ、別の接続元なら�
 	await expect(alert).toContainText('この接続元からの発行は1時間に5回までです');
 	// 接続元のアドレスは画面に出さない。
 	await expect(alert).not.toContainText(source('limit'));
-	await expect(page.locator('#issued-token')).toHaveCount(0);
+	await expect(page.locator('#issued-token, #instruction, #step3')).toHaveCount(0);
 	// 押し直せる。
 	await page.setExtraHTTPHeaders({ [SOURCE_HEADER]: source('limitOther') });
 	await page.getByRole('button', { name: '参加トークンを発行する' }).click();
@@ -414,9 +415,9 @@ test.describe('コピー', () => {
 		expect(copied).toContain('Remote MCP URL: http');
 		expect(copied).toContain('/mcp');
 		expect(copied).toContain('Streamable HTTP');
-		// 指示文にはトークンを含めない。
-		expect(copied).not.toContain(token);
-		expect(copied).not.toMatch(TOKEN_PATTERN);
+		expect(copied).toContain(token);
+		await expect(page.locator('#instruction')).toHaveText(copied);
+		await expect(page.getByText(/Connect 画面で APIキー/)).toContainText('uma_muse_...');
 	});
 
 	test('許可が無いときは、トークンを選んだ状態にして手でのコピーを頼む', async ({ page }) => {
@@ -518,19 +519,19 @@ test('未ログインでもログイン中でも同じ画面で、Google 名・�
 		).toBeVisible();
 		await expect(page.getByRole('navigation', { name: 'このページの内容' })).toBeVisible();
 		await expect(page.getByText('この表示は一度きりです')).toHaveCount(0);
-		await expect(page.getByText('Connect を押してトークンを入れる')).toBeVisible();
+		await expect(page.locator('#instruction, #step3, #spec')).toHaveCount(0);
 		const html = await page.content();
 		expect(html).not.toContain('E2E ユーザー');
 		expect(html).not.toContain('e2e@example.invalid');
 	}
 	// 畳まない。注意は最初から見えている。
-	await expect(page.getByText('同じ Muse を何度も登録することは防げません')).toBeVisible();
+	await expect(page.getByText('同じ Muse に再接続するときは')).toBeVisible();
 	await expect(page.locator('details')).toHaveCount(0);
 });
 
 test('390px でも横にはみ出さない', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
-	await page.goto('/muse/join');
+	await issueOnPage(page, source('narrow'));
 	expect(
 		await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 	).toBeLessThanOrEqual(0);
@@ -548,6 +549,7 @@ test('JS が無くても素の POST で発行でき、トークンを欄に出�
 	await expect(page.getByRole('button', { name: '指示文をコピー' })).toHaveCount(0);
 	await page.getByRole('button', { name: '参加トークンを発行する' }).click();
 	await expect(page.locator('#issued-token')).toContainText(TOKEN_PATTERN);
+	await expect(page.locator('#instruction')).toContainText(TOKEN_PATTERN);
 	await expect(page.getByRole('button', { name: 'トークンをコピー' })).toHaveCount(0);
 	await context.close();
 });

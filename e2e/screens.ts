@@ -302,7 +302,7 @@ export const SCREENS: Screen[] = [
 			await page.getByLabel('失効する参加トークン').fill(sample);
 			await page.getByLabel(/このトークンを失効し/).check();
 			await page.getByRole('button', { name: '失効する' }).click();
-			await page.getByText('手順1から新しいトークンを発行できます。').waitFor();
+			await page.getByText('ステップ1から新しいトークンを発行できます。').waitFor();
 		}
 	},
 	{
