@@ -63,7 +63,7 @@
 </script>
 
 <div>
-	<div class="flex flex-col gap-2 sm:flex-row {multiline ? 'sm:items-start' : 'sm:items-center'}">
+	<div class="flex flex-col gap-2 {multiline ? '' : 'sm:flex-row sm:items-center'}">
 		<p
 			bind:this={box}
 			{id}
@@ -79,7 +79,7 @@
 				variant="outline"
 				size="sm"
 				onclick={copy}
-				class="self-start sm:self-auto"
+				class={multiline ? 'self-start' : 'self-start sm:self-auto'}
 			>
 				{status === 'copied' ? copiedLabel : buttonLabel}
 			</Button>
