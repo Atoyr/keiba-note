@@ -387,6 +387,21 @@ races:
     fieldSize: 14
     winner: ミナデオロ
     entries:
+      - horseNumber: 7
+        bracket: 5
+        name: ケーブパール
+        jockey: 岩田望来
+        ref: nk-2021105161
+        finish: 6
+        popularity: 7
+        time: "1:32.6"
+        timeDiff: 0.4
+        passing: "13-12"
+        last3f: 33.1
+        weight: 56
+        horseWeight: 450
+        horseWeightDiff: 12
+        odds: 14.7
       - horseNumber: 8
         bracket: 5
         name: ミナデオロ

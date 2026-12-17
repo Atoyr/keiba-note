@@ -588,6 +588,7 @@ races:
     weather: 曇
     fieldSize: 11
     winner: テリオスララ
+    runnerUp: ルージュソリテール
     entries:
       - horseNumber: 1
         bracket: 1
@@ -611,6 +612,7 @@ races:
         finish: 1
         popularity: 5
         time: "1:45.7"
+        timeDiff: -0.1
         passing: "1-1-1"
         last3f: 33.2
         weight: 55

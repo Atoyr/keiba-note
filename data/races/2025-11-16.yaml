@@ -635,6 +635,9 @@ races:
     direction: 左
     trackCondition: 良
     weather: 晴
+    fieldSize: 11
+    winner: フレミングフープ
+    runnerUp: クリニクラウン
     entries:
       - horseNumber: 2
         bracket: 2
@@ -658,6 +661,7 @@ races:
         finish: 1
         popularity: 3
         time: "1:46.5"
+        timeDiff: -0.1
         passing: "9-10-10"
         last3f: 32.9
         weight: 56

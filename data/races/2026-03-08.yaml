@@ -572,6 +572,7 @@ races:
         finish: 10
         popularity: 6
         time: "1:45.4"
+        timeDiff: 1.4
         passing: "1-1"
         last3f: 36.1
         weight: 55
@@ -629,6 +630,8 @@ races:
     direction: 右
     trackCondition: 良
     weather: 晴
+    fieldSize: 14
+    winner: ファインライン
     entries:
       - horseNumber: 1
         bracket: 1
@@ -644,6 +647,21 @@ races:
         horseWeight: 494
         horseWeightDiff: -2
         odds: 23.9
+      - horseNumber: 5
+        bracket: 4
+        name: ケーブパール
+        jockey: 小崎綾也
+        ref: nk-2021105161
+        finish: 8
+        popularity: 6
+        time: "1:33.1"
+        timeDiff: 0.3
+        passing: "10-12"
+        last3f: 33.7
+        weight: 56
+        horseWeight: 438
+        horseWeightDiff: 2
+        odds: 16
       - horseNumber: 8
         bracket: 5
         name: ミナデオロ

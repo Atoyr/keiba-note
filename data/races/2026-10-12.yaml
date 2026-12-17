@@ -353,6 +353,7 @@ races:
         passing: "13-13"
         last3f: 33.5
         weight: 55
+        blinker: false
         horseWeight: 440
         horseWeightDiff: -6
         odds: 28.4
@@ -377,6 +378,7 @@ races:
         passing: "11-11"
         last3f: 33.5
         weight: 55
+        blinker: false
         horseWeight: 458
         horseWeightDiff: 4
         odds: 6.8
@@ -401,6 +403,7 @@ races:
         passing: "2-2"
         last3f: 34.5
         weight: 55
+        blinker: true
         horseWeight: 454
         horseWeightDiff: -2
         odds: 83.3
@@ -449,6 +452,7 @@ races:
         passing: "3-3"
         last3f: 34.3
         weight: 55
+        blinker: false
         horseWeight: 472
         horseWeightDiff: 0
         odds: 6.2
@@ -487,6 +491,21 @@ races:
         horseWeight: 514
         horseWeightDiff: 2
         odds: 7.5
+      - horseNumber: 4
+        bracket: 2
+        name: テリオスララ
+        jockey: 松岡正海
+        ref: nk-2022104812
+        finish: 15
+        popularity: 12
+        time: "1:59.7"
+        timeDiff: 1.6
+        passing: "1-1-1"
+        last3f: 36.4
+        weight: 53
+        horseWeight: 532
+        horseWeightDiff: 24
+        odds: 24.6
       - horseNumber: 5
         bracket: 3
         name: ボーンディスウェイ

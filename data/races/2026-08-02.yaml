@@ -29,6 +29,7 @@ races:
         popularity: 12
         time: "1:47.6"
         margin: "3/4"
+        timeDiff: 1.5
         passing: "7-7-8-9"
         last3f: 35.8
         weight: 55
@@ -90,6 +91,7 @@ races:
         popularity: 11
         time: "1:46.9"
         margin: "1.1/4"
+        timeDiff: 0.8
         passing: "7-7-7-7"
         last3f: 35.2
         weight: 55

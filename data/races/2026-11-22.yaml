@@ -458,3 +458,31 @@ races:
         horseWeight: 476
         horseWeightDiff: 10
         odds: 5.2
+  - course: 東京
+    raceNumber: 11
+    name: 霜月S
+    grade: OP
+    surface: ダート
+    distance: 1400
+    direction: 左
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 16
+    winner: マーゴットゲイン
+    entries:
+      - horseNumber: 10
+        bracket: 5
+        name: マピュース
+        jockey: 横山和生
+        ref: nk-2022105467
+        finish: 10
+        popularity: 11
+        time: "1:24.6"
+        timeDiff: 0.9
+        passing: "3-5"
+        last3f: 35.7
+        weight: 56
+        blinker: false
+        horseWeight: 498
+        horseWeightDiff: 0
+        odds: 30.4

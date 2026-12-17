@@ -395,6 +395,22 @@ races:
         horseWeight: 456
         horseWeightDiff: -4
         odds: 7.9
+      - horseNumber: 4
+        bracket: 4
+        name: テリオスララ
+        jockey: 田山旺佑
+        ref: nk-2022104812
+        finish: 6
+        popularity: 6
+        time: "1:33.8"
+        timeDiff: 0.3
+        passing: "4-4"
+        last3f: 33.5
+        weight: 53
+        blinker: false
+        horseWeight: 516
+        horseWeightDiff: -16
+        odds: 9.6
       - horseNumber: 7
         bracket: 5
         name: レザベーション
