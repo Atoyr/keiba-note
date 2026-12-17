@@ -225,6 +225,7 @@ races:
     weather: 曇
     fieldSize: 10
     winner: レゾルーティオ
+    runnerUp: フルーツバスケット
     entries:
       - horseNumber: 4
         bracket: 4
@@ -241,6 +242,22 @@ races:
         horseWeight: 440
         horseWeightDiff: 2
         odds: 28.5
+      - horseNumber: 10
+        bracket: 8
+        name: レゾルーティオ
+        jockey: 斎藤新
+        ref: nk-2024106204
+        finish: 1
+        popularity: 1
+        time: "1:47.9"
+        timeDiff: -0.1
+        passing: "1-1"
+        last3f: 33.2
+        weight: 55
+        blinker: false
+        horseWeight: 452
+        horseWeightDiff: 4
+        odds: 2.2
   - course: 中京
     raceNumber: 2
     name: 2歳新馬
@@ -254,6 +271,21 @@ races:
     winner: ブレイクアウェイ
     runnerUp: ラインエレガント
     entries:
+      - horseNumber: 9
+        bracket: 6
+        name: レッドレヴェリー
+        jockey: 富田暁
+        ref: nk-2024105908
+        finish: 7
+        popularity: 2
+        time: "1:23.3"
+        timeDiff: 0.8
+        passing: "8-8"
+        last3f: 34.3
+        weight: 55
+        horseWeight: 448
+        horseWeightDiff: 0
+        odds: 5.7
       - horseNumber: 11
         bracket: 7
         name: ブレイクアウェイ

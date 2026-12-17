@@ -596,6 +596,7 @@ races:
     weather: 小雨
     fieldSize: 9
     winner: トウシンマジック
+    runnerUp: ダノンダックス
     entries:
       - horseNumber: 3
         bracket: 3
@@ -620,6 +621,7 @@ races:
         finish: 1
         popularity: 3
         time: "1:37.4"
+        timeDiff: 0
         passing: "6-6"
         last3f: 32.8
         weight: 55

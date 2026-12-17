@@ -57,7 +57,23 @@ races:
     weather: 晴
     fieldSize: 10
     winner: イッペイ
+    runnerUp: リーベラーリア
     entries:
+      - horseNumber: 1
+        bracket: 1
+        name: イッペイ
+        jockey: 浜中俊
+        ref: nk-2024104442
+        finish: 1
+        popularity: 4
+        time: "1:45.5"
+        timeDiff: 0
+        passing: "1-1"
+        last3f: 34.6
+        weight: 56
+        horseWeight: 490
+        horseWeightDiff: -2
+        odds: 7.9
       - horseNumber: 5
         bracket: 5
         name: コルサロ
@@ -233,3 +249,57 @@ races:
         horseWeight: 448
         horseWeightDiff: 0
         odds: 5.9
+  - course: 京都
+    raceNumber: 5
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1600
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 16
+    winner: レッドシーカー
+    entries:
+      - horseNumber: 9
+        bracket: 5
+        name: ディープリメンバー
+        jockey: 古川吉洋
+        ref: nk-2024101334
+        finish: 2
+        popularity: 1
+        time: "1:34.1"
+        timeDiff: 0.2
+        passing: "8-8"
+        last3f: 34.3
+        weight: 56
+        horseWeight: 452
+        horseWeightDiff: 0
+        odds: 2.9
+  - course: 京都
+    raceNumber: 1
+    name: 2歳未勝利
+    className: 未勝利
+    surface: ダート
+    distance: 1400
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 15
+    winner: ペアスターロード
+    entries:
+      - horseNumber: 2
+        bracket: 2
+        name: レッドレヴェリー
+        jockey: 富田暁
+        ref: nk-2024105908
+        finish: 8
+        popularity: 6
+        time: "1:26.7"
+        timeDiff: 1.7
+        passing: "7-7"
+        last3f: 38.7
+        weight: 56
+        horseWeight: 448
+        horseWeightDiff: 0
+        odds: 14.3

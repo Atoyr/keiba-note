@@ -834,3 +834,31 @@ races:
         horseWeight: 434
         horseWeightDiff: 2
         odds: 5.1
+  - course: 東京
+    raceNumber: 9
+    name: カトレアS
+    grade: OP
+    surface: ダート
+    distance: 1600
+    direction: 左
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 15
+    winner: ノシェリー
+    entries:
+      - horseNumber: 9
+        bracket: 5
+        name: レッドレヴェリー
+        jockey: マーカンド
+        ref: nk-2024105908
+        finish: 7
+        popularity: 12
+        time: "1:38.2"
+        timeDiff: 1.3
+        passing: "7-8"
+        last3f: 37
+        weight: 56
+        blinker: false
+        horseWeight: 454
+        horseWeightDiff: 2
+        odds: 91

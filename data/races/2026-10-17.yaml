@@ -335,6 +335,21 @@ races:
         horseWeight: 472
         horseWeightDiff: 16
         odds: 12.1
+      - horseNumber: 6
+        bracket: 6
+        name: カレンハウ
+        jockey: 松若風馬
+        ref: nk-2024105815
+        finish: 3
+        popularity: 3
+        time: "1:20.5"
+        timeDiff: 0
+        passing: "3-3"
+        last3f: 33.5
+        weight: 56
+        horseWeight: 454
+        horseWeightDiff: 2
+        odds: 4.8
       - horseNumber: 7
         bracket: 7
         name: ロンドンガーズ

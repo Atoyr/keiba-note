@@ -714,6 +714,21 @@ races:
     winner: ロンドンガーズ
     runnerUp: メアグローリア
     entries:
+      - horseNumber: 5
+        bracket: 5
+        name: カレンハウ
+        jockey: 高杉吏麒
+        ref: nk-2024105815
+        finish: 3
+        popularity: 7
+        time: "1:08.8"
+        timeDiff: 0.6
+        passing: "5-5"
+        last3f: 33.5
+        weight: 55
+        horseWeight: 458
+        horseWeightDiff: 0
+        odds: 22.2
       - horseNumber: 6
         bracket: 6
         name: ロンドンガーズ

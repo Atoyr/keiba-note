@@ -513,6 +513,21 @@ races:
     winner: ビスケットサンド
     runnerUp: シスキンブルーム
     entries:
+      - horseNumber: 4
+        bracket: 4
+        name: ニシノフランケン
+        jockey: 亀田温心
+        ref: nk-2024103936
+        finish: 3
+        popularity: 10
+        time: "1:22.3"
+        timeDiff: 0.4
+        passing: "8-8"
+        last3f: 34.5
+        weight: 55
+        horseWeight: 428
+        horseWeightDiff: 0
+        odds: 57.5
       - horseNumber: 5
         bracket: 5
         name: ビスケットサンド
@@ -542,6 +557,21 @@ races:
         horseWeight: 446
         horseWeightDiff: 0
         odds: 16.1
+      - horseNumber: 9
+        bracket: 7
+        name: レゾルーティオ
+        jockey: 西村淳也
+        ref: nk-2024106204
+        finish: 4
+        popularity: 1
+        time: "1:22.5"
+        timeDiff: 0.6
+        passing: "4-4"
+        last3f: 35.2
+        weight: 55
+        horseWeight: 450
+        horseWeightDiff: 0
+        odds: 3
       - horseNumber: 10
         bracket: 8
         name: シスキンブルーム
