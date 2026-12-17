@@ -419,6 +419,22 @@ races:
     fieldSize: 18
     winner: エコロアルバ
     entries:
+      - horseNumber: 10
+        bracket: 5
+        name: セフィロ
+        jockey: 横山和生
+        ref: nk-2020102836
+        finish: 3
+        popularity: 5
+        time: "1:20.7"
+        timeDiff: 0.3
+        passing: "17-17"
+        last3f: 32.9
+        weight: 55
+        blinker: true
+        horseWeight: 480
+        horseWeightDiff: 6
+        odds: 8.5
       - horseNumber: 12
         bracket: 6
         name: ルシード
@@ -464,3 +480,31 @@ races:
         horseWeight: 424
         horseWeightDiff: 0
         odds: 15
+  - course: 東京
+    raceNumber: 10
+    name: ユートピアS
+    className: 3勝クラス
+    surface: 芝
+    distance: 1800
+    direction: 左
+    trackCondition: 良
+    weather: 小雨
+    fieldSize: 11
+    winner: ハニーコム
+    entries:
+      - horseNumber: 2
+        bracket: 2
+        name: クロシェットノエル
+        jockey: 岩田康誠
+        ref: nk-2021101068
+        finish: 9
+        popularity: 8
+        time: "1:48.0"
+        timeDiff: 0.9
+        passing: "5-5-5"
+        last3f: 34.7
+        weight: 56
+        blinker: false
+        horseWeight: 456
+        horseWeightDiff: 6
+        odds: 21

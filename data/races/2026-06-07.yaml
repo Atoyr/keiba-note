@@ -11,7 +11,24 @@ races:
     direction: 左
     trackCondition: 良
     weather: 曇
+    fieldSize: 8
+    winner: ゴーラッキー
     entries:
+      - horseNumber: 3
+        bracket: 3
+        name: クロシェットノエル
+        jockey: 武藤雅
+        ref: nk-2021101068
+        finish: 4
+        popularity: 7
+        time: "1:58.7"
+        timeDiff: 0.8
+        passing: "4-4-3"
+        last3f: 34.9
+        weight: 56
+        horseWeight: 452
+        horseWeightDiff: 10
+        odds: 39.5
       - horseNumber: 6
         bracket: 6
         name: ゴーラッキー

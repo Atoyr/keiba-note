@@ -70,6 +70,7 @@ races:
         popularity: 14
         time: "1:31.6"
         margin: "クビ"
+        timeDiff: 0.7
         passing: "3-5"
         last3f: 33.9
         weight: 56
@@ -206,6 +207,7 @@ races:
         popularity: 15
         time: "1:32.1"
         margin: "アタマ"
+        timeDiff: 1.2
         passing: "18-18"
         last3f: 32.9
         weight: 56
@@ -675,6 +677,21 @@ races:
     winner: マリアイリダータ
     runnerUp: ホウオウシンデレラ
     entries:
+      - horseNumber: 9
+        bracket: 5
+        name: クロシェットノエル
+        jockey: 武藤雅
+        ref: nk-2021101068
+        finish: 4
+        popularity: 3
+        time: "2:01.1"
+        timeDiff: 0.4
+        passing: "4-4"
+        last3f: 33.9
+        weight: 56
+        horseWeight: 442
+        horseWeightDiff: -12
+        odds: 7
       - horseNumber: 14
         bracket: 7
         name: マリアイリダータ

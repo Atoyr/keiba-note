@@ -1055,6 +1055,8 @@ races:
     direction: 右
     trackCondition: 重
     weather: 曇
+    fieldSize: 11
+    winner: シャドウメテオ
     entries:
       - horseNumber: 9
         bracket: 7
@@ -1070,6 +1072,21 @@ races:
         horseWeight: 486
         horseWeightDiff: -4
         odds: 6
+      - horseNumber: 11
+        bracket: 8
+        name: クロシェットノエル
+        jockey: 横山武史
+        ref: nk-2021101068
+        finish: 4
+        popularity: 3
+        time: "2:01.1"
+        timeDiff: 0.3
+        passing: "7-7-9-8"
+        last3f: 35.3
+        weight: 56
+        horseWeight: 454
+        horseWeightDiff: -4
+        odds: 4.1
   - course: 阪神
     raceNumber: 4
     name: 2歳未勝利

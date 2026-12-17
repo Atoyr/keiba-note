@@ -237,6 +237,21 @@ races:
     winner: ハワイアンティアレ
     runnerUp: テラメリタ
     entries:
+      - horseNumber: 1
+        bracket: 1
+        name: ケーブパール
+        jockey: 西塚洸二
+        ref: nk-2021105161
+        finish: 3
+        popularity: 3
+        time: "1:33.2"
+        timeDiff: 0.1
+        passing: "3-3-3"
+        last3f: 32.9
+        weight: 54
+        horseWeight: 448
+        horseWeightDiff: -2
+        odds: 8.7
       - horseNumber: 6
         bracket: 6
         name: ハワイアンティアレ

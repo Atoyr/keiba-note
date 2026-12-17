@@ -521,9 +521,11 @@ races:
         popularity: 9
         time: "1:47.0"
         margin: "2.1/2"
+        timeDiff: 2.5
         passing: "4-7"
         last3f: 36.2
         weight: 55
+        blinker: false
         horseWeight: 492
         horseWeightDiff: 2
         odds: 44.0

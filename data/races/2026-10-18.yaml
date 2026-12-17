@@ -76,6 +76,7 @@ races:
         passing: "11-9-8-8"
         last3f: 34.9
         weight: 55
+        blinker: false
         horseWeight: 492
         horseWeightDiff: 0
         odds: 18.9
@@ -116,6 +117,7 @@ races:
         passing: "7-8-8-8"
         last3f: 35.3
         weight: 55
+        blinker: false
         horseWeight: 496
         horseWeightDiff: -2
         odds: 86.2
@@ -401,6 +403,22 @@ races:
         horseWeight: 474
         horseWeightDiff: -4
         odds: 16.6
+      - horseNumber: 9
+        bracket: 8
+        name: フレミングフープ
+        jockey: M.デムーロ
+        ref: nk-2021105581
+        finish: 10
+        popularity: 4
+        time: "2:13.5"
+        timeDiff: 1.9
+        passing: "6-6-7-5"
+        last3f: 36.1
+        weight: 55
+        blinker: false
+        horseWeight: 506
+        horseWeightDiff: 6
+        odds: 8.1
       - horseNumber: 10
         bracket: 8
         name: ケリフレッドアスク

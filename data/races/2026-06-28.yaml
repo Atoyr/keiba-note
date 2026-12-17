@@ -806,3 +806,31 @@ races:
         horseWeight: 450
         horseWeightDiff: 0
         odds: 16.7
+  - course: 福島
+    raceNumber: 9
+    name: 松島特別
+    className: 2勝クラス
+    surface: 芝
+    distance: 2000
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 13
+    winner: クロシェットノエル
+    runnerUp: アリスメティーク
+    entries:
+      - horseNumber: 11
+        bracket: 7
+        name: クロシェットノエル
+        jockey: 武藤雅
+        ref: nk-2021101068
+        finish: 1
+        popularity: 6
+        time: "1:57.4"
+        timeDiff: -0.1
+        passing: "7-6-6-5"
+        last3f: 34.6
+        weight: 56
+        horseWeight: 450
+        horseWeightDiff: -2
+        odds: 18.9
