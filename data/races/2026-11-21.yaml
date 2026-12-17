@@ -389,3 +389,32 @@ races:
         horseWeight: 524
         horseWeightDiff: 10
         odds: 14.5
+  - course: 京都
+    raceNumber: 9
+    name: 秋明菊賞
+    className: 1勝クラス
+    surface: 芝
+    distance: 1400
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 7
+    winner: カレンハウ
+    runnerUp: アンムート
+    entries:
+      - horseNumber: 7
+        bracket: 7
+        name: カレンハウ
+        jockey: 松山弘平
+        ref: nk-2024105815
+        finish: 1
+        popularity: 2
+        time: "1:20.7"
+        timeDiff: -0.2
+        passing: "2-3"
+        last3f: 32.8
+        weight: 56
+        blinker: false
+        horseWeight: 456
+        horseWeightDiff: 2
+        odds: 1.9

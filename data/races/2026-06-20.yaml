@@ -295,6 +295,9 @@ races:
     direction: 左
     trackCondition: 稍重
     weather: 小雨
+    fieldSize: 10
+    winner: レッチュベルク
+    runnerUp: ペアスターロード
     entries:
       - horseNumber: 1
         bracket: 1
@@ -304,6 +307,7 @@ races:
         finish: 1
         popularity: 2
         time: "1:36.8"
+        timeDiff: -0.5
         passing: "3-3"
         last3f: 33.7
         weight: 55

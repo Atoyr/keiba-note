@@ -809,3 +809,31 @@ races:
         horseWeight: 432
         horseWeightDiff: 0
         odds: 9.9
+  - course: 東京
+    raceNumber: 9
+    name: 百日草特別
+    className: 1勝クラス
+    surface: 芝
+    distance: 2000
+    direction: 左
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 9
+    winner: エスクアドラ
+    entries:
+      - horseNumber: 9
+        bracket: 8
+        name: ニシノフランケン
+        jockey: 横山武史
+        ref: nk-2024103936
+        finish: 5
+        popularity: 5
+        time: "2:02.2"
+        timeDiff: 1
+        passing: "8-8-8"
+        last3f: 34.1
+        weight: 56
+        blinker: false
+        horseWeight: 438
+        horseWeightDiff: 0
+        odds: 11.1

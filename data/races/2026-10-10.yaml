@@ -88,6 +88,7 @@ races:
         passing: "3-4"
         last3f: 34
         weight: 56
+        blinker: false
         horseWeight: 454
         horseWeightDiff: 0
         odds: 15
@@ -327,6 +328,21 @@ races:
     winner: ビップヴィーナス
     runnerUp: ドラゴンバルド
     entries:
+      - horseNumber: 1
+        bracket: 1
+        name: ニシノフランケン
+        jockey: 幸英明
+        ref: nk-2024103936
+        finish: 4
+        popularity: 4
+        time: "1:59.5"
+        timeDiff: 0.1
+        passing: "6-6-6-6"
+        last3f: 33.6
+        weight: 56
+        horseWeight: 438
+        horseWeightDiff: 10
+        odds: 10.7
       - horseNumber: 3
         bracket: 3
         name: ポルトブルー
@@ -375,3 +391,31 @@ races:
         horseWeight: 486
         horseWeightDiff: 2
         odds: 1.5
+  - course: 東京
+    raceNumber: 6
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1600
+    direction: 左
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 14
+    winner: ブレイクソロ
+    runnerUp: ランギヌイ
+    entries:
+      - horseNumber: 9
+        bracket: 6
+        name: ブレイクソロ
+        jockey: 斎藤新
+        ref: nk-2024106633
+        finish: 1
+        popularity: 4
+        time: "1:36.2"
+        timeDiff: 0
+        passing: "6-5"
+        last3f: 33.7
+        weight: 56
+        horseWeight: 554
+        horseWeightDiff: 0
+        odds: 9

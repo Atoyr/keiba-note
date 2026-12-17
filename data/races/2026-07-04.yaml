@@ -106,6 +106,21 @@ races:
         horseWeight: 420
         horseWeightDiff: 0
         odds: 17.8
+      - horseNumber: 5
+        bracket: 5
+        name: レゾルーティオ
+        jockey: 北村友一
+        ref: nk-2024106204
+        finish: 3
+        popularity: 2
+        time: "1:48.5"
+        timeDiff: 0.4
+        passing: "3-4-3-3"
+        last3f: 35.7
+        weight: 55
+        horseWeight: 448
+        horseWeightDiff: -2
+        odds: 5.6
   - course: 小倉
     raceNumber: 11
     name: 博多S

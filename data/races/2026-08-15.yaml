@@ -380,3 +380,30 @@ races:
         horseWeight: 522
         horseWeightDiff: -6
         odds: 3.4
+  - course: 札幌
+    raceNumber: 2
+    name: 2歳未勝利
+    className: 未勝利
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 10
+    winner: レゾンフォルテ
+    entries:
+      - horseNumber: 3
+        bracket: 3
+        name: イッペイ
+        jockey: 浜中俊
+        ref: nk-2024104442
+        finish: 4
+        popularity: 2
+        time: "1:49.6"
+        timeDiff: 0.5
+        passing: "5-5-2-2"
+        last3f: 36.5
+        weight: 55
+        horseWeight: 496
+        horseWeightDiff: 14
+        odds: 3.5

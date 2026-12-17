@@ -359,3 +359,58 @@ races:
         horseWeight: 452
         horseWeightDiff: 2
         odds: 2
+  - course: 函館
+    raceNumber: 1
+    name: 2歳未勝利
+    className: 未勝利
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 良
+    weather: 曇
+    fieldSize: 8
+    winner: ロジクラウン
+    entries:
+      - horseNumber: 6
+        bracket: 6
+        name: イッペイ
+        jockey: 浜中俊
+        ref: nk-2024104442
+        finish: 2
+        popularity: 2
+        time: "1:49.9"
+        timeDiff: 0.1
+        passing: "3-3-2-2"
+        last3f: 35.3
+        weight: 55
+        horseWeight: 482
+        horseWeightDiff: 0
+        odds: 3.2
+  - course: 小倉
+    raceNumber: 2
+    name: 2歳未勝利
+    className: 未勝利
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 稍重
+    weather: 曇
+    fieldSize: 11
+    winner: ニシノフランケン
+    runnerUp: ブレイクガール
+    entries:
+      - horseNumber: 10
+        bracket: 8
+        name: ニシノフランケン
+        jockey: 亀田温心
+        ref: nk-2024103936
+        finish: 1
+        popularity: 2
+        time: "1:50.0"
+        timeDiff: -0.4
+        passing: "10-10-7-7"
+        last3f: 35.7
+        weight: 55
+        horseWeight: 428
+        horseWeightDiff: 0
+        odds: 4.6
