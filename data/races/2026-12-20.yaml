@@ -13,63 +13,9 @@ races:
     ref: nk-202609050611
     startTime: "15:40"
     entries:
-      - name: イッペイ
-        jockey: 浜中俊
-        sex: 牡
-        age: 2
-        ref: nk-2024104442
-        trainer: 松永幹夫
-        trainingCenter: 栗東
-        weight: 56
-      - name: カレンハウ
-        jockey: 松若風馬
-        sex: 牡
-        age: 2
-        ref: nk-2024105815
-        trainer: 柴田卓
-        trainingCenter: 栗東
-        weight: 56
-      - name: サトノハクマイ
-        jockey: 戸崎圭太
-        sex: 牡
-        age: 2
-        ref: nk-2024102281
-        trainer: 斎藤誠
-        trainingCenter: 美浦
-        weight: 56
-      - name: シェフザーデ
-        jockey: 岩田望来
-        sex: 牡
-        age: 2
-        ref: nk-2024103911
-        trainer: 野中賢二
-        trainingCenter: 栗東
-        weight: 56
-      - name: ティフォシ
-        jockey: M.デムーロ
-        sex: 牡
-        age: 2
-        ref: nk-2024103816
-        trainer: 宮地貴稔
-        trainingCenter: 栗東
-        weight: 56
-      - name: ディープリメンバー
-        jockey: 古川吉洋
-        sex: 牡
-        age: 2
-        ref: nk-2024101334
-        trainer: 四位洋文
-        trainingCenter: 栗東
-        weight: 56
-      - name: トウシンマジック
-        jockey: 武豊
-        sex: 牡
-        age: 2
-        ref: nk-2024104696
-        trainer: 秋本大介
-        trainingCenter: 美浦
-        weight: 56
-      - name: ニシノフランケン
+      - horseNumber: 1
+        bracket: 1
+        name: ニシノフランケン
         jockey: 幸英明
         sex: 牡
         age: 2
@@ -77,15 +23,10 @@ races:
         trainer: 北出成人
         trainingCenter: 栗東
         weight: 56
-      - name: ブラッドバローズ
-        jockey: 松山弘平
-        sex: 牡
-        age: 2
-        ref: nk-2024101722
-        trainer: 杉山晴紀
-        trainingCenter: 栗東
-        weight: 56
-      - name: ブルージェイ
+        blinker: false
+      - horseNumber: 2
+        bracket: 1
+        name: ブルージェイ
         jockey: ルメール
         sex: 牡
         age: 2
@@ -93,39 +34,10 @@ races:
         trainer: 加藤征弘
         trainingCenter: 美浦
         weight: 56
-      - name: ブレイクソロ
-        jockey: 横山武史
-        sex: 牡
-        age: 2
-        ref: nk-2024106633
-        trainer: 斎藤誠
-        trainingCenter: 美浦
-        weight: 56
-      - name: ホウキフジ
-        jockey: 原優介
-        sex: 牡
-        age: 2
-        ref: nk-2024108265
-        trainer: 高野友和
-        trainingCenter: 栗東
-        weight: 56
-      - name: ボーデコール
-        jockey: 津村明秀
-        sex: 牡
-        age: 2
-        ref: nk-2024105790
-        trainer: 柄崎将寿
-        trainingCenter: 美浦
-        weight: 56
-      - name: ラスゲアード
-        jockey: 北村友一
-        sex: 牡
-        age: 2
-        ref: nk-2024107034
-        trainer: 長谷川浩大
-        trainingCenter: 栗東
-        weight: 56
-      - name: レゾルーティオ
+        blinker: false
+      - horseNumber: 3
+        bracket: 2
+        name: レゾルーティオ
         jockey: 西村淳也
         sex: 牡
         age: 2
@@ -133,23 +45,32 @@ races:
         trainer: 坂口智康
         trainingCenter: 栗東
         weight: 56
-      - name: レッチュベルク
-        jockey: 坂井瑠星
+        blinker: false
+      - horseNumber: 4
+        bracket: 2
+        name: サトノハクマイ
+        jockey: 戸崎圭太
         sex: 牡
         age: 2
-        ref: nk-2024106687
-        trainer: 久保田貴士
+        ref: nk-2024102281
+        trainer: 斎藤誠
         trainingCenter: 美浦
         weight: 56
-      - name: レッドレヴェリー
-        jockey: 吉村誠之助
+        blinker: false
+      - horseNumber: 5
+        bracket: 3
+        name: ブレイクソロ
+        jockey: 横山武史
         sex: 牡
         age: 2
-        ref: nk-2024105908
-        trainer: 武幸四郎
-        trainingCenter: 栗東
+        ref: nk-2024106633
+        trainer: 斎藤誠
+        trainingCenter: 美浦
         weight: 56
-      - name: ロンドンガーズ
+        blinker: false
+      - horseNumber: 6
+        bracket: 3
+        name: ロンドンガーズ
         jockey: 斎藤新
         sex: 牡
         age: 2
@@ -157,6 +78,139 @@ races:
         trainer: 前川恭子
         trainingCenter: 栗東
         weight: 56
+        blinker: false
+      - horseNumber: 7
+        bracket: 4
+        name: ティフォシ
+        jockey: M.デムーロ
+        sex: 牡
+        age: 2
+        ref: nk-2024103816
+        trainer: 宮地貴稔
+        trainingCenter: 栗東
+        weight: 56
+        blinker: false
+      - horseNumber: 8
+        bracket: 4
+        name: イッペイ
+        jockey: 浜中俊
+        sex: 牡
+        age: 2
+        ref: nk-2024104442
+        trainer: 松永幹夫
+        trainingCenter: 栗東
+        weight: 56
+        blinker: false
+      - horseNumber: 9
+        bracket: 5
+        name: カレンハウ
+        jockey: 松若風馬
+        sex: 牡
+        age: 2
+        ref: nk-2024105815
+        trainer: 柴田卓
+        trainingCenter: 栗東
+        weight: 56
+        blinker: false
+      - horseNumber: 10
+        bracket: 5
+        name: トウシンマジック
+        jockey: 武豊
+        sex: 牡
+        age: 2
+        ref: nk-2024104696
+        trainer: 秋本大介
+        trainingCenter: 美浦
+        weight: 56
+        blinker: false
+      - horseNumber: 11
+        bracket: 6
+        name: ブラッドバローズ
+        jockey: 松山弘平
+        sex: 牡
+        age: 2
+        ref: nk-2024101722
+        trainer: 杉山晴紀
+        trainingCenter: 栗東
+        weight: 56
+        blinker: false
+      - horseNumber: 12
+        bracket: 6
+        name: ラスゲアード
+        jockey: 北村友一
+        sex: 牡
+        age: 2
+        ref: nk-2024107034
+        trainer: 長谷川浩大
+        trainingCenter: 栗東
+        weight: 56
+        blinker: false
+      - horseNumber: 13
+        bracket: 7
+        name: シェフザーデ
+        jockey: 岩田望来
+        sex: 牡
+        age: 2
+        ref: nk-2024103911
+        trainer: 野中賢二
+        trainingCenter: 栗東
+        weight: 56
+        blinker: false
+      - horseNumber: 14
+        bracket: 7
+        name: ボーデコール
+        jockey: 津村明秀
+        sex: 牡
+        age: 2
+        ref: nk-2024105790
+        trainer: 柄崎将寿
+        trainingCenter: 美浦
+        weight: 56
+        blinker: false
+      - horseNumber: 15
+        bracket: 7
+        name: ホウキフジ
+        jockey: 原優介
+        sex: 牡
+        age: 2
+        ref: nk-2024108265
+        trainer: 高野友和
+        trainingCenter: 栗東
+        weight: 56
+        blinker: true
+      - horseNumber: 16
+        bracket: 8
+        name: レッドレヴェリー
+        jockey: 吉村誠之助
+        sex: 牡
+        age: 2
+        ref: nk-2024105908
+        trainer: 武幸四郎
+        trainingCenter: 栗東
+        weight: 56
+        blinker: false
+      - horseNumber: 17
+        bracket: 8
+        name: レッチュベルク
+        jockey: 坂井瑠星
+        sex: 牡
+        age: 2
+        ref: nk-2024106687
+        trainer: 久保田貴士
+        trainingCenter: 美浦
+        weight: 56
+        blinker: false
+      - horseNumber: 18
+        bracket: 8
+        name: ディープリメンバー
+        jockey: 古川吉洋
+        sex: 牡
+        age: 2
+        ref: nk-2024101334
+        trainer: 四位洋文
+        trainingCenter: 栗東
+        weight: 56
+        blinker: false
     withdrawn:
       - name: フィリオソラーレ
         ref: nk-2024106538
