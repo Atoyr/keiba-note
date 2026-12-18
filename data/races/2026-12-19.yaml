@@ -13,134 +13,9 @@ races:
     ref: nk-202606050511
     startTime: "15:45"
     entries:
-      - name: アマイ
-        jockey: 江田照男
-        sex: 牝
-        age: 6
-        ref: nk-2020100809
-        trainer: 伊藤大士
-        trainingCenter: 美浦
-        weight: 53
-      - name: ウイントワイライト
-        jockey: 横山典弘
-        sex: 牝
-        age: 4
-        ref: nk-2022106232
-        trainer: 西園翔太
-        trainingCenter: 栗東
-        weight: 53
-      - name: エリカエクスプレス
-        jockey: 武豊
-        sex: 牝
-        age: 4
-        ref: nk-2022103205
-        trainer: 杉山晴紀
-        trainingCenter: 栗東
-        weight: 56
-      - name: クロシェットノエル
-        jockey: 武藤雅
-        sex: 牝
-        age: 5
-        ref: nk-2021101068
-        trainer: 戸田博文
-        trainingCenter: 美浦
-        weight: 50
-      - name: ケーブパール
-        jockey: 富田暁
-        sex: 牝
-        age: 5
-        ref: nk-2021105161
-        trainer: 友道康夫
-        trainingCenter: 栗東
-        weight: 53
-      - name: サキドリトッケン
-        jockey: 永野猛蔵
-        sex: 牝
-        age: 3
-        ref: nk-2023104470
-        trainer: 真島元徳
-        trainingCenter: 地方
-        weight: 51
-      - name: ジョイフルニュース
-        jockey: ルメール
-        sex: 牝
-        age: 4
-        ref: nk-2022105369
-        trainer: 大竹正博
-        trainingCenter: 美浦
-        weight: 55
-      - name: セフィロ
-        jockey: 三浦皇成
-        sex: 牝
-        age: 6
-        ref: nk-2020102836
-        trainer: 菊沢隆徳
-        trainingCenter: 美浦
-        weight: 55
-      - name: タイセイボーグ
-        jockey: 西村淳也
-        sex: 牝
-        age: 3
-        ref: nk-2023106900
-        trainer: 松下武士
-        trainingCenter: 栗東
-        weight: 54
-      - name: テリオスララ
-        sex: 牝
-        age: 4
-        ref: nk-2022104812
-        trainer: 田島俊明
-        trainingCenter: 美浦
-        weight: 53
-      - name: ドロップオブライト
-        jockey: 岩田康誠
-        sex: 牝
-        age: 7
-        ref: nk-2019105806
-        trainer: 福永祐一
-        trainingCenter: 栗東
-        weight: 56.5
-      - name: ナムラコスモス
-        jockey: 田口貫太
-        sex: 牝
-        age: 3
-        ref: nk-2023106227
-        trainer: 大橋勇樹
-        trainingCenter: 栗東
-        weight: 53
-      - name: ハワイアンティアレ
-        jockey: M.デムーロ
-        sex: 牝
-        age: 5
-        ref: nk-2021105255
-        trainer: 松永幹夫
-        trainingCenter: 栗東
-        weight: 53
-      - name: フレミングフープ
-        jockey: M.デムーロ
-        sex: 牝
-        age: 5
-        ref: nk-2021105581
-        trainer: 友道康夫
-        trainingCenter: 栗東
-        weight: 53
-      - name: マスターソアラ
-        jockey: 大野拓弥
-        sex: 牝
-        age: 3
-        ref: nk-2023106810
-        trainer: 蛯名正義
-        trainingCenter: 美浦
-        weight: 54
-      - name: マピュース
-        jockey: 戸崎圭太
-        sex: 牝
-        age: 4
-        ref: nk-2022105467
-        trainer: 和田勇介
-        trainingCenter: 美浦
-        weight: 55
-      - name: ミアネーロ
+      - horseNumber: 1
+        bracket: 1
+        name: ミアネーロ
         jockey: マーカンド
         sex: 牝
         age: 5
@@ -148,46 +23,21 @@ races:
         trainer: 林徹
         trainingCenter: 美浦
         weight: 55
-      - name: ミラビリスマジック
-        sex: 牝
-        age: 5
-        ref: nk-2021105105
-        trainer: 千葉直人
-        trainingCenter: 美浦
-        weight: 54
-      - name: ランフォーヴァウ
-        jockey: 石川裕紀人
+        blinker: false
+      - horseNumber: 2
+        bracket: 1
+        name: エリカエクスプレス
+        jockey: 武豊
         sex: 牝
         age: 4
-        ref: nk-2022105291
-        trainer: 福永祐一
+        ref: nk-2022103205
+        trainer: 杉山晴紀
         trainingCenter: 栗東
-        weight: 54
-      - name: ラーンザロープス
-        jockey: 津村明秀
-        sex: 牝
-        age: 5
-        ref: nk-2021105011
-        trainer: 武幸四郎
-        trainingCenter: 栗東
-        weight: 53
-      - name: リラボニート
-        jockey: 丹内祐次
-        sex: 牝
-        age: 5
-        ref: nk-2021103519
-        trainer: 須貝尚介
-        trainingCenter: 栗東
-        weight: 54
-      - name: ルージュソリテール
-        jockey: 横山武史
-        sex: 牝
-        age: 4
-        ref: nk-2022105157
-        trainer: 藤原英昭
-        trainingCenter: 栗東
-        weight: 54
-      - name: ワイドラトゥール
+        weight: 56
+        blinker: false
+      - horseNumber: 3
+        bracket: 2
+        name: ワイドラトゥール
         jockey: 荻野極
         sex: 牝
         age: 5
@@ -195,7 +45,131 @@ races:
         trainer: 藤原英昭
         trainingCenter: 栗東
         weight: 55
-      - name: ワタシマツワ
+        blinker: false
+      - horseNumber: 4
+        bracket: 2
+        name: タイセイボーグ
+        jockey: 西村淳也
+        sex: 牝
+        age: 3
+        ref: nk-2023106900
+        trainer: 松下武士
+        trainingCenter: 栗東
+        weight: 54
+        blinker: false
+      - horseNumber: 5
+        bracket: 3
+        name: ランフォーヴァウ
+        jockey: 石川裕紀人
+        sex: 牝
+        age: 4
+        ref: nk-2022105291
+        trainer: 福永祐一
+        trainingCenter: 栗東
+        weight: 54
+        blinker: true
+      - horseNumber: 6
+        bracket: 3
+        name: リラボニート
+        jockey: 丹内祐次
+        sex: 牝
+        age: 5
+        ref: nk-2021103519
+        trainer: 須貝尚介
+        trainingCenter: 栗東
+        weight: 54
+        blinker: false
+      - horseNumber: 7
+        bracket: 4
+        name: サキドリトッケン
+        jockey: 永野猛
+        sex: 牝
+        age: 3
+        ref: nk-2023104470
+        trainer: 真島元
+        trainingCenter: 地方
+        weight: 51
+        blinker: false
+      - horseNumber: 8
+        bracket: 4
+        name: セフィロ
+        jockey: 三浦皇成
+        sex: 牝
+        age: 6
+        ref: nk-2020102836
+        trainer: 菊沢隆徳
+        trainingCenter: 美浦
+        weight: 55
+        blinker: true
+      - horseNumber: 9
+        bracket: 5
+        name: ナムラコスモス
+        jockey: 田口貫太
+        sex: 牝
+        age: 3
+        ref: nk-2023106227
+        trainer: 大橋
+        trainingCenter: 栗東
+        weight: 53
+        blinker: false
+      - horseNumber: 10
+        bracket: 5
+        name: マピュース
+        jockey: 戸崎圭太
+        sex: 牝
+        age: 4
+        ref: nk-2022105467
+        trainer: 和田勇介
+        trainingCenter: 美浦
+        weight: 55
+        blinker: false
+      - horseNumber: 11
+        bracket: 6
+        name: ウイントワイライト
+        jockey: 横山典弘
+        sex: 牝
+        age: 4
+        ref: nk-2022106232
+        trainer: 西園翔太
+        trainingCenter: 栗東
+        weight: 53
+        blinker: false
+      - horseNumber: 12
+        bracket: 6
+        name: ジョイフルニュース
+        jockey: ルメール
+        sex: 牝
+        age: 4
+        ref: nk-2022105369
+        trainer: 大竹正博
+        trainingCenter: 美浦
+        weight: 55
+        blinker: false
+      - horseNumber: 13
+        bracket: 7
+        name: ドロップオブライト
+        jockey: 岩田康誠
+        sex: 牝
+        age: 7
+        ref: nk-2019105806
+        trainer: 福永祐一
+        trainingCenter: 栗東
+        weight: 56.5
+        blinker: false
+      - horseNumber: 14
+        bracket: 7
+        name: マスターソアラ
+        jockey: 大野拓弥
+        sex: 牝
+        age: 3
+        ref: nk-2023106810
+        trainer: 蛯名正義
+        trainingCenter: 美浦
+        weight: 54
+        blinker: false
+      - horseNumber: 15
+        bracket: 8
+        name: ワタシマツワ
         jockey: 小林美駒
         sex: 牝
         age: 4
@@ -203,3 +177,32 @@ races:
         trainer: 竹内正洋
         trainingCenter: 美浦
         weight: 53
+        blinker: false
+      - horseNumber: 16
+        bracket: 8
+        name: ルージュソリテール
+        jockey: 横山武史
+        sex: 牝
+        age: 4
+        ref: nk-2022105157
+        trainer: 藤原英昭
+        trainingCenter: 栗東
+        weight: 54
+        blinker: false
+    withdrawn:
+      - name: アマイ
+        ref: nk-2020100809
+      - name: クロシェットノエル
+        ref: nk-2021101068
+      - name: ケーブパール
+        ref: nk-2021105161
+      - name: テリオスララ
+        ref: nk-2022104812
+      - name: ハワイアンティアレ
+        ref: nk-2021105255
+      - name: フレミングフープ
+        ref: nk-2021105581
+      - name: ミラビリスマジック
+        ref: nk-2021105105
+      - name: ラーンザロープス
+        ref: nk-2021105011
