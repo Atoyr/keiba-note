@@ -71,7 +71,8 @@ races:
       - horseNumber: 6
         bracket: 3
         name: ロンドンガーズ
-        jockey: 斎藤新
+        jockey: 川田将雅
+        announcedJockey: 斎藤新
         sex: 牡
         age: 2
         ref: nk-2024100445
