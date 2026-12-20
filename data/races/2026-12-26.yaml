@@ -10,7 +10,172 @@ races:
     surface: 芝
     distance: 2000
     direction: 右
-    entries: []
+    ref: nk-202606050711
+    startTime: "15:45"
+    entries:
+      - name: アゴルディーノ
+        jockey: 横山和生
+        sex: 牡
+        age: 2
+        ref: nk-2024105444
+        trainer: 三樹
+        trainingCenter: 美浦
+        weight: 56
+      - name: アラータス
+        jockey: 丸田
+        sex: 牡
+        age: 2
+        ref: nk-2024106894
+        trainer: 秋本大介
+        trainingCenter: 美浦
+        weight: 56
+      - name: イドム
+        jockey: 松本大輝
+        sex: 牡
+        age: 2
+        ref: nk-2024102908
+        trainer: 高橋康
+        trainingCenter: 栗東
+        weight: 56
+      - name: オンザボー
+        jockey: プーシャン
+        sex: 牡
+        age: 2
+        ref: nk-2024103472
+        trainer: 田中博康
+        trainingCenter: 美浦
+        weight: 56
+      - name: オンユアマークス
+        jockey: 武豊
+        sex: 牡
+        age: 2
+        ref: nk-2024104698
+        trainer: 松永幹夫
+        trainingCenter: 栗東
+        weight: 56
+      - name: キャピタルストーン
+        jockey: 大野拓弥
+        sex: 牡
+        age: 2
+        ref: nk-2024105780
+        trainer: 久保田貴士
+        trainingCenter: 美浦
+        weight: 56
+      - name: サトノセブンス
+        jockey: 坂井瑠星
+        sex: 牡
+        age: 2
+        ref: nk-2024105106
+        trainer: 矢作芳人
+        trainingCenter: 栗東
+        weight: 56
+      - name: サンライズレガシー
+        sex: 牡
+        age: 2
+        ref: nk-2024107155
+        trainer: 矢作芳人
+        trainingCenter: 栗東
+        weight: 56
+      - name: シャディアラ
+        sex: 牝
+        age: 2
+        ref: nk-2024105536
+        trainer: 森秀行
+        trainingCenter: 栗東
+        weight: 55
+      - name: ショウナンガレオン
+        jockey: 鮫島克駿
+        sex: 牡
+        age: 2
+        ref: nk-2024106438
+        trainer: 加藤士津八
+        trainingCenter: 美浦
+        weight: 56
+      - name: ショウナンバトレニ
+        jockey: 松山弘平
+        sex: 牡
+        age: 2
+        ref: nk-2024107009
+        trainer: 高野友和
+        trainingCenter: 栗東
+        weight: 56
+      - name: スタースポット
+        jockey: ルメール
+        sex: 牡
+        age: 2
+        ref: nk-2024106264
+        trainer: 林徹
+        trainingCenter: 美浦
+        weight: 56
+      - name: ソブリオ
+        jockey: C.デムーロ
+        sex: 牡
+        age: 2
+        ref: nk-2024106496
+        trainer: 友道康夫
+        trainingCenter: 栗東
+        weight: 56
+      - name: ダノンカンタービレ
+        jockey: 岩田望来
+        sex: 牡
+        age: 2
+        ref: nk-2024104321
+        trainer: 福永祐一
+        trainingCenter: 栗東
+        weight: 56
+      - name: デアグランツ
+        jockey: 浜中俊
+        sex: 牡
+        age: 2
+        ref: nk-2024106399
+        trainer: 鹿戸雄一
+        trainingCenter: 美浦
+        weight: 56
+      - name: トロカアニマダ
+        sex: 牡
+        age: 2
+        ref: nk-2024103593
+        trainer: 吉田
+        trainingCenter: 栗東
+        weight: 56
+      - name: ニシノフランケン
+        sex: 牡
+        age: 2
+        ref: nk-2024103936
+        trainer: 北出成人
+        trainingCenter: 栗東
+        weight: 56
+      - name: ノヴァヴェローチェ
+        jockey: 北村友一
+        sex: 牡
+        age: 2
+        ref: nk-2024106455
+        trainer: 上村洋行
+        trainingCenter: 栗東
+        weight: 56
+      - name: ベルウッドディープ
+        jockey: 丹内祐次
+        sex: 牡
+        age: 2
+        ref: nk-2024101333
+        trainer: 室井潔
+        trainingCenter: 美浦
+        weight: 56
+      - name: ポルトブルー
+        jockey: 西村淳也
+        sex: 牡
+        age: 2
+        ref: nk-2024103455
+        trainer: 浜田多実雄
+        trainingCenter: 栗東
+        weight: 56
+      - name: レイコック
+        sex: 牡
+        age: 2
+        ref: nk-2024100496
+        trainer: 牧光二
+        trainingCenter: 美浦
+        weight: 56
   - course: 阪神
     raceNumber: 11
     name: 阪神C
