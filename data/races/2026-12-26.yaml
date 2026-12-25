@@ -219,39 +219,9 @@ races:
     ref: nk-202609050711
     startTime: "15:20"
     entries:
-      - name: アルテヴェローチェ
-        jockey: 吉田隼人
-        sex: 牡
-        age: 4
-        ref: nk-2022104751
-        trainer: 須貝尚介
-        trainingCenter: 栗東
-        weight: 58
-      - name: ウインマーベル
-        jockey: 三浦皇成
-        sex: 牡
-        age: 7
-        ref: nk-2019100213
-        trainer: 深山雅史
-        trainingCenter: 美浦
-        weight: 58
-      - name: エコロヴァルツ
-        jockey: 田口貫太
-        sex: 牡
-        age: 5
-        ref: nk-2021101436
-        trainer: 牧浦充徳
-        trainingCenter: 栗東
-        weight: 58
-      - name: エーティーマクフィ
-        jockey: 城戸義政
-        sex: 牡
-        age: 7
-        ref: nk-2019105859
-        trainer: 武英智
-        trainingCenter: 栗東
-        weight: 58
-      - name: カヴァレリッツォ
+      - horseNumber: 1
+        bracket: 1
+        name: カヴァレリッツォ
         jockey: マーカンド
         sex: 牡
         age: 3
@@ -259,55 +229,21 @@ races:
         trainer: 吉岡辰弥
         trainingCenter: 栗東
         weight: 57
-      - name: シックスペンス
-        jockey: 吉村誠之助
-        sex: 牡
-        age: 5
-        ref: nk-2021105724
-        trainer: 田中博康
-        trainingCenter: 美浦
-        weight: 58
-      - name: ダイヤモンドノット
-        jockey: 川田将雅
-        sex: 牡
-        age: 3
-        ref: nk-2023105685
-        trainer: 福永祐一
-        trainingCenter: 栗東
-        weight: 57
-      - name: ダノンマッキンリー
-        jockey: 横山典弘
-        sex: 牡
-        age: 5
-        ref: nk-2021105774
-        trainer: 藤原英昭
-        trainingCenter: 栗東
-        weight: 58
-      - name: トライアンフパス
-        jockey: 斎藤新
-        sex: 牝
-        age: 3
-        ref: nk-2023106431
-        trainer: 宮徹
-        trainingCenter: 栗東
-        weight: 55
-      - name: マイネルチケット
-        jockey: M.デムーロ
+        blinker: false
+      - horseNumber: 2
+        bracket: 2
+        name: アルテヴェローチェ
+        jockey: 吉田隼人
         sex: 牡
         age: 4
-        ref: nk-2022106768
-        trainer: 宮徹
+        ref: nk-2022104751
+        trainer: 須貝尚介
         trainingCenter: 栗東
         weight: 58
-      - name: ヤブサメ
-        jockey: 田山旺佑
-        sex: 牡
-        age: 5
-        ref: nk-2021103116
-        trainer: 石橋守
-        trainingCenter: 栗東
-        weight: 58
-      - name: ヤマニンアルリフラ
+        blinker: false
+      - horseNumber: 3
+        bracket: 3
+        name: ヤマニンアルリフラ
         jockey: 幸英明
         sex: 牡
         age: 5
@@ -315,15 +251,43 @@ races:
         trainer: 斉藤崇史
         trainingCenter: 栗東
         weight: 58
-      - name: ヤンキーバローズ
-        jockey: 岩田康誠
+        blinker: false
+      - horseNumber: 4
+        bracket: 3
+        name: エーティーマクフィ
+        jockey: 城戸
         sex: 牡
-        age: 4
-        ref: nk-2022103051
-        trainer: 上村洋行
+        age: 7
+        ref: nk-2019105859
+        trainer: 武英智
         trainingCenter: 栗東
         weight: 58
-      - name: ルガル
+        blinker: true
+      - horseNumber: 5
+        bracket: 4
+        name: ダイヤモンドノット
+        jockey: 川田将雅
+        sex: 牡
+        age: 3
+        ref: nk-2023105685
+        trainer: 福永祐一
+        trainingCenter: 栗東
+        weight: 57
+        blinker: false
+      - horseNumber: 6
+        bracket: 4
+        name: エコロヴァルツ
+        jockey: 田口貫太
+        sex: 牡
+        age: 5
+        ref: nk-2021101436
+        trainer: 牧浦充徳
+        trainingCenter: 栗東
+        weight: 58
+        blinker: true
+      - horseNumber: 7
+        bracket: 5
+        name: ルガル
         jockey: 荻野極
         sex: 牡
         age: 6
@@ -331,3 +295,81 @@ races:
         trainer: 杉山晴紀
         trainingCenter: 栗東
         weight: 58
+        blinker: false
+      - horseNumber: 8
+        bracket: 5
+        name: シックスペンス
+        jockey: 吉村誠之助
+        sex: 牡
+        age: 5
+        ref: nk-2021105724
+        trainer: 田中博康
+        trainingCenter: 美浦
+        weight: 58
+        blinker: false
+      - horseNumber: 9
+        bracket: 6
+        name: マイネルチケット
+        jockey: M.デムーロ
+        sex: 牡
+        age: 4
+        ref: nk-2022106768
+        trainer: 宮徹
+        trainingCenter: 栗東
+        weight: 58
+        blinker: false
+      - horseNumber: 10
+        bracket: 6
+        name: ヤンキーバローズ
+        jockey: 岩田康誠
+        sex: 牡
+        age: 4
+        ref: nk-2022103051
+        trainer: 上村洋行
+        trainingCenter: 栗東
+        weight: 58
+        blinker: false
+      - horseNumber: 11
+        bracket: 7
+        name: トライアンフパス
+        jockey: 斎藤新
+        sex: 牝
+        age: 3
+        ref: nk-2023106431
+        trainer: 宮徹
+        trainingCenter: 栗東
+        weight: 55
+        blinker: false
+      - horseNumber: 12
+        bracket: 7
+        name: ダノンマッキンリー
+        jockey: 横山典弘
+        sex: 牡
+        age: 5
+        ref: nk-2021105774
+        trainer: 藤原英昭
+        trainingCenter: 栗東
+        weight: 58
+        blinker: false
+      - horseNumber: 13
+        bracket: 8
+        name: ウインマーベル
+        jockey: 三浦皇成
+        sex: 牡
+        age: 7
+        ref: nk-2019100213
+        trainer: 深山雅史
+        trainingCenter: 美浦
+        weight: 58
+        blinker: true
+      - horseNumber: 14
+        bracket: 8
+        name: ヤブサメ
+        jockey: 田山旺佑
+        sex: 牡
+        age: 5
+        ref: nk-2021103116
+        trainer: 石橋守
+        trainingCenter: 栗東
+        weight: 58
+        blinker: false
