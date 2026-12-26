@@ -813,6 +813,9 @@ races:
     direction: 右
     trackCondition: 稍重
     weather: 曇
+    fieldSize: 10
+    winner: スティンガーグラス
+    runnerUp: フルール
     entries:
       - horseNumber: 2
         bracket: 2
@@ -836,6 +839,7 @@ races:
         finish: 1
         popularity: 1
         time: "2:41.7"
+        timeDiff: -0.1
         passing: "6-7-8-8"
         last3f: 35.1
         weight: 57

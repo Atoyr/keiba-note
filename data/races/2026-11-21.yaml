@@ -418,3 +418,32 @@ races:
         horseWeight: 456
         horseWeightDiff: 2
         odds: 1.9
+  - course: 福島
+    raceNumber: 7
+    name: 2歳未勝利
+    className: 未勝利
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 稍重
+    weather: 晴
+    fieldSize: 16
+    winner: イドム
+    runnerUp: プリズンブレイク
+    entries:
+      - horseNumber: 7
+        bracket: 4
+        name: イドム
+        jockey: 松本大輝
+        ref: nk-2024102908
+        finish: 1
+        popularity: 4
+        time: "1:52.4"
+        timeDiff: -0.1
+        passing: "6-6-8-11"
+        last3f: 37.3
+        weight: 56
+        blinker: false
+        horseWeight: 442
+        horseWeightDiff: 4
+        odds: 7.4

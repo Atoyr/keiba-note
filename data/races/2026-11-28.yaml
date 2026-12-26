@@ -251,6 +251,7 @@ races:
     weather: 晴
     fieldSize: 18
     winner: カヴァレリッツォ
+    runnerUp: クルゼイロドスル
     entries:
       - horseNumber: 7
         bracket: 4
@@ -268,3 +269,19 @@ races:
         horseWeight: 462
         horseWeightDiff: -2
         odds: 25.5
+      - horseNumber: 16
+        bracket: 8
+        name: カヴァレリッツォ
+        jockey: マーカンド
+        ref: nk-2023107153
+        finish: 1
+        popularity: 4
+        time: "1:32.7"
+        timeDiff: -0.1
+        passing: "13-12"
+        last3f: 34
+        weight: 56
+        blinker: false
+        horseWeight: 488
+        horseWeightDiff: 14
+        odds: 6.2

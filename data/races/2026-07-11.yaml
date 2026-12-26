@@ -397,6 +397,21 @@ races:
         horseWeight: 478
         horseWeightDiff: -6
         odds: 2.6
+      - horseNumber: 9
+        bracket: 6
+        name: キャピタルストーン
+        jockey: 大野拓弥
+        ref: nk-2024105780
+        finish: 2
+        popularity: 3
+        time: "1:47.8"
+        timeDiff: 0.2
+        passing: "2-4-4-2"
+        last3f: 35.6
+        weight: 55
+        horseWeight: 430
+        horseWeightDiff: -2
+        odds: 5.9
   - course: 小倉
     raceNumber: 10
     name: 耶馬渓特別

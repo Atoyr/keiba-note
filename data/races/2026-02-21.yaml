@@ -117,6 +117,7 @@ races:
     weather: 晴
     fieldSize: 15
     winner: スティンガーグラス
+    runnerUp: ファイアンクランツ
     entries:
       - horseNumber: 1
         bracket: 1
@@ -362,6 +363,7 @@ races:
         finish: 1
         popularity: 1
         time: "3:32.0"
+        timeDiff: -0.2
         passing: "6-4-2-1"
         last3f: 34.8
         weight: 57.5
@@ -658,6 +660,7 @@ races:
         popularity: 4
         time: "1:19.7"
         margin: "アタマ"
+        timeDiff: 0.8
         passing: "13-13"
         last3f: 34
         weight: 57

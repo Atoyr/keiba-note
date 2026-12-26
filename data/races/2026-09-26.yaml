@@ -112,6 +112,7 @@ races:
     weather: 曇
     fieldSize: 8
     winner: スタースポット
+    runnerUp: コスモプルー
     entries:
       - horseNumber: 2
         bracket: 2
@@ -145,6 +146,22 @@ races:
         horseWeight: 480
         horseWeightDiff: 2
         odds: 5.8
+      - horseNumber: 8
+        bracket: 8
+        name: スタースポット
+        jockey: ルメール
+        ref: nk-2024106264
+        finish: 1
+        popularity: 2
+        time: "2:05.2"
+        timeDiff: -0.1
+        passing: "5-5-5-3"
+        last3f: 36.8
+        weight: 55
+        blinker: false
+        horseWeight: 508
+        horseWeightDiff: 8
+        odds: 3.9
   - course: 阪神
     raceNumber: 11
     name: シリウスS

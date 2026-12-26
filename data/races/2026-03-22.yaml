@@ -13,6 +13,7 @@ races:
     weather: 曇
     fieldSize: 10
     winner: アドマイヤテラ
+    runnerUp: アクアヴァーナル
     entries:
       - horseNumber: 1
         bracket: 1
@@ -25,6 +26,7 @@ races:
         finish: 1
         popularity: 1
         time: "3:02.0"
+        timeDiff: -0.5
         passing: "6-6-5-3"
         last3f: 34.1
         weight: 58

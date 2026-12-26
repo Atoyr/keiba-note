@@ -376,7 +376,24 @@ races:
     weather: 晴
     fieldSize: 12
     winner: キャピタルストーン
+    runnerUp: コラリオン
     entries:
+      - horseNumber: 7
+        bracket: 6
+        name: キャピタルストーン
+        jockey: 大野拓弥
+        ref: nk-2024105780
+        finish: 1
+        popularity: 11
+        time: "1:47.7"
+        timeDiff: 0
+        passing: "2-3-3"
+        last3f: 33.8
+        weight: 56
+        blinker: false
+        horseWeight: 438
+        horseWeightDiff: 2
+        odds: 43.8
       - horseNumber: 12
         bracket: 8
         name: コラリオン

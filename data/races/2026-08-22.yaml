@@ -133,6 +133,21 @@ races:
         horseWeight: 478
         horseWeightDiff: 4
         odds: 47
+      - horseNumber: 13
+        bracket: 7
+        name: アルテヴェローチェ
+        jockey: 富田暁
+        ref: nk-2022104751
+        finish: 11
+        popularity: 15
+        time: "1:20.6"
+        timeDiff: 0.4
+        passing: "9-9"
+        last3f: 34.3
+        weight: 58
+        horseWeight: 458
+        horseWeightDiff: 6
+        odds: 65.8
       - horseNumber: 14
         bracket: 7
         name: ランフォーヴァウ
@@ -391,3 +406,30 @@ races:
         horseWeight: 456
         horseWeightDiff: 8
         odds: 12.7
+  - course: 新潟
+    raceNumber: 1
+    name: 2歳未勝利
+    className: 未勝利
+    surface: 芝
+    distance: 1800
+    direction: 左
+    trackCondition: 良
+    weather: 曇
+    fieldSize: 7
+    winner: コスモイェーガー
+    entries:
+      - horseNumber: 4
+        bracket: 4
+        name: アラータス
+        jockey: 丸田恭介
+        ref: nk-2024106894
+        finish: 3
+        popularity: 4
+        time: "1:49.1"
+        timeDiff: 0.2
+        passing: "3-3"
+        last3f: 32.9
+        weight: 55
+        horseWeight: 496
+        horseWeightDiff: 4
+        odds: 8.2

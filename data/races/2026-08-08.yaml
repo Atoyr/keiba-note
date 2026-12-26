@@ -425,6 +425,7 @@ races:
         finish: 5
         popularity: 8
         time: "1:51.8"
+        timeDiff: 0.5
         passing: "5-4-5-4"
         last3f: 35.4
         weight: 55

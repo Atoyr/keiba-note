@@ -602,6 +602,19 @@ races:
         horseWeight: 510
         horseWeightDiff: 8
         odds: 1.8
+      - horseNumber: 13
+        bracket: 7
+        name: ヤンキーバローズ
+        jockey: 岩田望来
+        ref: nk-2022103051
+        finishStatus: 中止
+        popularity: 5
+        passing: "12-12"
+        weight: 57
+        blinker: false
+        horseWeight: 486
+        horseWeightDiff: -8
+        odds: 12.1
       - horseNumber: 14
         bracket: 7
         name: アブキールベイ

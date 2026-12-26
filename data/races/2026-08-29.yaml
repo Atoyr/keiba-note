@@ -11,6 +11,8 @@ races:
     direction: 右
     trackCondition: 稍重
     weather: 晴
+    fieldSize: 11
+    winner: ロマノヴェリテ
     entries:
       - horseNumber: 9
         bracket: 7
@@ -20,6 +22,7 @@ races:
         finish: 2
         popularity: 4
         time: "1:52.8"
+        timeDiff: 0.3
         passing: "4-3-3-3"
         last3f: 36.1
         weight: 55
@@ -137,3 +140,31 @@ races:
         horseWeight: 430
         horseWeightDiff: 0
         odds: 12.6
+  - course: 中京
+    raceNumber: 8
+    name: 桑名特別
+    className: 2勝クラス
+    surface: 芝
+    distance: 1400
+    direction: 左
+    trackCondition: 良
+    weather: 曇
+    fieldSize: 14
+    winner: トライアンフパス
+    runnerUp: アムールリーベ
+    entries:
+      - horseNumber: 6
+        bracket: 4
+        name: トライアンフパス
+        jockey: 松若風馬
+        ref: nk-2023106431
+        finish: 1
+        popularity: 2
+        time: "1:19.6"
+        timeDiff: -0.1
+        passing: "3-3"
+        last3f: 33.2
+        weight: 53
+        horseWeight: 498
+        horseWeightDiff: -2
+        odds: 4.1

@@ -12,6 +12,8 @@ races:
     trackCondition: 良
     weather: 曇
     fieldSize: 11
+    winner: ロブチェン
+    runnerUp: アルトラムス
     entries:
       - horseNumber: 1
         bracket: 1
@@ -26,6 +28,7 @@ races:
         finish: 1
         popularity: 1
         time: "2:25.9"
+        timeDiff: 0
         passing: "5-7-8-4"
         last3f: 33.8
         weight: 57

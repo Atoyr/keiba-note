@@ -231,6 +231,7 @@ races:
         popularity: 5
         time: "1:32.4"
         margin: "クビ"
+        timeDiff: 0.9
         passing: "7-7"
         last3f: 35
         weight: 57
@@ -630,6 +631,21 @@ races:
         horseWeight: 446
         horseWeightDiff: -6
         odds: 15
+      - horseNumber: 9
+        bracket: 6
+        name: アルテヴェローチェ
+        jockey: 国分優作
+        ref: nk-2022104751
+        finish: 10
+        popularity: 2
+        time: "1:21.9"
+        timeDiff: 0.8
+        passing: "11-10"
+        last3f: 35
+        weight: 58
+        horseWeight: 454
+        horseWeightDiff: -2
+        odds: 6
       - horseNumber: 11
         bracket: 7
         name: クランフォード

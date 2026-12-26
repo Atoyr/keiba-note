@@ -112,6 +112,7 @@ races:
         passing: "9-9"
         last3f: 33.4
         weight: 56
+        blinker: false
         horseWeight: 440
         horseWeightDiff: 2
         odds: 6.6

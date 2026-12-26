@@ -789,3 +789,57 @@ races:
         horseWeight: 450
         horseWeightDiff: 0
         odds: 63.5
+  - course: 札幌
+    raceNumber: 5
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 10
+    winner: ホウオウプレマ
+    entries:
+      - horseNumber: 3
+        bracket: 3
+        name: オンザボー
+        jockey: 舟山瑠泉
+        ref: nk-2024103472
+        finish: 3
+        popularity: 3
+        time: "1:51.2"
+        timeDiff: 0.4
+        passing: "3-4-6-2"
+        last3f: 35.6
+        weight: 54
+        horseWeight: 482
+        horseWeightDiff: 0
+        odds: 4.9
+  - course: 中京
+    raceNumber: 6
+    name: 中京スポニチ賞
+    className: 2勝クラス
+    surface: 芝
+    distance: 1400
+    direction: 左
+    trackCondition: 良
+    weather: 曇
+    fieldSize: 9
+    winner: トミーバローズ
+    entries:
+      - horseNumber: 3
+        bracket: 3
+        name: トライアンフパス
+        jockey: 松若風馬
+        ref: nk-2023106431
+        finish: 6
+        popularity: 3
+        time: "1:19.2"
+        timeDiff: 0.5
+        passing: "9-9"
+        last3f: 33.5
+        weight: 53
+        horseWeight: 500
+        horseWeightDiff: 14
+        odds: 10.4

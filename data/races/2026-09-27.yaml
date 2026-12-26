@@ -251,7 +251,9 @@ races:
         passing: "10-10"
         last3f: 36.5
         weight: 58
+        blinker: false
         horseWeight: 532
+        horseWeightDiff: 0
         odds: 9.6
       - horseNumber: 12
         bracket: 6
