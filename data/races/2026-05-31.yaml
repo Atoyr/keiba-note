@@ -13,6 +13,7 @@ races:
     weather: 晴
     fieldSize: 18
     winner: ロブチェン
+    runnerUp: パントルナイーフ
     entries:
       - horseNumber: 1
         bracket: 1
@@ -103,6 +104,7 @@ races:
         popularity: 11
         time: "2:22.8"
         margin: "3/4"
+        timeDiff: 0.1
         passing: "18-18-2-2"
         last3f: 34
         weight: 57
@@ -329,6 +331,7 @@ races:
         finish: 1
         popularity: 1
         time: "2:22.7"
+        timeDiff: 0
         passing: "9-10-9-8"
         last3f: 33.2
         weight: 57
@@ -733,6 +736,21 @@ races:
         horseWeight: 460
         horseWeightDiff: 2
         odds: 30.4
+      - horseNumber: 8
+        bracket: 4
+        name: アルテヴェローチェ
+        jockey: 田山旺佑
+        ref: nk-2022104751
+        finish: 12
+        popularity: 9
+        time: "1:21.1"
+        timeDiff: 1.2
+        passing: "11-11"
+        last3f: 33
+        weight: 57
+        horseWeight: 452
+        horseWeightDiff: -2
+        odds: 21.8
       - horseNumber: 9
         bracket: 5
         name: ビーアストニッシド

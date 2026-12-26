@@ -940,3 +940,57 @@ races:
         horseWeight: 462
         horseWeightDiff: 0
         odds: 4.3
+  - course: 東京
+    raceNumber: 5
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1800
+    direction: 左
+    trackCondition: 稍重
+    weather: 曇
+    fieldSize: 13
+    winner: アヴィアトーレ
+    entries:
+      - horseNumber: 5
+        bracket: 4
+        name: キャピタルストーン
+        jockey: 大野拓弥
+        ref: nk-2024105780
+        finish: 2
+        popularity: 5
+        time: "1:50.7"
+        timeDiff: 0.2
+        passing: "2-3-4"
+        last3f: 34
+        weight: 55
+        horseWeight: 432
+        horseWeightDiff: 0
+        odds: 11.8
+  - course: 東京
+    raceNumber: 4
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1400
+    direction: 左
+    trackCondition: 稍重
+    weather: 曇
+    fieldSize: 10
+    winner: タクティシアン
+    entries:
+      - horseNumber: 2
+        bracket: 2
+        name: アラータス
+        jockey: 丸田恭介
+        ref: nk-2024106894
+        finish: 6
+        popularity: 8
+        time: "1:26.8"
+        timeDiff: 1.4
+        passing: "7-7"
+        last3f: 34.1
+        weight: 55
+        horseWeight: 492
+        horseWeightDiff: 0
+        odds: 73.1

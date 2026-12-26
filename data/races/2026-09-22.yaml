@@ -58,3 +58,31 @@ races:
         horseWeight: 452
         horseWeightDiff: 0
         odds: 5.5
+  - course: 中山
+    raceNumber: 4
+    name: 2歳未勝利
+    className: 未勝利
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 重
+    weather: 晴
+    fieldSize: 10
+    winner: キャピタルストーン
+    runnerUp: ドナリー
+    entries:
+      - horseNumber: 4
+        bracket: 4
+        name: キャピタルストーン
+        jockey: 大野拓弥
+        ref: nk-2024105780
+        finish: 1
+        popularity: 1
+        time: "1:49.6"
+        timeDiff: 0
+        passing: "3-3-3-3"
+        last3f: 37
+        weight: 55
+        horseWeight: 436
+        horseWeightDiff: 6
+        odds: 1.8

@@ -447,9 +447,11 @@ races:
         popularity: 7
         time: "2:00.8"
         margin: "1/2"
+        timeDiff: 2.6
         passing: "7-8-12-12"
         last3f: 36.9
         weight: 58
+        blinker: false
         horseWeight: 494
         horseWeightDiff: -2
         odds: 12.5
@@ -550,9 +552,11 @@ races:
         popularity: 2
         time: "1:59.4"
         margin: "3/4"
+        timeDiff: 1.2
         passing: "8-6-2-2"
         last3f: 36.1
         weight: 58
+        blinker: false
         horseWeight: 494
         horseWeightDiff: -6
         odds: 4.4
@@ -853,3 +857,30 @@ races:
         horseWeight: 472
         horseWeightDiff: 0
         odds: 35.2
+  - course: 新潟
+    raceNumber: 7
+    name: NST賞
+    grade: OP
+    surface: ダート
+    distance: 1200
+    direction: 左
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 15
+    winner: ワイワイレジェンド
+    entries:
+      - horseNumber: 9
+        bracket: 5
+        name: ヤマニンアルリフラ
+        jockey: 戸崎圭太
+        ref: nk-2021106601
+        finish: 9
+        popularity: 2
+        time: "1:11.6"
+        timeDiff: 1.2
+        passing: "10-9"
+        last3f: 36.5
+        weight: 57.5
+        horseWeight: 498
+        horseWeightDiff: -6
+        odds: 5.2

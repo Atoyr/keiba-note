@@ -37,6 +37,7 @@ races:
     weather: 晴
     fieldSize: 10
     winner: バステール
+    runnerUp: ライヒスアドラー
     entries:
       - horseNumber: 1
         bracket: 1
@@ -179,6 +180,7 @@ races:
         finish: 1
         popularity: 3
         time: "2:00.2"
+        timeDiff: -0.1
         passing: "9-9-8-8"
         last3f: 34.9
         weight: 57

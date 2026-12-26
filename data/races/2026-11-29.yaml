@@ -80,6 +80,7 @@ races:
         weight: 58
         blinker: false
         horseWeight: 500
+        horseWeightDiff: 0
         odds: 12.1
       - horseNumber: 4
         bracket: 2
@@ -368,6 +369,7 @@ races:
         weight: 58
         blinker: false
         horseWeight: 496
+        horseWeightDiff: 0
         odds: 100.2
       - horseNumber: 18
         bracket: 8

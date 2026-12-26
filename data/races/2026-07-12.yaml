@@ -525,3 +525,31 @@ races:
         horseWeight: 426
         horseWeightDiff: 0
         odds: 2.1
+  - course: 函館
+    raceNumber: 5
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 重
+    weather: 小雨
+    fieldSize: 10
+    winner: デアグランツ
+    runnerUp: イッペイ
+    entries:
+      - horseNumber: 4
+        bracket: 4
+        name: デアグランツ
+        jockey: 浜中俊
+        ref: nk-2024106399
+        finish: 1
+        popularity: 4
+        time: "1:50.4"
+        timeDiff: -0.1
+        passing: "9-10-8-6"
+        last3f: 35
+        weight: 55
+        horseWeight: 478
+        horseWeightDiff: 0
+        odds: 7.2

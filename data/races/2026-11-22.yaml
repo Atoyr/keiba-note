@@ -99,6 +99,7 @@ races:
         weight: 58
         blinker: true
         horseWeight: 510
+        horseWeightDiff: 0
         odds: 36.5
       - horseNumber: 5
         bracket: 3
@@ -486,3 +487,59 @@ races:
         horseWeight: 498
         horseWeightDiff: 0
         odds: 30.4
+  - course: 京都
+    raceNumber: 5
+    name: 2歳新馬
+    className: 新馬
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 11
+    winner: アルデオリエンス
+    entries:
+      - horseNumber: 11
+        bracket: 8
+        name: サトノセブンス
+        jockey: 坂井瑠星
+        ref: nk-2024105106
+        finish: 3
+        popularity: 3
+        time: "1:48.5"
+        timeDiff: 0.7
+        passing: "6-5"
+        last3f: 34.2
+        weight: 56
+        horseWeight: 488
+        horseWeightDiff: 0
+        odds: 5.6
+  - course: 東京
+    raceNumber: 2
+    name: 2歳未勝利
+    className: 未勝利
+    surface: 芝
+    distance: 1800
+    direction: 左
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 13
+    winner: アラータス
+    runnerUp: ペントザリス
+    entries:
+      - horseNumber: 13
+        bracket: 8
+        name: アラータス
+        jockey: 丸田恭介
+        ref: nk-2024106894
+        finish: 1
+        popularity: 3
+        time: "1:48.6"
+        timeDiff: -0.1
+        passing: "5-3-3"
+        last3f: 33.8
+        weight: 56
+        blinker: false
+        horseWeight: 506
+        horseWeightDiff: 10
+        odds: 4.9

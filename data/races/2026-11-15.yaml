@@ -419,6 +419,22 @@ races:
     fieldSize: 18
     winner: エコロアルバ
     entries:
+      - horseNumber: 5
+        bracket: 3
+        name: マイネルチケット
+        jockey: 横山武史
+        ref: nk-2022106768
+        finish: 8
+        popularity: 2
+        time: "1:21.0"
+        timeDiff: 0.6
+        passing: "6-6"
+        last3f: 34.1
+        weight: 58
+        blinker: false
+        horseWeight: 478
+        horseWeightDiff: 10
+        odds: 5.4
       - horseNumber: 10
         bracket: 5
         name: セフィロ
@@ -435,6 +451,21 @@ races:
         horseWeight: 480
         horseWeightDiff: 6
         odds: 8.5
+      - horseNumber: 11
+        bracket: 6
+        name: アルテヴェローチェ
+        jockey: 菅原明良
+        ref: nk-2022104751
+        finish: 4
+        popularity: 12
+        time: "1:20.8"
+        timeDiff: 0.4
+        passing: "14-15"
+        last3f: 33.3
+        weight: 56
+        horseWeight: 460
+        horseWeightDiff: 2
+        odds: 43.8
       - horseNumber: 12
         bracket: 6
         name: ルシード
@@ -508,3 +539,59 @@ races:
         horseWeight: 456
         horseWeightDiff: 6
         odds: 21
+  - course: 京都
+    raceNumber: 9
+    name: 黄菊賞
+    className: 1勝クラス
+    surface: 芝
+    distance: 2000
+    direction: 右
+    trackCondition: 重
+    weather: 小雨
+    fieldSize: 9
+    winner: サイモンレガシー
+    entries:
+      - horseNumber: 3
+        bracket: 3
+        name: トロカアニマダ
+        jockey: 国分恭介
+        ref: nk-2024103593
+        finish: 4
+        popularity: 2
+        time: "2:03.2"
+        timeDiff: 0.1
+        passing: "9-9-7-7"
+        last3f: 34.9
+        weight: 56
+        horseWeight: 452
+        horseWeightDiff: -2
+        odds: 4.1
+  - course: 東京
+    raceNumber: 2
+    name: 2歳未勝利
+    className: 未勝利
+    surface: 芝
+    distance: 1800
+    direction: 左
+    trackCondition: 良
+    weather: 曇
+    fieldSize: 17
+    winner: オンザボー
+    runnerUp: シュートザワークス
+    entries:
+      - horseNumber: 8
+        bracket: 4
+        name: オンザボー
+        jockey: プーシャン
+        ref: nk-2024103472
+        finish: 1
+        popularity: 2
+        time: "1:48.0"
+        timeDiff: -0.1
+        passing: "8-9-10"
+        last3f: 34
+        weight: 56
+        blinker: false
+        horseWeight: 492
+        horseWeightDiff: 12
+        odds: 3.1

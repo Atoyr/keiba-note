@@ -306,6 +306,7 @@ races:
         jockey: 川田将雅
         age: 4
         ref: nk-2021105369
+        finishStatus: 中止
         popularity: 10
         weight: 58
         blinker: false

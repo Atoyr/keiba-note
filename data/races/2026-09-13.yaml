@@ -12,6 +12,7 @@ races:
     trackCondition: 稍重
     weather: 曇
     fieldSize: 16
+    winner: ジャスティンシカゴ
     entries:
       - horseNumber: 1
         bracket: 1
@@ -206,6 +207,7 @@ races:
         popularity: 4
         time: "2:15.0"
         margin: "1"
+        timeDiff: 1
         passing: "15-15-14-15"
         last3f: 34.3
         weight: 57
