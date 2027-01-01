@@ -1,0 +1,11 @@
+date: 2027-01-23
+
+races:
+  - course: 小倉
+    raceNumber: 11
+    name: 小倉牝馬S
+    grade: G3
+    surface: 芝
+    distance: 2000
+    direction: 右
+    entries: []

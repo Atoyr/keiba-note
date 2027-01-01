@@ -1,0 +1,20 @@
+date: 2027-02-21
+
+races:
+  - course: 東京
+    raceNumber: 11
+    name: フェブラリーS
+    grade: G1
+    surface: ダート
+    distance: 1600
+    direction: 左
+    entries: []
+
+  - course: 小倉
+    raceNumber: 11
+    name: 小倉大賞典
+    grade: G3
+    surface: 芝
+    distance: 1800
+    direction: 右
+    entries: []

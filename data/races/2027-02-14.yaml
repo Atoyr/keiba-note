@@ -1,0 +1,20 @@
+date: 2027-02-14
+
+races:
+  - course: 東京
+    raceNumber: 11
+    name: 共同通信杯
+    grade: G3
+    surface: 芝
+    distance: 1800
+    direction: 左
+    entries: []
+
+  - course: 京都
+    raceNumber: 11
+    name: 京都記念
+    grade: G2
+    surface: 芝
+    distance: 2200
+    direction: 右
+    entries: []

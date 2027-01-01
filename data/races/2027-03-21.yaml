@@ -1,0 +1,20 @@
+date: 2027-03-21
+
+races:
+  - course: 中山
+    raceNumber: 11
+    name: フラワーC
+    grade: G3
+    surface: 芝
+    distance: 1800
+    direction: 右
+    entries: []
+
+  - course: 阪神
+    raceNumber: 11
+    name: 阪神大賞典
+    grade: G2
+    surface: 芝
+    distance: 3000
+    direction: 右
+    entries: []

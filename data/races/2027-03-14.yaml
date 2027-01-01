@@ -1,0 +1,20 @@
+date: 2027-03-14
+
+races:
+  - course: 中山
+    raceNumber: 11
+    name: スプリングS
+    grade: G2
+    surface: 芝
+    distance: 1800
+    direction: 右
+    entries: []
+
+  - course: 中京
+    raceNumber: 11
+    name: 金鯱賞
+    grade: G2
+    surface: 芝
+    distance: 2000
+    direction: 左
+    entries: []
