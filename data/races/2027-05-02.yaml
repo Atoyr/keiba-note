@@ -1,0 +1,11 @@
+date: 2027-05-02
+
+races:
+  - course: 京都
+    raceNumber: 11
+    name: 天皇賞（春）
+    grade: G1
+    surface: 芝
+    distance: 3200
+    direction: 右
+    entries: []

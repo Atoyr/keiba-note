@@ -1,0 +1,11 @@
+date: 2027-03-28
+
+races:
+  - course: 中京
+    raceNumber: 11
+    name: 高松宮記念
+    grade: G1
+    surface: 芝
+    distance: 1200
+    direction: 左
+    entries: []

@@ -1,0 +1,20 @@
+date: 2027-01-04
+
+races:
+  - course: 中山
+    raceNumber: 11
+    name: 中山金杯
+    grade: G3
+    surface: 芝
+    distance: 2000
+    direction: 右
+    entries: []
+
+  - course: 京都
+    raceNumber: 11
+    name: 京都金杯
+    grade: G3
+    surface: 芝
+    distance: 1600
+    direction: 右
+    entries: []

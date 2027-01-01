@@ -1,0 +1,11 @@
+date: 2027-03-06
+
+races:
+  - course: 阪神
+    raceNumber: 11
+    name: フィリーズレビュー
+    grade: G2
+    surface: 芝
+    distance: 1400
+    direction: 右
+    entries: []

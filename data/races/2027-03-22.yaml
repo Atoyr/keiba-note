@@ -1,0 +1,11 @@
+date: 2027-03-22
+
+races:
+  - course: 中京
+    raceNumber: 11
+    name: 愛知杯
+    grade: G3
+    surface: 芝
+    distance: 1400
+    direction: 左
+    entries: []

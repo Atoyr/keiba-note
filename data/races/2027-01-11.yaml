@@ -1,0 +1,11 @@
+date: 2027-01-11
+
+races:
+  - course: 京都
+    raceNumber: 11
+    name: 日刊スポシンザン記念
+    grade: G3
+    surface: 芝
+    distance: 1600
+    direction: 右
+    entries: []

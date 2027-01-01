@@ -1,0 +1,11 @@
+date: 2027-02-13
+
+races:
+  - course: 東京
+    raceNumber: 11
+    name: クイーンC
+    grade: G3
+    surface: 芝
+    distance: 1600
+    direction: 左
+    entries: []

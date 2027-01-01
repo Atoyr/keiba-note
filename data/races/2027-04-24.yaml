@@ -1,0 +1,11 @@
+date: 2027-04-24
+
+races:
+  - course: 東京
+    raceNumber: 11
+    name: 青葉賞
+    grade: G2
+    surface: 芝
+    distance: 2400
+    direction: 左
+    entries: []

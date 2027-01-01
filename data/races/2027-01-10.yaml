@@ -1,0 +1,11 @@
+date: 2027-01-10
+
+races:
+  - course: 中山
+    raceNumber: 11
+    name: フェアリーS
+    grade: G3
+    surface: 芝
+    distance: 1600
+    direction: 右
+    entries: []

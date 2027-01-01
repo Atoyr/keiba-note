@@ -1,0 +1,11 @@
+date: 2027-05-15
+
+races:
+  - course: 新潟
+    raceNumber: 11
+    name: 新潟大賞典
+    grade: G3
+    surface: 芝
+    distance: 2000
+    direction: 左
+    entries: []

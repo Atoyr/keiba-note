@@ -1,0 +1,11 @@
+date: 2027-05-09
+
+races:
+  - course: 東京
+    raceNumber: 11
+    name: NHKマイルC
+    grade: G1
+    surface: 芝
+    distance: 1600
+    direction: 左
+    entries: []

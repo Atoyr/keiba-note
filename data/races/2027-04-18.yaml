@@ -1,0 +1,20 @@
+date: 2027-04-18
+
+races:
+  - course: 中山
+    raceNumber: 11
+    name: 皐月賞
+    grade: G1
+    surface: 芝
+    distance: 2000
+    direction: 右
+    entries: []
+
+  - course: 福島
+    raceNumber: 11
+    name: 福島牝馬S
+    grade: G3
+    surface: 芝
+    distance: 1800
+    direction: 右
+    entries: []

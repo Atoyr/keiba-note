@@ -1,0 +1,11 @@
+date: 2027-04-04
+
+races:
+  - course: 阪神
+    raceNumber: 11
+    name: 大阪杯
+    grade: G1
+    surface: 芝
+    distance: 2000
+    direction: 右
+    entries: []
