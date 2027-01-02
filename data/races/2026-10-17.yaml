@@ -96,6 +96,7 @@ races:
         passing: "14-14"
         last3f: 36.5
         weight: 57
+        blinker: false
         horseWeight: 514
         horseWeightDiff: 6
         odds: 3.2

@@ -212,6 +212,7 @@ races:
         popularity: 4
         time: "2:00.3"
         margin: "クビ"
+        timeDiff: 0
         passing: "8-9-9-9"
         last3f: 34
         weight: 56
@@ -324,6 +325,7 @@ races:
         popularity: 12
         time: "2:00.6"
         margin: "クビ"
+        timeDiff: 0.3
         passing: "2-2-2-2"
         last3f: 34.9
         weight: 57

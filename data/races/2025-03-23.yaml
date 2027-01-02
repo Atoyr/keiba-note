@@ -620,3 +620,30 @@ races:
         horseWeight: 496
         horseWeightDiff: -4
         odds: 48.5
+  - course: 中山
+    raceNumber: 10
+    name: スピカS
+    className: 3勝クラス
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 16
+    winner: アドマイヤマツリ
+    entries:
+      - horseNumber: 12
+        bracket: 6
+        name: コスモフリーゲン
+        jockey: 柴田大知
+        ref: nk-2020105773
+        finish: 2
+        popularity: 5
+        time: "1:46.8"
+        timeDiff: 0.1
+        passing: "1-1-1-1"
+        last3f: 35.6
+        weight: 58
+        horseWeight: 504
+        horseWeightDiff: 8
+        odds: 7.8

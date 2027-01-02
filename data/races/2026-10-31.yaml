@@ -269,3 +269,31 @@ races:
         horseWeight: 448
         horseWeightDiff: -4
         odds: 1.8
+  - course: 東京
+    raceNumber: 11
+    name: ペルセウスS
+    grade: OP
+    surface: ダート
+    distance: 1600
+    direction: 左
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 16
+    winner: ジェイパームス
+    entries:
+      - horseNumber: 2
+        bracket: 1
+        name: シーズンリッチ
+        jockey: 荻野極
+        ref: nk-2020103275
+        finish: 16
+        popularity: 13
+        time: "1:40.3"
+        timeDiff: 5.2
+        passing: "4-4"
+        last3f: 41.2
+        weight: 55
+        blinker: false
+        horseWeight: 516
+        horseWeightDiff: 24
+        odds: 76.4

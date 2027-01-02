@@ -324,6 +324,7 @@ races:
     weather: 曇
     fieldSize: 16
     winner: ディールメーカー
+    runnerUp: ジーティーアダマン
     entries:
       - horseNumber: 2
         bracket: 1
@@ -357,6 +358,38 @@ races:
         horseWeight: 456
         horseWeightDiff: 12
         odds: 26.4
+      - horseNumber: 10
+        bracket: 5
+        name: オールナット
+        jockey: 北村友一
+        ref: nk-2021104846
+        finish: 15
+        popularity: 12
+        time: "1:46.4"
+        timeDiff: 1.3
+        passing: "14-15"
+        last3f: 33.9
+        weight: 59
+        blinker: false
+        horseWeight: 526
+        horseWeightDiff: -4
+        odds: 50.8
+      - horseNumber: 12
+        bracket: 6
+        name: ディールメーカー
+        jockey: 川田将雅
+        ref: nk-2023103326
+        finish: 1
+        popularity: 3
+        time: "1:45.1"
+        timeDiff: -0.2
+        passing: "2-2"
+        last3f: 34.1
+        weight: 55
+        blinker: false
+        horseWeight: 496
+        horseWeightDiff: 2
+        odds: 6.4
       - horseNumber: 13
         bracket: 7
         name: ガイアメンテ

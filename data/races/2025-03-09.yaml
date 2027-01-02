@@ -11,6 +11,8 @@ races:
     direction: 右
     trackCondition: 良
     weather: 晴
+    fieldSize: 14
+    winner: デビットバローズ
     entries:
       - horseNumber: 4
         bracket: 3
@@ -54,6 +56,21 @@ races:
         horseWeight: 462
         horseWeightDiff: -10
         odds: 6.9
+      - horseNumber: 8
+        bracket: 5
+        name: シーズンリッチ
+        jockey: 吉田隼人
+        ref: nk-2020103275
+        finish: 9
+        popularity: 13
+        time: "1:45.5"
+        timeDiff: 0.9
+        passing: "7-8"
+        last3f: 34
+        weight: 57
+        horseWeight: 502
+        horseWeightDiff: -2
+        odds: 87.3
       - horseNumber: 9
         bracket: 6
         name: オールナット

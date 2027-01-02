@@ -549,3 +549,30 @@ races:
         horseWeight: 462
         horseWeightDiff: -2
         odds: 9
+  - course: 札幌
+    raceNumber: 10
+    name: HBC賞
+    className: 2勝クラス
+    surface: 芝
+    distance: 1200
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 16
+    winner: サトノワーグナー
+    entries:
+      - horseNumber: 12
+        bracket: 6
+        name: デンプシー
+        jockey: 横山和生
+        ref: nk-2023106190
+        finish: 5
+        popularity: 1
+        time: "1:09.5"
+        timeDiff: 0.4
+        passing: "2-2"
+        last3f: 35.3
+        weight: 55
+        horseWeight: 462
+        horseWeightDiff: -2
+        odds: 3.6

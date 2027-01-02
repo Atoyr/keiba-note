@@ -383,3 +383,79 @@ races:
     withdrawn:
       - name: フィリオソラーレ
         ref: nk-2024106538
+  - course: 中山
+    raceNumber: 11
+    name: ディセンバーS
+    grade: L
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 重
+    weather: 雨
+    fieldSize: 16
+    winner: シルトホルン
+    entries:
+      - horseNumber: 6
+        bracket: 3
+        name: アマイ
+        jockey: 江田照男
+        ref: nk-2020100809
+        finish: 9
+        popularity: 2
+        time: "1:53.4"
+        timeDiff: 1.4
+        passing: "3-3-3-2"
+        last3f: 39.5
+        weight: 55
+        blinker: false
+        horseWeight: 470
+        horseWeightDiff: 2
+        odds: 6.4
+      - horseNumber: 9
+        bracket: 5
+        name: ビーアストニッシド
+        jockey: 原田和真
+        ref: nk-2019101348
+        finish: 14
+        popularity: 16
+        time: "1:55.2"
+        timeDiff: 3.2
+        passing: "7-7-6-12"
+        last3f: 41
+        weight: 58
+        blinker: false
+        horseWeight: 486
+        horseWeightDiff: 0
+        odds: 251.6
+      - horseNumber: 12
+        bracket: 6
+        name: オニャンコポン
+        jockey: 菅原明良
+        ref: nk-2019104756
+        finish: 13
+        popularity: 12
+        time: "1:54.4"
+        timeDiff: 2.4
+        passing: "9-11-9-12"
+        last3f: 40
+        weight: 58
+        blinker: false
+        horseWeight: 468
+        horseWeightDiff: 2
+        odds: 29
+      - horseNumber: 15
+        bracket: 8
+        name: キャントウェイト
+        jockey: 丹内祐次
+        ref: nk-2021102800
+        finish: 5
+        popularity: 1
+        time: "1:53.0"
+        timeDiff: 1
+        passing: "9-9-9-4"
+        last3f: 38.6
+        weight: 58
+        blinker: false
+        horseWeight: 486
+        horseWeightDiff: 6
+        odds: 4.6

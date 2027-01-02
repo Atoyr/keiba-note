@@ -571,3 +571,30 @@ races:
         horseWeight: 462
         horseWeightDiff: 0
         odds: 11.9
+  - course: 中山
+    raceNumber: 10
+    name: 勝浦特別
+    className: 2勝クラス
+    surface: 芝
+    distance: 1200
+    direction: 右
+    trackCondition: 重
+    weather: 曇
+    fieldSize: 16
+    winner: ジョヴィアン
+    entries:
+      - horseNumber: 1
+        bracket: 1
+        name: デンプシー
+        jockey: 戸崎圭太
+        ref: nk-2023106190
+        finish: 4
+        popularity: 4
+        time: "1:09.9"
+        timeDiff: 0.2
+        passing: "8-8"
+        last3f: 35.1
+        weight: 56
+        horseWeight: 454
+        horseWeightDiff: -8
+        odds: 7.4

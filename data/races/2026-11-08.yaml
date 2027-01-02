@@ -838,3 +838,31 @@ races:
         horseWeight: 438
         horseWeightDiff: 0
         odds: 11.1
+  - course: 東京
+    raceNumber: 12
+    name: 3歳以上2勝クラス
+    className: 2勝クラス
+    surface: 芝
+    distance: 1400
+    direction: 左
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 12
+    winner: デンプシー
+    runnerUp: カルロット
+    entries:
+      - horseNumber: 4
+        bracket: 4
+        name: デンプシー
+        jockey: 戸崎圭太
+        ref: nk-2023106190
+        finish: 1
+        popularity: 3
+        time: "1:22.3"
+        timeDiff: -0.2
+        passing: "6-6"
+        last3f: 33
+        weight: 57
+        horseWeight: 450
+        horseWeightDiff: -4
+        odds: 7.2
