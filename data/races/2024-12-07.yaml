@@ -398,3 +398,18 @@ races:
         horseWeight: 468
         horseWeightDiff: -10
         odds: 3.7
+      - horseNumber: 10
+        bracket: 7
+        name: シーズンリッチ
+        jockey: 菱田裕二
+        ref: nk-2020103275
+        finish: 9
+        popularity: 8
+        time: "1:33.9"
+        timeDiff: 1
+        passing: "12-11"
+        last3f: 34.2
+        weight: 57
+        horseWeight: 498
+        horseWeightDiff: -8
+        odds: 65.6

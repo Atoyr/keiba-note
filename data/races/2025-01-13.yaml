@@ -11,7 +11,24 @@ races:
     direction: 右
     trackCondition: 良
     weather: 晴
+    fieldSize: 16
+    winner: トロヴァトーレ
     entries:
+      - horseNumber: 4
+        bracket: 2
+        name: シーズンリッチ
+        jockey: 大野拓弥
+        ref: nk-2020103275
+        finish: 10
+        popularity: 15
+        time: "1:33.1"
+        timeDiff: 0.8
+        passing: "8-10-11"
+        last3f: 34.5
+        weight: 57
+        horseWeight: 504
+        horseWeightDiff: 6
+        odds: 228.4
       - horseNumber: 15
         bracket: 8
         name: トロヴァトーレ

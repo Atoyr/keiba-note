@@ -414,3 +414,32 @@ races:
         horseWeight: 508
         horseWeightDiff: -10
         odds: 17.7
+  - course: 阪神
+    raceNumber: 10
+    name: 元町S
+    className: 3勝クラス
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 稍重
+    weather: 曇
+    fieldSize: 10
+    winner: アクセス
+    runnerUp: シャハザマーン
+    entries:
+      - horseNumber: 6
+        bracket: 6
+        name: アクセス
+        jockey: 北村友一
+        ref: nk-2023100947
+        finish: 1
+        popularity: 1
+        time: "1:45.5"
+        timeDiff: -0.4
+        passing: "1-1"
+        last3f: 34.1
+        weight: 56
+        blinker: false
+        horseWeight: 472
+        horseWeightDiff: -6
+        odds: 1.4

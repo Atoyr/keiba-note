@@ -430,6 +430,7 @@ races:
         passing: "13-13"
         last3f: 33.3
         weight: 57
+        blinker: false
         horseWeight: 466
         horseWeightDiff: -6
         odds: 20.6
@@ -586,6 +587,21 @@ races:
         horseWeight: 498
         horseWeightDiff: 0
         odds: 33
+      - horseNumber: 16
+        bracket: 8
+        name: ミッキーゴールド
+        jockey: 三浦皇成
+        ref: nk-2022104765
+        finish: 2
+        popularity: 4
+        time: "1:58.1"
+        timeDiff: 0
+        passing: "6-5-6"
+        last3f: 34.3
+        weight: 55
+        horseWeight: 492
+        horseWeightDiff: 4
+        odds: 7.9
       - horseNumber: 17
         bracket: 8
         name: コスモブッドレア
@@ -629,3 +645,31 @@ races:
         horseWeight: 496
         horseWeightDiff: 16
         odds: 1.5
+  - course: 京都
+    raceNumber: 10
+    name: 堀川特別
+    className: 2勝クラス
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 10
+    winner: アクセス
+    runnerUp: カムアップローゼス
+    entries:
+      - horseNumber: 5
+        bracket: 5
+        name: アクセス
+        jockey: 北村友一
+        ref: nk-2023100947
+        finish: 1
+        popularity: 1
+        time: "1:43.4"
+        timeDiff: -0.7
+        passing: "2-2"
+        last3f: 34.7
+        weight: 56
+        horseWeight: 478
+        horseWeightDiff: 0
+        odds: 1.9

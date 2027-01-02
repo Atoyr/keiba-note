@@ -363,7 +363,24 @@ races:
     weather: 曇
     fieldSize: 14
     winner: バッデレイト
+    runnerUp: ジャスティンビスタ
     entries:
+      - horseNumber: 1
+        bracket: 1
+        name: バッデレイト
+        jockey: 岩田望来
+        ref: nk-2021102728
+        finish: 1
+        popularity: 4
+        time: "1:58.7"
+        timeDiff: 0
+        passing: "8-8-8-7"
+        last3f: 33.2
+        weight: 57
+        blinker: false
+        horseWeight: 482
+        horseWeightDiff: 6
+        odds: 7.8
       - horseNumber: 5
         bracket: 4
         name: ショウナンラプンタ

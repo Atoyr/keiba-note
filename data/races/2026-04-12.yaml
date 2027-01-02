@@ -125,6 +125,7 @@ races:
         finish: 4
         popularity: 4
         time: "1:58.8"
+        timeDiff: 0.4
         passing: "11-10-7-7"
         last3f: 34.9
         weight: 58
@@ -644,6 +645,21 @@ races:
     fieldSize: 15
     winner: マイネルエニグマ
     entries:
+      - horseNumber: 5
+        bracket: 3
+        name: バッデレイト
+        jockey: 岩田望来
+        ref: nk-2021102728
+        finish: 3
+        popularity: 4
+        time: "1:59.7"
+        timeDiff: 0.1
+        passing: "5-5-5-5"
+        last3f: 34.1
+        weight: 56
+        horseWeight: 472
+        horseWeightDiff: -10
+        odds: 9.2
       - horseNumber: 10
         bracket: 6
         name: キングスコール

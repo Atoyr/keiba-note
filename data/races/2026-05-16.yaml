@@ -134,6 +134,7 @@ races:
     weather: 晴
     fieldSize: 15
     winner: グランディア
+    runnerUp: バレエマスター
     entries:
       - horseNumber: 1
         bracket: 1
@@ -184,6 +185,7 @@ races:
         finish: 1
         popularity: 7
         time: "1:58.9"
+        timeDiff: -0.1
         passing: "8-8"
         last3f: 33.7
         weight: 57

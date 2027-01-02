@@ -682,3 +682,32 @@ races:
         horseWeight: 452
         horseWeightDiff: 4
         odds: 15.5
+  - course: 東京
+    raceNumber: 12
+    name: 甲斐路S
+    className: 3勝クラス
+    surface: 芝
+    distance: 1800
+    direction: 左
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 16
+    winner: ベストミーエヴァー
+    runnerUp: ログラール
+    entries:
+      - horseNumber: 14
+        bracket: 7
+        name: ベストミーエヴァー
+        jockey: 津村明秀
+        ref: nk-2021105670
+        finish: 1
+        popularity: 1
+        time: "1:46.5"
+        timeDiff: 0
+        passing: "3-3-3"
+        last3f: 34.4
+        weight: 54
+        blinker: false
+        horseWeight: 528
+        horseWeightDiff: 4
+        odds: 3.8

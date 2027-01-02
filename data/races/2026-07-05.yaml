@@ -476,3 +476,31 @@ races:
         horseWeight: 518
         horseWeightDiff: 0
         odds: 8.8
+  - course: 福島
+    raceNumber: 10
+    name: 白河特別
+    className: 2勝クラス
+    surface: 芝
+    distance: 1800
+    direction: 右
+    trackCondition: 良
+    weather: 曇
+    fieldSize: 12
+    winner: ベストミーエヴァー
+    runnerUp: ワザモノ
+    entries:
+      - horseNumber: 5
+        bracket: 5
+        name: ベストミーエヴァー
+        jockey: 戸崎圭太
+        ref: nk-2021105670
+        finish: 1
+        popularity: 1
+        time: "1:47.4"
+        timeDiff: -0.2
+        passing: "2-2-2-2"
+        last3f: 35
+        weight: 56
+        horseWeight: 524
+        horseWeightDiff: -8
+        odds: 1.3

@@ -313,6 +313,7 @@ races:
         popularity: 14
         time: "1:32.1"
         margin: "1/2"
+        timeDiff: 1
         passing: "4-3-3"
         last3f: 34.9
         weight: 57
@@ -366,6 +367,7 @@ races:
         popularity: 14
         time: "2:00.7"
         margin: "クビ"
+        timeDiff: 2.5
         passing: "2-2-6-12"
         last3f: 37.2
         weight: 58
@@ -532,9 +534,11 @@ races:
         popularity: 12
         time: "1:59.3"
         margin: "1"
+        timeDiff: 1.1
         passing: "13-13-15-10"
         last3f: 35.2
         weight: 58
+        blinker: true
         horseWeight: 466
         horseWeightDiff: 2
         odds: 76.5
@@ -617,6 +621,7 @@ races:
         popularity: 6
         time: "1:58.9"
         margin: "アタマ"
+        timeDiff: 0.7
         passing: "10-8-6-5"
         last3f: 35.4
         weight: 58

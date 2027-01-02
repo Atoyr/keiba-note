@@ -212,7 +212,24 @@ races:
     direction: 左
     trackCondition: 良
     weather: 晴
+    fieldSize: 10
+    winner: マキシ
     entries:
+      - horseNumber: 2
+        bracket: 2
+        name: コスモフリーゲン
+        jockey: 横山武史
+        ref: nk-2020105773
+        finish: 3
+        popularity: 2
+        time: "2:26.1"
+        timeDiff: 0.2
+        passing: "1-1-1-1"
+        last3f: 33.9
+        weight: 58
+        horseWeight: 496
+        horseWeightDiff: -2
+        odds: 4.2
       - horseNumber: 10
         bracket: 8
         name: ハーツコンチェルト

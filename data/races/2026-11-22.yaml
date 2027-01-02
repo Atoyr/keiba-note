@@ -543,3 +543,32 @@ races:
         horseWeight: 506
         horseWeightDiff: 10
         odds: 4.9
+  - course: 東京
+    raceNumber: 10
+    name: 秋色S
+    className: 3勝クラス
+    surface: 芝
+    distance: 1600
+    direction: 左
+    trackCondition: 良
+    weather: 晴
+    fieldSize: 15
+    winner: デンプシー
+    runnerUp: マルチャン
+    entries:
+      - horseNumber: 14
+        bracket: 8
+        name: デンプシー
+        jockey: マーカンド
+        ref: nk-2023106190
+        finish: 1
+        popularity: 3
+        time: "1:33.5"
+        timeDiff: -0.1
+        passing: "11-11"
+        last3f: 32.9
+        weight: 55
+        blinker: false
+        horseWeight: 456
+        horseWeightDiff: 6
+        odds: 8

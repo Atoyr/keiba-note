@@ -496,6 +496,8 @@ races:
     direction: 右
     trackCondition: 稍重
     weather: 雨
+    fieldSize: 11
+    winner: アドマイヤテラ
     entries:
       - horseNumber: 1
         bracket: 1
@@ -525,6 +527,36 @@ races:
         horseWeight: 490
         horseWeightDiff: -26
         odds: 15
+      - horseNumber: 3
+        bracket: 3
+        name: ヴェローチェエラ
+        jockey: 川田将雅
+        ref: nk-2021105399
+        finish: 6
+        popularity: 2
+        time: "2:40.8"
+        timeDiff: 1
+        passing: "7-7-9-8"
+        last3f: 35.4
+        weight: 56
+        horseWeight: 494
+        horseWeightDiff: -6
+        odds: 2.7
+      - horseNumber: 6
+        bracket: 6
+        name: シーズンリッチ
+        jockey: 北村友一
+        ref: nk-2020103275
+        finish: 5
+        popularity: 10
+        time: "2:40.4"
+        timeDiff: 0.6
+        passing: "1-1-1-1"
+        last3f: 35.8
+        weight: 55
+        horseWeight: 492
+        horseWeightDiff: -10
+        odds: 64.9
       - horseNumber: 8
         bracket: 7
         name: サスツルギ

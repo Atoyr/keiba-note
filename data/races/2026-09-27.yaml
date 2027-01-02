@@ -408,7 +408,23 @@ races:
     weather: 雨
     fieldSize: 16
     winner: ダノンセンチュリー
+    runnerUp: ヤマニンサンパ
     entries:
+      - horseNumber: 1
+        bracket: 1
+        name: ダノンセンチュリー
+        jockey: 横山和生
+        ref: nk-2022104814
+        finish: 1
+        popularity: 2
+        time: "1:34.8"
+        timeDiff: -0.1
+        passing: "3-4"
+        last3f: 33.5
+        weight: 57
+        horseWeight: 460
+        horseWeightDiff: -2
+        odds: 5
       - horseNumber: 8
         bracket: 4
         name: レッドシュヴェルト
@@ -425,6 +441,21 @@ races:
         horseWeight: 478
         horseWeightDiff: 0
         odds: 72.8
+      - horseNumber: 12
+        bracket: 6
+        name: ファインライン
+        jockey: 小崎綾也
+        ref: nk-2021102419
+        finish: 7
+        popularity: 6
+        time: "1:35.5"
+        timeDiff: 0.7
+        passing: "14-16"
+        last3f: 33.4
+        weight: 57
+        horseWeight: 498
+        horseWeightDiff: 12
+        odds: 13.8
   - course: 阪神
     raceNumber: 4
     name: 2歳未勝利
